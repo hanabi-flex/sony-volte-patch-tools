@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V08-01-010</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="4" data-done="1,2,3" data-locked>
+<div class="panel wpanel"><div class="stephead"><span class="title">언루팅</span><span class="sub">5. 순정 이미지 플래싱</span></div>
+  <div class="statusline"><span class="ring"></span><div>순정 init_boot 이미지를 플래싱하는 중...<br>완료되면 자동으로 재부팅됩니다.</div></div>
+  <div class="log dock" style="top:136px"><b>[명령어 실행함]</b> adb reboot fastboot
+<b>[출력]</b>
+
+<b>[명령어 실행함]</b> fastboot devices
+<b>[출력]</b> QV71••••A2 fastboot
+
+<b>[명령어 실행함]</b> fastboot flash init_boot_a "D:\SonyVoLTE\data\work\init_boot_X-FLASH-ALL-C93B.img"
+<b>[출력]</b> OK
+<span class="k">[판정] init_boot_a 기록 완료</span>
+
+<b>[명령어 실행함]</b> fastboot flash init_boot_b "D:\SonyVoLTE\data\work\init_boot_X-FLASH-ALL-C93B.img"</div>
+ </div>
+ <div class="bottom"><span class="btn off">메인</span><span class="grow"></span><span class="btn">중지</span></div>
+ <div class="smoke"></div>
+ <div class="dialog"><div class="dc"><div class="dt">작업이 끝날 때까지 닫을 수 없음</div><p>기기나 PC에 변경 내용을 기록하는 중에는 프로그램을 닫을 수 없습니다. 작업이 끝난 후 다시 닫아 주세요.</p><p style="margin-bottom:12px">작업을 멈추려면 중지 버튼을 눌러 주세요. 지금 실행 중인 명령이 끝난 후 멈춥니다.</p><div class="infobar warn" style="margin-bottom:12px"><i data-i="warn"></i><span>기록이 중간에 멈추면 기기가 정상적으로 부팅되지 않거나 설치가 완료되지 않을 수 있습니다.</span></div><div class="caption sec">현재 작업: VoLTE 패치 · 언루팅 · init_boot_b 기록</div></div><div class="db"><span style="flex:1"></span><span class="btn accent">확인</span></div></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

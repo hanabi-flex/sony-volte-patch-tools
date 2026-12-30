@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="SonyVoLTE.App.Advanced.RebootView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:local="using:SonyVoLTE.App.Advanced"
+    IsTabStop="False">
+    <StackPanel Spacing="12">
+        <Grid>
+            <RadioButtons
+                x:Name="TargetChoice"
+                Margin="0,4"
+                AutomationProperties.Name="{x:Bind Strings.Get('adv.list.reboot'), Mode=OneWay}"
+                SelectedIndex="{x:Bind ViewModel.TargetIndex, Mode=TwoWay}">
+                <RadioButtons.Resources>
+                    <Thickness x:Key="RadioButtonsTopHeaderMargin">0</Thickness>
+                    <!-- 기본 행 간격 8을 상쇄해 행을 32씩 둔다. 간격 리소스는 여기서 바꿔도 적용되지 않는다. -->
+                    <Style BasedOn="{StaticResource DefaultRadioButtonStyle}" TargetType="RadioButton">
+                        <Setter Property="Margin" Value="0,-4" />
+                        <Setter Property="MinWidth" Value="0" />
+                    </Style>
+                </RadioButtons.Resources>
+                <RadioButton Content="{x:Bind Strings.Get('adv.reboot.target.system'), Mode=OneWay}" />
+                <RadioButton Content="{x:Bind Strings.Get('adv.reboot.target.bootloader'), Mode=OneWay}" />
+                <RadioButton Content="{x:Bind Strings.Get('adv.reboot.target.fastboot'), Mode=OneWay}" />
+                <RadioButton Content="{x:Bind Strings.Get('adv.reboot.target.recovery'), Mode=OneWay}" />
+                <RadioButton AutomationProperties.Name="{x:Bind Strings.Get('adv.reboot.target.custom'), Mode=OneWay}">
+                    <TextBlock
+                        HorizontalAlignment="Left"
+                        SizeChanged="OnCustomLabelSizeChanged"
+                        Style="{ThemeResource BodyTextBlockStyle}"
+                        Text="{x:Bind Strings.Get('adv.reboot.target.custom'), Mode=OneWay}" />
+                </RadioButton>
+            </RadioButtons>
+            <TextBox
+                x:Name="CustomBox"
+                Width="240"
+                Margin="112,0,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Bottom"
+                AutomationProperties.Name="{x:Bind Strings.Get('adv.reboot.target.custom'), Mode=OneWay}"
+                IsEnabled="{x:Bind ViewModel.IsCustom, Mode=OneWay}"
+                IsSpellCheckEnabled="False"
+                PlaceholderText="{x:Bind Strings.Get('adv.reboot.custom.placeholder'), Mode=OneWay}"
+                Text="{x:Bind ViewModel.CustomValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        </Grid>
+        <local:NoteLine IsError="True" Text="{x:Bind ViewModel.CustomErrorText, Mode=OneWay}" Visibility="{x:Bind WhenSet(ViewModel.CustomErrorText), Mode=OneWay}" />
+        <controls:CommandBox Text="{x:Bind ViewModel.CommandText, Mode=OneWay}" Visibility="{x:Bind WhenSet(ViewModel.CommandText), Mode=OneWay}" />
+    </StackPanel>
+</UserControl>

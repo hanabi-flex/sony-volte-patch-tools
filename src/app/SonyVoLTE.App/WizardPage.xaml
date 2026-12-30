@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.WizardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls">
+
+    <ScrollViewer x:Name="PageScroll" IsTabStop="False">
+        <Grid x:Name="RootGrid" Margin="20,0,24,22">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" MinHeight="52" />
+                <RowDefinition Height="*" MinHeight="96" />
+                <RowDefinition Height="18" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock
+                x:Name="PageTitle"
+                Margin="0,12,0,12"
+                AutomationProperties.HeadingLevel="Level1"
+                Style="{ThemeResource SubtitleTextBlockStyle}"
+                Text="{x:Bind Strings.Get('common.page.wizard'), Mode=OneWay}" />
+            <Grid x:Name="BodyGrid" Grid.Row="1" ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="206" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <controls:StepList
+                    x:Name="Steps"
+                    CurrentIndex="{x:Bind ViewModel.CurrentStep, Mode=OneWay}"
+                    IsEnabled="{x:Bind ViewModel.CanNavigateSteps, Mode=OneWay}"
+                    ItemCommand="{x:Bind ViewModel.GoToStepCommand}"
+                    ItemsSource="{x:Bind ViewModel.Steps, Mode=OneWay}" />
+                <Border
+                    x:Name="StepPanel"
+                    Grid.Column="1"
+                    Padding="16"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <Frame x:Name="StepFrame" />
+                </Border>
+            </Grid>
+            <controls:BottomBar
+                x:Name="Bottom"
+                Grid.Row="3"
+                MainCommand="{x:Bind ViewModel.MainCommand}"
+                Source="{x:Bind ViewModel.Current, Mode=OneWay}" />
+        </Grid>
+    </ScrollViewer>
+</Page>

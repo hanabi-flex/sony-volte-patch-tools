@@ -1,0 +1,242 @@
+{
+  "add": {
+    "unroot.image.check.modified": {
+      "ko-KR": "순정 이미지가 아닙니다. 순정 {partition} 이미지를 선택하세요.",
+      "en-US": "This is not a stock image. Select a stock {partition} image.",
+      "ja-JP": "純正イメージではありません。純正{partition}イメージを選択してください。"
+    },
+    "unroot.image.otherfirmware.agree": {
+      "ko-KR": "펌웨어 버전이 다르면 기기가 부팅되지 않을 수 있음을 이해했습니다.",
+      "en-US": "I understand that the device may not boot if the firmware versions are different.",
+      "ja-JP": "ファームウェアのバージョンが異なると、デバイスが起動しなくなる可能性があることを理解しました。"
+    },
+    "unroot.precheck.title": {
+      "ko-KR": "파티션 확인 중...",
+      "en-US": "Checking partitions...",
+      "ja-JP": "パーティションを確認中..."
+    },
+    "unroot.precheck.body": {
+      "ko-KR": "순정이 아닌 파티션이 더 있는지 확인하고 있습니다.\nXperia에서 루트 권한 요청이 표시되면 허용해 주세요.",
+      "en-US": "Checking whether any other partitions are not stock.\nIf a root access request appears on the Xperia, allow it.",
+      "ja-JP": "ほかにも純正ではないパーティションがあるか確認しています。\nXperiaにルート権限の要求が表示されたら、許可してください。"
+    },
+    "unroot.precheck.log.unknown": {
+      "ko-KR": "다른 파티션이 순정인지 확인하지 못했습니다.",
+      "en-US": "Could not check whether the other partitions are stock.",
+      "ja-JP": "ほかのパーティションが純正かどうかを確認できませんでした。"
+    },
+    "unroot.others.title": {
+      "ko-KR": "순정이 아닌 파티션이 더 있음",
+      "en-US": "More non-stock partitions found",
+      "ja-JP": "ほかにも純正ではないパーティションがあります"
+    },
+    "unroot.others.body": {
+      "ko-KR": "선택한 {partition} 외에 {partitions}도 순정이 아닙니다. 되돌리지 않고 부트로더를 락하면 기기가 부팅되지 않을 수 있습니다.",
+      "en-US": "In addition to the selected {partition}, these partitions are not stock: {partitions}. If you lock the bootloader without restoring them, the device may not boot.",
+      "ja-JP": "選択した{partition}のほかに、{partitions}も純正ではありません。元に戻さずにブートローダーをロックすると、デバイスが起動しなくなる可能性があります。"
+    },
+    "unroot.others.guide.boot": {
+      "ko-KR": "boot와 init_boot는 이번 언루팅을 마친 후 파티션을 바꿔 한 번 더 언루팅해 주세요.",
+      "en-US": "For boot and init_boot, finish this unrooting, then unroot once more with the other partition selected.",
+      "ja-JP": "bootとinit_bootは、今回のルート解除が終わった後、パーティションを変更してもう一度ルート解除を行ってください。"
+    },
+    "unroot.others.guide.firmware": {
+      "ko-KR": "그 밖의 파티션은 기타 도구 > 순정 복구를 참고하여 펌웨어를 복구해 주세요.",
+      "en-US": "For other partitions, restore the firmware as described in Other tools > Restore to stock.",
+      "ja-JP": "それ以外のパーティションは、その他のツール > 純正状態への復旧を参考にファームウェアを復旧してください。"
+    },
+    "unroot.others.log.accepted": {
+      "ko-KR": "순정이 아닌 파티션이 더 있습니다. 사용자가 확인한 후 언루팅을 진행합니다.",
+      "en-US": "Other partitions are not stock. Unrooting proceeds after user confirmation.",
+      "ja-JP": "ほかにも純正ではないパーティションがあります。ユーザーが確認したうえでルート解除を進めます。"
+    },
+    "unroot.verify.wait": {
+      "ko-KR": "순정 이미지로 부팅되는지 확인하는 중...\n기기가 부팅될 때까지 기다립니다.",
+      "en-US": "Checking whether the device boots with the stock image...\nWaiting for the device to start.",
+      "ja-JP": "純正イメージで起動するか確認中...\nデバイスが起動するまで待機します。"
+    },
+    "unroot.verify.stock": {
+      "ko-KR": "순정 이미지로 부팅된 것을 확인했습니다.\n부트로더 락을 진행할 수 있습니다.",
+      "en-US": "Confirmed that the device booted with the stock image.\nYou can now lock the bootloader.",
+      "ja-JP": "純正イメージで起動したことを確認しました。\nブートローダーのロックに進めます。"
+    },
+    "unroot.verify.unknown": {
+      "ko-KR": "순정 이미지로 부팅되었는지 확인하지 못했습니다.\n부트로더를 락하기 전에 다시 확인합니다.",
+      "en-US": "Could not check whether the device booted with the stock image.\nThis is checked again before the bootloader is locked.",
+      "ja-JP": "純正イメージで起動したかどうかを確認できませんでした。\nブートローダーをロックする前にもう一度確認します。"
+    },
+    "unroot.verify.modified": {
+      "ko-KR": "기기가 아직 순정 상태가 아닙니다.\n부트로더를 락하지 말고 언루팅을 다시 진행해 주세요. 그래도 같으면 기타 도구 > 순정 복구를 참고하여 펌웨어를 복구해 주세요.",
+      "en-US": "The device is not back to stock yet.\nDo not lock the bootloader. Unroot the device again. If this does not help, restore the firmware as described in Other tools > Restore to stock.",
+      "ja-JP": "デバイスはまだ純正の状態ではありません。\nブートローダーをロックせず、ルート解除をもう一度行ってください。それでも変わらない場合は、その他のツール > 純正状態への復旧を参考にファームウェアを復旧してください。"
+    },
+    "common.step.bootimage": {
+      "ko-KR": "부팅 이미지 확인",
+      "en-US": "Check boot image",
+      "ja-JP": "ブートイメージの確認"
+    },
+    "common.boot.stock": {
+      "ko-KR": "순정 이미지로 부팅된 것을 확인했습니다.",
+      "en-US": "Confirmed that the device booted with the stock image.",
+      "ja-JP": "純正イメージで起動したことを確認しました。"
+    },
+    "common.lock.modified.title": {
+      "ko-KR": "부트로더를 락할 수 없음",
+      "en-US": "Cannot lock the bootloader",
+      "ja-JP": "ブートローダーをロックできません"
+    },
+    "common.lock.modified.body.rooted": {
+      "ko-KR": "이 기기는 루팅되어 있습니다. 루팅된 상태에서 부트로더를 락하면 기기가 부팅되지 않을 수 있습니다.",
+      "en-US": "This device is rooted. Locking the bootloader while the device is rooted may prevent it from booting.",
+      "ja-JP": "このデバイスはルート化されています。ルート化された状態でブートローダーをロックすると、デバイスが起動しなくなる可能性があります。"
+    },
+    "common.lock.modified.body.digest": {
+      "ko-KR": "순정이 아닌 파티션({partitions})이 있습니다. 이 상태에서 부트로더를 락하면 기기가 부팅되지 않을 수 있습니다.",
+      "en-US": "Some partitions are not stock ({partitions}). Locking the bootloader in this state may prevent the device from booting.",
+      "ja-JP": "純正ではないパーティション({partitions})があります。この状態でブートローダーをロックすると、デバイスが起動しなくなる可能性があります。"
+    },
+    "common.lock.modified.guide": {
+      "ko-KR": "VoLTE 패치에서 언루팅을 완료한 후 다시 진행해 주세요. 이미 언루팅했다면 기기를 재부팅해 보고, 그래도 같으면 기타 도구 > 순정 복구를 참고하여 펌웨어를 복구해 주세요.",
+      "en-US": "Complete unrooting in VoLTE patch, then try again. If you have already unrooted the device, reboot it. If this does not help, restore the firmware as described in Other tools > Restore to stock.",
+      "ja-JP": "VoLTEパッチでルート解除を完了してから、もう一度進めてください。すでにルート解除を行った場合はデバイスを再起動し、それでも変わらない場合は、その他のツール > 純正状態への復旧を参考にファームウェアを復旧してください。"
+    },
+    "common.lock.modified.guide.firmware": {
+      "ko-KR": "언루팅으로는 되돌릴 수 없는 파티션입니다. 기타 도구 > 순정 복구를 참고하여 펌웨어를 복구한 후 다시 진행해 주세요.",
+      "en-US": "Unrooting cannot restore these partitions. Restore the firmware as described in Other tools > Restore to stock, then try again.",
+      "ja-JP": "ルート解除では元に戻せないパーティションです。その他のツール > 純正状態への復旧を参考にファームウェアを復旧してから、もう一度進めてください。"
+    },
+    "common.lock.modified.goto": {
+      "ko-KR": "언루팅으로 이동",
+      "en-US": "Go to Unroot",
+      "ja-JP": "ルート解除に移動"
+    },
+    "common.lock.unverified.title": {
+      "ko-KR": "순정 상태가 확인되지 않음",
+      "en-US": "Stock status not confirmed",
+      "ja-JP": "純正の状態を確認できません"
+    },
+    "common.lock.unverified.body": {
+      "ko-KR": "기기의 부팅 이미지가 순정인지 확인하지 못했습니다. 순정이 아닌 상태에서 부트로더를 락하면 기기가 부팅되지 않을 수 있습니다.",
+      "en-US": "Could not check whether the boot image on the device is stock. Locking the bootloader while the device is not stock may prevent it from booting.",
+      "ja-JP": "デバイスのブートイメージが純正かどうかを確認できませんでした。純正ではない状態でブートローダーをロックすると、デバイスが起動しなくなる可能性があります。"
+    },
+    "common.lock.unverified.image": {
+      "ko-KR": "부팅 이미지",
+      "en-US": "Boot image",
+      "ja-JP": "ブートイメージ"
+    },
+    "common.lock.unverified.image.nodigest": {
+      "ko-KR": "이 기기에서 확인할 수 없음",
+      "en-US": "Cannot be checked on this device",
+      "ja-JP": "このデバイスでは確認できません"
+    },
+    "common.lock.unverified.image.noreference": {
+      "ko-KR": "비교할 순정 값 없음",
+      "en-US": "No stock values to compare",
+      "ja-JP": "比較する純正の値なし"
+    },
+    "common.lock.unverified.image.bootloader": {
+      "ko-KR": "Bootloader 모드에서 확인할 수 없음",
+      "en-US": "Cannot be checked in Bootloader mode",
+      "ja-JP": "Bootloaderモードでは確認できません"
+    },
+    "common.lock.unverified.image.failed": {
+      "ko-KR": "확인하지 못함",
+      "en-US": "Could not be checked",
+      "ja-JP": "確認できませんでした"
+    },
+    "common.lock.unverified.record": {
+      "ko-KR": "언루팅 기록",
+      "en-US": "Unroot record",
+      "ja-JP": "ルート解除の履歴"
+    },
+    "common.lock.unverified.record.value": {
+      "ko-KR": "{time} · {partition}",
+      "en-US": "{time} · {partition}",
+      "ja-JP": "{time} · {partition}"
+    },
+    "common.lock.unverified.left": {
+      "ko-KR": "순정이 아니었던 파티션",
+      "en-US": "Partitions that were not stock",
+      "ja-JP": "純正ではなかったパーティション"
+    },
+    "common.lock.unverified.guide": {
+      "ko-KR": "언루팅 기록은 이 앱에서 마지막으로 언루팅한 때입니다. 확실하지 않으면 취소를 누르고 언루팅을 먼저 진행해 주세요.",
+      "en-US": "The unroot record shows when the device was last unrooted with this app. If you are not sure, select Cancel and unroot first.",
+      "ja-JP": "ルート解除の履歴は、このアプリで最後にルート解除を行った日時です。確実でない場合は、キャンセルを押して、先にルート解除を行ってください。"
+    },
+    "common.lock.unverified.agree": {
+      "ko-KR": "락한 후 기기가 부팅되지 않을 수 있음을 이해했습니다.",
+      "en-US": "I understand that the device may not boot after locking.",
+      "ja-JP": "ロック後にデバイスが起動しなくなる可能性があることを理解しました。"
+    },
+    "common.lock.unverified.log.accepted": {
+      "ko-KR": "순정 상태를 확인하지 못했습니다. 사용자가 확인한 후 락을 진행합니다.",
+      "en-US": "Could not confirm that the device is stock. Locking proceeds after user confirmation.",
+      "ja-JP": "純正の状態を確認できませんでした。ユーザーが確認したうえでロックを進めます。"
+    },
+    "common.run.bootmodified.body": {
+      "ko-KR": "기기가 순정 상태가 아니어서 부트로더를 락하지 않았습니다.\n언루팅하거나 펌웨어를 복구한 후 다시 시도해 주세요.",
+      "en-US": "The device is not stock, so the bootloader was not locked.\nUnroot the device or restore the firmware, then try again.",
+      "ja-JP": "デバイスが純正の状態ではないため、ブートローダーをロックしませんでした。\nルート解除またはファームウェアの復旧を行ってから、もう一度お試しください。"
+    },
+    "cli.error.bootunverified": {
+      "ko-KR": "기기가 순정 상태인지 확인하지 못해 부트로더를 락하지 않았습니다.\nAndroid로 부팅한 상태에서 run lock --reboot-first로 다시 실행해 주세요. 확인하지 않고 락하려면 --allow-unverified를 붙여 주세요.",
+      "en-US": "Could not check whether the device is stock, so the bootloader was not locked.\nStart the device in Android and run it again with run lock --reboot-first. To lock without the check, add --allow-unverified.",
+      "ja-JP": "デバイスが純正の状態か確認できなかったため、ブートローダーをロックしませんでした。\nAndroidで起動した状態で、run lock --reboot-firstでもう一度実行してください。確認せずにロックするには--allow-unverifiedを付けてください。"
+    },
+    "cli.help.boot.check": {
+      "ko-KR": "순정 이미지로 부팅되었는지 확인. 루트 권한을 요청하지 않음",
+      "en-US": "Check whether the device booted with the stock image. Does not request root access",
+      "ja-JP": "純正イメージで起動したか確認。ルート権限は要求しません"
+    },
+    "cli.help.boot.inspect": {
+      "ko-KR": "루트 권한으로 부팅 파티션을 읽어 순정인지 확인. 기기에 기록하지 않음",
+      "en-US": "Read the boot partitions with root access and check whether they are stock. Writes nothing to the device",
+      "ja-JP": "ルート権限でブートパーティションを読み取り、純正か確認。デバイスには書き込みません"
+    },
+    "cli.boot.unknown": {
+      "ko-KR": "순정 이미지로 부팅되었는지 확인하지 못했습니다.",
+      "en-US": "Could not check whether the device booted with the stock image.",
+      "ja-JP": "純正イメージで起動したかどうかを確認できませんでした。"
+    },
+    "cli.boot.modified": {
+      "ko-KR": "순정이 아닌 파티션: {partitions}",
+      "en-US": "Non-stock partitions: {partitions}",
+      "ja-JP": "純正ではないパーティション: {partitions}"
+    },
+    "cli.boot.state.stock": {
+      "ko-KR": "순정",
+      "en-US": "Stock",
+      "ja-JP": "純正"
+    },
+    "cli.boot.state.modified": {
+      "ko-KR": "순정 아님",
+      "en-US": "Not stock",
+      "ja-JP": "純正ではない"
+    },
+    "cli.boot.state.unknown": {
+      "ko-KR": "확인하지 못함",
+      "en-US": "Could not be checked",
+      "ja-JP": "確認できませんでした"
+    }
+  },
+  "change": {
+    "unroot.image.check.otherfirmware": {
+      "ko-KR": "현재 펌웨어와 버전이 다른 이미지입니다. 같은 버전의 이미지를 사용하는 것을 권장합니다.",
+      "en-US": "This image is from a different firmware version than the current firmware. We recommend using an image of the same version.",
+      "ja-JP": "現在のファームウェアとはバージョンが異なるイメージです。同じバージョンのイメージを使用することをおすすめします。"
+    },
+    "adv.bootloader.lock.warn": {
+      "ko-KR": "순정이 아닌 부팅 이미지가 남아 있으면 락 후 부팅되지 않을 수 있습니다.\n순정 부팅 이미지를 먼저 복원해 주세요.",
+      "en-US": "If a non-stock boot image remains, the device may not boot after locking.\nRestore the stock boot image first.",
+      "ja-JP": "純正ではないブートイメージが残っていると、ロック後に起動しなくなる可能性があります。\n先に純正のブートイメージを復元してください。"
+    }
+  },
+  "remove": [
+    "cli.help.root.detect",
+    "common.lock.rooted.agree",
+    "common.lock.rooted.body",
+    "common.lock.rooted.guide"
+  ]
+}

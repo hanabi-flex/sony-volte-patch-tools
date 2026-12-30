@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.LockStepPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls">
+    <Page.Resources>
+        <Style
+            x:Key="ParagraphStyle"
+            BasedOn="{StaticResource BodyTextBlockStyle}"
+            TargetType="TextBlock">
+            <Setter Property="LineHeight" Value="20" />
+        </Style>
+    </Page.Resources>
+
+    <Grid RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <controls:StepHeader
+            x:Name="Header"
+            Title="{x:Bind ViewModel.Title, Mode=OneWay}"
+            Subtitle="{x:Bind ViewModel.Subtitle, Mode=OneWay}" />
+
+        <ScrollViewer
+            x:Name="IntroScroll"
+            Grid.Row="1"
+            AutomationProperties.Name="{x:Bind Strings.Get('common.wizard.sub.intro'), Mode=OneWay}"
+            IsTabStop="False"
+            Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock
+                    x:Name="IntroBody"
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind Strings.Get('lock.intro.body'), Mode=OneWay}" />
+                <TextBlock
+                    Margin="0,8,0,0"
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind Strings.Get('lock.intro.efs'), Mode=OneWay}" />
+                <Grid Margin="0,16,0,0" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontSize="16"
+                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                        Glyph="&#xE7BA;"
+                        IsTextScaleFactorEnabled="False" />
+                    <TextBlock
+                        Grid.Column="1"
+                        LineHeight="20"
+                        Style="{ThemeResource BodyStrongTextBlockStyle}"
+                        Text="{x:Bind Strings.Get('common.warn.title'), Mode=OneWay}" />
+                </Grid>
+                <TextBlock
+                    Margin="0,4,0,0"
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind Strings.Get('lock.intro.warn'), Mode=OneWay}" />
+                <TextBlock
+                    Margin="0,4,0,0"
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind Strings.Get('lock.intro.warn2'), Mode=OneWay}" />
+                <controls:NoticeBar
+                    x:Name="UnrootPendingBar"
+                    Margin="0,12,0,0"
+                    Severity="Warning"
+                    Text="{x:Bind Strings.Get('lock.intro.unrootpending'), Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.ShowUnrootPending, Mode=OneWay}" />
+                <TextBlock
+                    Margin="0,16,0,0"
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind Strings.Get('lock.intro.skip'), Mode=OneWay}" />
+                <CheckBox
+                    x:Name="IntroConsent"
+                    Margin="0,12,0,0"
+                    AutomationProperties.Name="{x:Bind Strings.Get('lock.agree'), Mode=OneWay}"
+                    IsChecked="{x:Bind ViewModel.IsConsentChecked, Mode=TwoWay}"
+                    Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('lock.agree'), Mode=OneWay}" />
+                </CheckBox>
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer
+            x:Name="ConnectScroll"
+            Grid.Row="1"
+            AutomationProperties.Name="{x:Bind Strings.Get('lock.connect.subtitle'), Mode=OneWay}"
+            IsTabStop="False"
+            Visibility="Collapsed">
+            <controls:DeviceConnectPanel
+                x:Name="ConnectPanel"
+                MinHeight="{x:Bind ConnectScroll.ViewportHeight, Mode=OneWay}"
+                State="{x:Bind ViewModel.Connection.State, Mode=OneWay}"
+                StatusBody="{x:Bind ViewModel.Connection.StatusBody, Mode=OneWay}"
+                StatusCaution="{x:Bind ViewModel.Connection.StatusCaution, Mode=OneWay}"
+                StatusTitle="{x:Bind ViewModel.Connection.StatusTitle, Mode=OneWay}" />
+        </ScrollViewer>
+
+        <ScrollViewer
+            x:Name="RunScroll"
+            Grid.Row="1"
+            IsTabStop="False"
+            Visibility="Collapsed">
+            <controls:RunLayout
+                x:Name="RunView"
+                StatusKind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                ViewportHeight="{x:Bind RunScroll.ViewportHeight, Mode=OneWay}">
+                <controls:RunLayout.Header>
+                    <controls:StatusLine
+                        MinHeight="40"
+                        AppendedText="{x:Bind ViewModel.RunAppendedText, Mode=OneWay}"
+                        Kind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                        ReservedTexts="{x:Bind ViewModel.RunTexts, Mode=OneWay}"
+                        Text="{x:Bind ViewModel.RunText, Mode=OneWay}" />
+                </controls:RunLayout.Header>
+                <controls:RunLayout.Log>
+                    <controls:LogView x:Name="Log" Lines="{x:Bind ViewModel.LogLines}" />
+                </controls:RunLayout.Log>
+            </controls:RunLayout>
+        </ScrollViewer>
+
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="ScreenStates">
+                <VisualState x:Name="S001">
+                    <VisualState.Setters>
+                        <Setter Target="IntroScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S002">
+                    <VisualState.Setters>
+                        <Setter Target="ConnectScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S003">
+                    <VisualState.Setters>
+                        <Setter Target="RunScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S004">
+                    <VisualState.Setters>
+                        <Setter Target="RunScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S005">
+                    <VisualState.Setters>
+                        <Setter Target="RunScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S006">
+                    <VisualState.Setters>
+                        <Setter Target="RunScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+    </Grid>
+</Page>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="SonyVoLTE.App.Dialogs.ClearCacheDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="{x:Bind Strings.Get('settings.storage.clear.confirm.title'), Mode=OneWay}"
+    CloseButtonText="{x:Bind Strings.Get('common.button.cancel'), Mode=OneWay}"
+    DefaultButton="Close"
+    PrimaryButtonText="{x:Bind Strings.Get('common.button.delete'), Mode=OneWay}">
+    <StackPanel Spacing="12">
+        <TextBlock
+            Style="{ThemeResource BodyTextBlockStyle}"
+            Text="{x:Bind Strings.Get('settings.storage.clear.confirm.body'), Mode=OneWay}"
+            TextWrapping="Wrap" />
+        <TextBlock
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{ThemeResource CaptionTextBlockStyle}"
+            Text="{x:Bind Strings.Format('settings.storage.cache.summary', Summary), Mode=OneWay}" />
+    </StackPanel>
+</ContentDialog>

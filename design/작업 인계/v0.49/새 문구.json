@@ -1,0 +1,12 @@
+{
+  "change": {
+    "common.pixelims.phone.step1": {
+      "ko-KR": "Pixel IMS를 열고 Shizuku 권한을 허용하세요. 묻지 않으면 오른쪽 위의 새로고침 아이콘을 누르세요.",
+      "en-US": "Open Pixel IMS and allow the Shizuku permission. If it does not ask, tap the refresh icon at the top right.",
+      "ja-JP": "Pixel IMSを開き、Shizukuの権限を許可してください。求められない場合は右上の更新アイコンをタップしてください。"
+    },
+    "common.pixelims.phone.step2": {
+      "ja-JP": "使用する各SIMの「SIM の設定」画面で「VoLTE を有効化」をオンにしてください。"
+    }
+  }
+}

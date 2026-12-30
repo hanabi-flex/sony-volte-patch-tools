@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="SonyVoLTE.App.Dialogs.CloseBlockedDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="{x:Bind Strings.Get('common.dialog.closeblocked.title'), Mode=OneWay}"
+    CloseButtonText="{x:Bind Strings.Get('common.button.ok'), Mode=OneWay}"
+    DefaultButton="Close">
+    <StackPanel Spacing="12">
+        <TextBlock Text="{x:Bind Strings.Get('common.dialog.closeblocked.body'), Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+        <TextBlock x:Name="StopHint" Margin="0,-4,0,0" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+        <InfoBar
+            x:Name="RiskBar"
+            IsClosable="False"
+            IsOpen="True"
+            Message="{x:Bind Strings.Get('common.dialog.closeblocked.risk'), Mode=OneWay}"
+            Severity="Warning">
+            <InfoBar.IconSource>
+                <FontIconSource FontSize="16" Foreground="{ThemeResource SystemFillColorCautionBrush}" Glyph="&#xE7BA;" />
+            </InfoBar.IconSource>
+        </InfoBar>
+        <TextBlock
+            x:Name="CurrentTaskText"
+            AutomationProperties.LiveSetting="Polite"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{ThemeResource CaptionTextBlockStyle}" />
+    </StackPanel>
+</ContentDialog>

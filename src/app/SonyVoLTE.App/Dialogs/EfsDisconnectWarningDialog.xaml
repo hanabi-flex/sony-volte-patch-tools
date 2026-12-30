@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local:WrappingButtonDialog
+    x:Class="SonyVoLTE.App.Dialogs.EfsDisconnectWarningDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:local="using:SonyVoLTE.App.Dialogs"
+    CloseButtonText="{x:Bind Strings.Get('common.button.cancel'), Mode=OneWay}"
+    DefaultButton="Primary"
+    PrimaryButtonText="{x:Bind Strings.Get('unroot.efscheck.goefs'), Mode=OneWay}"
+    SecondaryButtonText="{x:Bind Strings.Get('unroot.efscheck.continue'), Mode=OneWay}">
+    <StackPanel Spacing="12">
+        <TextBlock x:Name="BodyText" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+        <Border
+            Padding="16,8"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <ItemsRepeater x:Name="RowList">
+                <DataTemplate x:DataType="local:EfsWarningRow">
+                    <Grid
+                        MinHeight="28"
+                        AutomationProperties.Name="{x:Bind AccessibleName}"
+                        ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" Text="{x:Bind Name}" Style="{ThemeResource BodyTextBlockStyle}" />
+                        <TextBlock
+                            Grid.Column="1"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Text="{x:Bind Value}"
+                            TextAlignment="Right"
+                            TextWrapping="Wrap"
+                            Visibility="{x:Bind ValueVisibility}"
+                            Style="{ThemeResource BodyTextBlockStyle}" />
+                        <StackPanel
+                            Grid.Column="1"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="6"
+                            Visibility="{x:Bind WarningVisibility}">
+                            <controls:StatusIcon VerticalAlignment="Center" Kind="Warning" Size="14" />
+                            <TextBlock
+                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                Text="{x:Bind Value}"
+                                Style="{ThemeResource BodyTextBlockStyle}" />
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ItemsRepeater>
+        </Border>
+        <TextBlock x:Name="GuideText" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+    </StackPanel>
+</local:WrappingButtonDialog>

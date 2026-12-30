@@ -1,0 +1,103 @@
+SONY VoLTE Patch Tools
+Copyright (C) 2026 hanabi-flex
+Source code: https://github.com/hanabi-flex/sony-volte-patch-tools
+The source of each released version is the tag with the same version number in
+that repository.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3 of the License.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You may charge for copies of this Program and for services such as patching a
+phone with it.
+
+The full text of the License is in the file LICENSE. The terms below add to it.
+
+SPDX-License-Identifier: GPL-3.0-only
+
+
+ADDITIONAL PERMISSION UNDER GNU GPL VERSION 3 SECTION 7
+
+If you modify this Program, or any covered work, by linking or combining it with
+any of the libraries listed below (or a modified version of such a library),
+containing parts covered by the terms of that library's license, the licensors
+of this Program grant you additional permission to convey the resulting work.
+Corresponding Source for a non-source form of such a combination does not need
+to include the source code of these libraries.
+
+  - Microsoft Windows App SDK, including WinUI 3
+  - Microsoft Edge WebView2 SDK
+  - Microsoft Windows SDK, including its .NET projection
+  - Microsoft Visual C++ Runtime
+  - Microsoft .NET Runtime, including the files under the Microsoft .NET Library
+    License
+
+This permission also applies when you convey this Program already combined with
+these libraries. The libraries themselves are not covered by the GNU General
+Public License. They remain under their own license terms, and you may convey them
+under those terms and require recipients to accept those terms for the libraries.
+
+You also have permission to convey this Program combined with the program icon
+listed below, although it is not covered by the GNU General Public License.
+
+If you modify this Program, you may extend these permissions to your version, but
+you are not obliged to do so.
+
+
+ADDITIONAL TERMS UNDER GNU GPL VERSION 3 SECTION 7
+
+a) Attribution (section 7(b)). Copies and modified versions must preserve the
+   copyright notice at the top of this file.
+
+b) Modified versions (section 7(c)). You must not misrepresent the origin of
+   this Program. Modified versions must be marked in a reasonable way as
+   different from the original version.
+
+c) Names. You may not use the name of the author to promote modified versions
+   (section 7(d)). No rights are granted under trademark law to use the name
+   "SONY VoLTE Patch Tools" for modified versions (section 7(e)). You may still
+   state truthfully that your version is based on this Program.
+
+
+PROGRAM ICON
+
+The program icon is not covered by the GNU General Public License. In the source
+repository it is:
+
+  - src/app/SonyVoLTE.App/Assets/app.ico
+  - design/아이콘/icon.png
+
+You may copy and distribute it unmodified as part of unmodified copies of this
+Program, its source code, or programs built from its unmodified source code. It
+may also remain unmodified in the source tree and version history of a modified
+version, but programs that you build from a modified version and distribute must
+use your own icon.
+
+
+OTHER SOFTWARE
+
+Other software distributed together with this Program has its own license. See
+the file THIRD-PARTY-NOTICES.txt.
+
+This Program is not made, endorsed or supported by Sony, Qualcomm, Google,
+Microsoft or any mobile carrier. Their names are used only to describe what this
+Program works with.
+
+
+--------------------------------------------------------------------------------
+한국어 안내 (이해를 돕기 위한 요약입니다. 효력은 LICENSE와 위의 영어 원문에 있습니다.)
+
+- 이 프로그램은 GNU GPL 버전 3에 따라 누구나 쓰고, 고치고, 배포할 수 있습니다.
+- 이 프로그램으로 패치를 해 주고 대가를 받아도 됩니다.
+- 원본이나 수정한 버전을 배포하면 유료든 무료든 받은 사람에게 전체 소스를 GPL
+  버전 3으로 제공해야 하고, 받은 사람이 다시 배포하는 것을 막을 수 없습니다. 위에
+  적은 Microsoft 라이브러리의 소스는 제공하지 않아도 됩니다.
+- 저작권 표시를 지우면 안 되고, 수정한 버전은 원본과 다르다는 것을 알려야 합니다.
+- 프로그램 아이콘은 GPL의 대상이 아닙니다. 고치지 않은 프로그램에 든
+  것은 그대로 배포해도 됩니다. 수정한 프로그램을 배포할 때는 자신의 아이콘으로
+  바꿔야 합니다. 이름도 다르게 정해 주세요.
+- 이 프로그램에는 어떤 보증도 없습니다.

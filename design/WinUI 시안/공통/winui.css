@@ -1,0 +1,111 @@
+/* WinUI 3 시안 공통 스타일. 색은 WinUI 테마 리소스 값(라이트 기본, body.dark = 다크). 단위는 논리 픽셀. */
+:root{
+ --bg:#F3F3F3; --layer:rgba(255,255,255,.5); --card:rgba(255,255,255,.7); --card2:rgba(249,249,249,.5); --cardStroke:rgba(0,0,0,.0578);
+ --t1:rgba(0,0,0,.8956); --t2:rgba(0,0,0,.6063); --t3:rgba(0,0,0,.4458); --td:rgba(0,0,0,.3614);
+ --accent:#005FB8; --onAccent:#fff; --accentText:#003E92; --accentDis:rgba(0,0,0,.2169); --onAccentDis:#fff;
+ --ctl:rgba(255,255,255,.7); --ctlDis:rgba(249,249,249,.3); --ctlStroke:rgba(0,0,0,.0578); --ctlStroke2:rgba(0,0,0,.1622); --strong:rgba(0,0,0,.4458);
+ --alt:rgba(0,0,0,.0241); --subtle:rgba(0,0,0,.0373); --divider:rgba(0,0,0,.0803); --input:#fff; --track:rgba(0,0,0,.4458);
+ --ok:#0F7B0F; --okBg:#DFF6DD; --warn:#9D5D00; --warnBg:#FFF4CE; --err:#C42B1C; --errBg:#FDE7E9; --info:#005FB7; --infoBg:#F6F6F6;
+ --smoke:rgba(0,0,0,.3); --dlg:#fff; --dlgBar:#F3F3F3; --log:#FBFBFB; --shadow:0 32px 64px rgba(0,0,0,.19),0 2px 21px rgba(0,0,0,.15);
+}
+body.dark{
+ --bg:#202020; --layer:rgba(58,58,58,.3); --card:rgba(255,255,255,.0512); --card2:rgba(255,255,255,.0326); --cardStroke:rgba(0,0,0,.1);
+ --t1:#fff; --t2:rgba(255,255,255,.786); --t3:rgba(255,255,255,.5442); --td:rgba(255,255,255,.3628);
+ --accent:#60CDFF; --onAccent:#000; --accentText:#99EBFF; --accentDis:rgba(255,255,255,.1581); --onAccentDis:rgba(255,255,255,.5302);
+ --ctl:rgba(255,255,255,.0605); --ctlDis:rgba(255,255,255,.0419); --ctlStroke:rgba(255,255,255,.0698); --ctlStroke2:rgba(255,255,255,.0930); --strong:rgba(255,255,255,.5442);
+ --alt:rgba(0,0,0,.1); --subtle:rgba(255,255,255,.0605); --divider:rgba(255,255,255,.0837); --input:rgba(30,30,30,.7); --track:rgba(255,255,255,.5442);
+ --ok:#6CCB5F; --okBg:#393D1B; --warn:#FCE100; --warnBg:#433519; --err:#FF99A4; --errBg:#442726; --info:#60CDFF; --infoBg:rgba(255,255,255,.0326);
+ --smoke:rgba(0,0,0,.3); --dlg:#2B2B2B; --dlgBar:#202020; --log:rgba(0,0,0,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1024px;height:576px;overflow:hidden;background:var(--bg)}
+body{font-family:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI","Malgun Gothic","Yu Gothic UI",sans-serif;font-size:14px;line-height:20px;color:var(--t1);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+.win{position:relative;width:1024px;height:576px;background:var(--bg);overflow:hidden}
+.abs{position:absolute}
+/* 제목 표시줄 */
+.titlebar{position:absolute;left:0;top:0;width:1024px;height:48px}
+.titlebar .cap{position:absolute;left:20px;top:0;line-height:48px;font-size:12px}
+.titlebar .cb{position:absolute;top:0;width:46px;height:48px;display:flex;align-items:center;justify-content:center}
+.titlebar .min{right:46px}.titlebar .close{right:0}
+.titlebar .cb i{font-size:10px}
+/* 글꼴 단계 */
+.caption{font-size:12px;line-height:16px}.body{font-size:14px;line-height:20px}.strong{font-weight:600}
+.large{font-size:18px;line-height:24px}.subtitle{font-family:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI","Malgun Gothic",sans-serif;font-size:20px;line-height:28px;font-weight:600}
+.title{font-family:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI","Malgun Gothic",sans-serif;font-size:28px;line-height:36px;font-weight:600}
+.titlelarge{font-family:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI","Malgun Gothic",sans-serif;font-size:40px;line-height:52px;font-weight:600}
+.sec{color:var(--t2)}.dis{color:var(--td)}.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}.info{color:var(--info)}
+.mono{font-family:"Cascadia Mono","Consolas","D2Coding",monospace}
+i.ic{font-family:"Segoe Fluent Icons","Segoe MDL2 Assets";font-style:normal;font-weight:400;font-size:16px;line-height:1;display:inline-block}
+/* 페이지 틀 */
+.pagetitle{position:absolute;left:20px;top:60px;font-family:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI","Malgun Gothic",sans-serif;font-size:20px;line-height:28px;font-weight:600}
+.panel{position:absolute;background:var(--card);border:1px solid var(--cardStroke);border-radius:8px;padding:16px;overflow:hidden}
+.steps{left:20px;top:100px;width:206px;height:400px;padding:12px 8px}
+.wpanel{left:240px;top:100px;width:760px;height:400px}
+.lpanel{left:20px;top:100px;width:332px;height:400px;padding:8px}
+.dpanel{left:368px;top:100px;width:632px;height:400px}
+.full{left:20px;top:100px;width:980px;height:400px}
+.stepitem{display:flex;align-items:center;gap:12px;height:44px;padding:0 8px;border-radius:4px}
+.stepitem .num{width:32px;height:32px;border-radius:16px;border:1px solid var(--strong);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;flex:none}
+.stepitem.cur{background:var(--subtle)} .stepitem.cur .num{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
+.stepitem.done .num{border-color:var(--accent);color:var(--accentText)}
+.stepitem.cur .num,.stepitem.cur.done .num{color:var(--onAccent);border-color:var(--accent)}
+.stepitem.off{color:var(--td)} .stepitem.off .num,.stepitem.off.done .num{border-color:var(--td);color:var(--td)}
+.stephead{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.stephead .sub{font-size:18px;line-height:24px;color:var(--t2)}
+p{margin-bottom:8px} ol,ul{margin:0 0 8px 0;padding-left:22px} li{margin-bottom:4px}
+/* 안내 목록의 하위 항목과 카드 안 목록: 줄머리 "-" */
+ul.dash{list-style:none;padding-left:20px;margin:4px 0 0} ul.dash>li{position:relative} ul.dash>li:before{content:"-";position:absolute;left:-14px} ul.dash>li:last-child{margin-bottom:0}
+.gap{height:12px}.stack>*{margin-bottom:12px}.stack>*:last-child{margin-bottom:0}
+/* 하단 버튼 줄 */
+.bottom{position:absolute;left:20px;top:518px;width:980px;height:36px;display:flex;align-items:center;gap:16px}
+.bottom .grow,.grow{flex:1} .bottom .stat{color:var(--t2);text-align:right}
+.btn{height:32px;padding:0 12px;border-radius:4px;border:1px solid var(--ctlStroke);border-bottom-color:var(--ctlStroke2);background:var(--ctl);color:var(--t1);font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;flex:none}
+.bottom .btn{width:163px;height:36px}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
+.btn.off{background:var(--ctlDis);border-color:var(--ctlStroke);color:var(--td)} .btn.accent.off{background:var(--accentDis);border-color:transparent;color:var(--onAccentDis)}
+.btn.icon{width:36px;height:36px;padding:0} .btn.wide{width:100%} .btn.subtle{background:transparent;border-color:transparent}
+.link{color:var(--accentText);display:inline-flex;align-items:center;gap:6px;white-space:nowrap} .link i.ic{font-size:12px} .link.cap{font-size:12px;line-height:16px}
+/* 입력 */
+.combo{height:32px;border-radius:4px;border:1px solid var(--ctlStroke);border-bottom-color:var(--ctlStroke2);background:var(--ctl);display:flex;align-items:center;padding:0 10px 0 12px;gap:8px}
+.combo .v{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .combo i.ic{font-size:12px;color:var(--t2)}
+.input{height:32px;border-radius:4px;border:1px solid var(--ctlStroke);border-bottom:1px solid var(--strong);background:var(--input);display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.input.focus{border-bottom:2px solid var(--accent)} .input .ph{color:var(--t2)} .input.off{background:var(--ctlDis);color:var(--td);border-bottom-color:var(--ctlStroke)}
+.check{display:flex;align-items:center;gap:8px;min-height:32px}
+.box{width:20px;height:20px;border-radius:4px;border:1px solid var(--strong);background:var(--alt);display:flex;align-items:center;justify-content:center;flex:none;color:var(--onAccent)}
+.box.on,.box.mix{background:var(--accent);border-color:var(--accent)} .box i.ic{font-size:12px} .check.off{color:var(--td)} .check.off .box{border-color:var(--td)}
+.radio{display:flex;align-items:center;gap:8px;min-height:32px} .radio .r{width:20px;height:20px;border-radius:10px;border:1px solid var(--strong);background:var(--alt);flex:none} .radio.on .r{border:5px solid var(--accent);background:var(--onAccent)}
+.toggle{width:40px;height:20px;border-radius:10px;border:1px solid var(--strong);background:var(--alt);position:relative;flex:none} .toggle:after{content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:6px;background:var(--t2)}
+.toggle.on{background:var(--accent);border-color:var(--accent)} .toggle.on:after{left:23px;background:var(--onAccent)} .toggle.off{border-color:var(--td)} .toggle.off:after{background:var(--td)}
+.seg{display:flex;height:36px;border-radius:6px;background:var(--alt);border:1px solid var(--cardStroke);padding:2px;gap:2px}
+.seg>span{flex:1;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;white-space:nowrap}
+.seg>span.on{background:var(--accent);color:var(--onAccent)} .seg.off{color:var(--td)} .seg.off>span.on{background:var(--accentDis);color:var(--onAccentDis)}
+/* 카드와 목록 */
+.card{background:var(--card);border:1px solid var(--cardStroke);border-radius:8px;padding:12px 16px}
+.selcard{background:var(--card);border:1px solid var(--cardStroke);border-radius:8px;padding:12px 16px;display:flex;gap:12px} .selcard.on{border:2px solid var(--accent);padding:11px 15px}
+.li{position:relative;display:flex;align-items:center;gap:12px;min-height:40px;padding:6px 12px;border-radius:4px;margin-bottom:2px} .li.on{background:var(--subtle)} .li.on:before{content:"";position:absolute;left:0;top:50%;margin-top:-8px;width:3px;height:16px;border-radius:2px;background:var(--accent)} .li.off{color:var(--td)}
+.li .d{font-size:12px;line-height:16px;color:var(--t2)}
+.divider{height:1px;background:var(--divider);margin:12px 0}
+.status{border-radius:8px;border:1px solid var(--cardStroke);padding:14px 16px;display:flex;gap:14px;align-items:flex-start;background:var(--infoBg)}
+.status .h{font-family:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI","Malgun Gothic",sans-serif;font-size:20px;line-height:28px;font-weight:600} .status .ico{flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center} .status .ico i.ic{font-size:20px} .status p:last-child{margin-bottom:0}
+.status.ok{background:var(--okBg);color:var(--t1)}.status.ok .ico{color:var(--ok)} .status.warn{background:var(--warnBg);color:var(--t1)}.status.warn .ico{color:var(--warn)} .status.err{background:var(--errBg);color:var(--t1)}.status.err .ico{color:var(--err)} .status.run .ico{color:var(--accent)} .status.note .ico{color:var(--t2)}
+/* 마법사 상태 카드 자리: y 385~483(높이 98), 길어지면 위로 늘어남 */
+.status.dock{position:absolute;left:16px;right:16px;bottom:16px;min-height:98px}
+/* 상태 줄: 16 아이콘 자리 + 문구. 마법사는 y 165에서 두 줄(40), 다음 블록은 y 217 */
+.statusline{display:flex;gap:8px;align-items:flex-start;min-height:40px;margin-bottom:12px} .statusline>.ring,.statusline>i.ic{flex:none;width:16px;height:16px;margin-top:2px} .statusline>div{flex:1;min-width:0;color:var(--t1)} .statusline.ok>i.ic{color:var(--ok)} .statusline.err>i.ic{color:var(--err)} .statusline.warn>i.ic{color:var(--warn)} .statusline.info>i.ic{color:var(--t2)}
+.infobar{border-radius:4px;border:1px solid var(--cardStroke);padding:10px 14px;display:flex;gap:12px;align-items:flex-start;background:var(--infoBg)} .infobar.ok{background:var(--okBg);color:var(--t1)}.infobar.ok i.ic{color:var(--ok)}.infobar.warn{background:var(--warnBg);color:var(--t1)}.infobar.warn i.ic{color:var(--warn)}.infobar.err{background:var(--errBg);color:var(--t1)}.infobar.err i.ic{color:var(--err)}.infobar.info{color:var(--t1)}.infobar.info i.ic{color:var(--info)} .infobar i.ic{margin-top:2px}
+/* 진행 */
+.bar{height:4px;border-radius:2px;background:var(--divider);position:relative;overflow:hidden} .bar>span{position:absolute;left:0;top:0;height:4px;border-radius:2px;background:var(--accent)} .bar.err>span{background:var(--err)} .bar.ind>span{left:20%;width:35%}
+.ring{display:inline-block;flex:none;width:16px;height:16px;vertical-align:middle}
+.ring svg{display:block;width:100%;height:100%}
+.log{border-radius:4px;border:1px solid var(--cardStroke);background:var(--log);padding:10px 12px;font-family:"Cascadia Mono","Consolas","D2Coding",monospace;font-size:12px;line-height:18px;overflow:hidden;white-space:pre-wrap;word-break:break-all}
+.log.dock{position:absolute;left:16px;right:16px;top:116px;bottom:16px}
+.log b{font-weight:400;color:var(--accentText)} .log .e{color:var(--err)} .log .k{color:var(--ok)} .log .w{color:var(--warn)}
+table.t{border-collapse:collapse;width:100%} table.t th{font-weight:400;font-size:12px;line-height:16px;color:var(--t2);text-align:left;padding:6px 8px;border-bottom:1px solid var(--divider)} table.t td{padding:6px 8px;border-bottom:1px solid var(--divider);vertical-align:top}
+/* 대화상자 */
+.smoke{position:absolute;inset:0;background:var(--smoke)}
+.dialog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:480px;max-height:540px;background:var(--dlg);border:1px solid var(--ctlStroke2);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.dialog .dc{padding:24px} .dialog .dt{font-family:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI","Malgun Gothic",sans-serif;font-size:20px;line-height:28px;font-weight:600;margin-bottom:12px}
+.dialog .db{background:var(--dlgBar);border-top:1px solid var(--cardStroke);padding:24px;display:flex;gap:8px} .dialog .db .btn{flex:1}
+.flyout{position:absolute;background:var(--dlg);border:1px solid var(--ctlStroke2);border-radius:8px;box-shadow:0 8px 16px rgba(0,0,0,.14);padding:4px}
+.flyout .mi{height:32px;border-radius:4px;display:flex;align-items:center;padding:0 12px;position:relative} .flyout .mi.on{background:var(--subtle)} .flyout .mi.on:before{content:"";position:absolute;left:0;top:8px;width:3px;height:16px;border-radius:2px;background:var(--accent)}
+.scrollbar{position:absolute;right:4px;width:2px;border-radius:1px;background:var(--strong)}

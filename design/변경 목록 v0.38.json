@@ -1,0 +1,12 @@
+{
+  "version": "v0.38",
+  "note": "newflasher를 zip 파일로 고르고 다운로드 링크를 더한다. 소프트뱅크 모뎀은 modem과 dsp를 함께 남긴다.",
+  "modify": [
+    "V03-04-030",
+    "V05-01-008",
+    "V07-01-001"
+  ],
+  "add": [],
+  "remove": [],
+  "protected": []
+}

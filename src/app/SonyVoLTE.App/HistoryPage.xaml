@@ -1,0 +1,534 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.HistoryPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:history="using:SonyVoLTE.Core.History"
+    xmlns:local="using:SonyVoLTE.App">
+    <Page.Resources>
+        <CollectionViewSource x:Key="RecordSource" x:Name="RecordSource" IsSourceGrouped="True" ItemsPath="Items" />
+
+        <!-- 항목 배경은 컨테이너보다 좌우 4, 위아래 2 작게 그려진다. 여백을 음수로 두어 행 높이 48, 행 사이 2로 맞춘다. -->
+        <Style x:Key="RecordStyle" BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+            <Setter Property="MinHeight" Value="52" />
+            <Setter Property="Margin" Value="0,-1" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style x:Key="GroupStyle" TargetType="ListViewHeaderItem">
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListViewHeaderItem">
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="InlineLinkStyle" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}" TargetType="HyperlinkButton">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <DataTemplate x:Key="SaveStatusTemplate" x:DataType="history:HistorySaveStatus">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <controls:StatusIcon
+                    x:Name="SaveIcon"
+                    Margin="0,2,0,0"
+                    VerticalAlignment="Top"
+                    Kind="{x:Bind Kind}" />
+                <TextBlock
+                    x:Name="SaveText"
+                    Grid.Column="1"
+                    AutomationProperties.LiveSetting="Polite"
+                    LineHeight="20"
+                    MaxLines="2"
+                    Style="{ThemeResource BodyTextBlockStyle}"
+                    Text="{x:Bind Text}"
+                    TextTrimming="CharacterEllipsis"
+                    ToolTipService.ToolTip="{x:Bind Path}" />
+                <HyperlinkButton
+                    x:Name="OpenFolderLink"
+                    Grid.Column="2"
+                    VerticalAlignment="Top"
+                    Command="{x:Bind OpenCommand}"
+                    Content="{x:Bind OpenText}"
+                    Style="{StaticResource InlineLinkStyle}"
+                    Visibility="{x:Bind IsSaved}" />
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer x:Name="PageScroll" IsTabStop="False">
+        <Grid x:Name="RootGrid" Margin="20,0,24,22" SizeChanged="OnRootSizeChanged">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" MinHeight="52" />
+                <RowDefinition Height="*" MinHeight="96" />
+                <RowDefinition Height="18" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock
+                x:Name="PageTitle"
+                Margin="0,12,0,12"
+                AutomationProperties.HeadingLevel="Level1"
+                Style="{ThemeResource SubtitleTextBlockStyle}"
+                Text="{x:Bind Strings.Get('common.page.history'), Mode=OneWay}" />
+
+            <Grid x:Name="BodyGrid" Grid.Row="1" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="ListColumn" Width="332" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border
+                    x:Name="ListPanel"
+                    Padding="8,8,8,0"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock
+                            x:Name="CountText"
+                            Margin="12,6"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{ThemeResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.CountText, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.HasRecords, Mode=OneWay}" />
+                        <ListView
+                            x:Name="RecordList"
+                            Grid.Row="1"
+                            Margin="-4,-1,-4,0"
+                            AutomationProperties.Name="{x:Bind Strings.Get('common.page.history'), Mode=OneWay}"
+                            ContainerContentChanging="OnContainerContentChanging"
+                            IsEnabled="{x:Bind ViewModel.CanSelectRecord, Mode=OneWay}"
+                            IsSynchronizedWithCurrentItem="False"
+                            ItemContainerStyle="{StaticResource RecordStyle}"
+                            ItemsSource="{Binding Source={StaticResource RecordSource}}"
+                            Padding="0,0,0,8"
+                            PreviewKeyDown="OnListPreviewKeyDown"
+                            SelectionChanged="OnSelectionChanged"
+                            SelectionMode="Single"
+                            Visibility="{x:Bind ViewModel.HasRecords, Mode=OneWay}">
+                            <ListView.ItemContainerTransitions>
+                                <TransitionCollection />
+                            </ListView.ItemContainerTransitions>
+                            <ListView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <ItemsStackPanel AreStickyGroupHeadersEnabled="False" />
+                                </ItemsPanelTemplate>
+                            </ListView.ItemsPanel>
+                            <ListView.GroupStyle>
+                                <GroupStyle HeaderContainerStyle="{StaticResource GroupStyle}">
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate x:DataType="history:HistoryGroup">
+                                            <ContentControl
+                                                Margin="{x:Bind local:HistoryPage.HeaderMargin(IsFirst)}"
+                                                IsEnabledChanged="OnHeaderEnabledChanged"
+                                                IsTabStop="False"
+                                                Loaded="OnHeaderLoaded">
+                                                <TextBlock
+                                                    x:Name="GroupHeader"
+                                                    AutomationProperties.HeadingLevel="Level2"
+                                                    FontWeight="SemiBold"
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind Key}" />
+                                            </ContentControl>
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </ListView.GroupStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="history:HistoryRecordItem">
+                                    <StackPanel VerticalAlignment="Center" AutomationProperties.Name="{x:Bind AccessibleName}">
+                                        <TextBlock
+                                            x:Name="ItemName"
+                                            LineHeight="20"
+                                            Style="{ThemeResource BodyTextBlockStyle}"
+                                            Text="{x:Bind Name}" />
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock
+                                                x:Name="ItemTime"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind MetaStart}" />
+                                            <local:HistoryMarkIcon
+                                                x:Name="ItemResultIcon"
+                                                Margin="4,0,5,0"
+                                                VerticalAlignment="Center"
+                                                Mark="{x:Bind Mark}"
+                                                Size="12" />
+                                            <TextBlock
+                                                x:Name="ItemResult"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind Result}" />
+                                            <TextBlock
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind MetaEnd}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <TextBlock
+                            x:Name="EmptyListText"
+                            Grid.RowSpan="2"
+                            Margin="12,4,12,12"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{ThemeResource BodyTextBlockStyle}"
+                            Text="{x:Bind Strings.Get('history.empty.list'), Mode=OneWay}"
+                            TextAlignment="Center"
+                            Visibility="{x:Bind ViewModel.IsEmptyShown, Mode=OneWay}" />
+                    </Grid>
+                </Border>
+
+                <Border
+                    x:Name="DetailPanel"
+                    Grid.Column="1"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <Grid>
+                        <ScrollViewer
+                            x:Name="DetailScroll"
+                            AutomationProperties.Name="{x:Bind ViewModel.Detail.TaskName, Mode=OneWay}"
+                            IsTabStop="False"
+                            Visibility="{x:Bind ViewModel.IsDetailShown, Mode=OneWay}">
+                            <StackPanel Margin="16">
+                                <controls:StepHeader
+                                    x:Name="DetailHeader"
+                                    Margin="0,0,0,12"
+                                    Subtitle="{x:Bind ViewModel.Detail.StartedText, Mode=OneWay}"
+                                    Title="{x:Bind ViewModel.Detail.TaskName, Mode=OneWay}" />
+                                <StackPanel Visibility="{x:Bind HasError(ViewModel.Detail), Mode=OneWay}">
+                                    <controls:StatusCard
+                                        x:Name="ErrorCard"
+                                        AutomationProperties.LiveSetting="Polite"
+                                        Body="{x:Bind ViewModel.Detail.ErrorBody, Mode=OneWay}"
+                                        Kind="{x:Bind CardKind(ViewModel.Detail), Mode=OneWay}"
+                                        Title="{x:Bind ViewModel.Detail.ErrorTitle, Mode=OneWay}" />
+                                    <Grid x:Name="ErrorFields" Margin="0,16,0,0" ColumnSpacing="4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="68" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock
+                                            Margin="0,3,0,5"
+                                            Style="{StaticResource FieldNameTextStyle}"
+                                            Text="{x:Bind Strings.Get('history.field.exitcode'), Mode=OneWay}"
+                                            Visibility="{x:Bind HasExitCode(ViewModel.Detail), Mode=OneWay}" />
+                                        <TextBlock
+                                            x:Name="ExitCodeText"
+                                            Grid.Column="1"
+                                            Margin="0,0,0,4"
+                                            IsTextSelectionEnabled="True"
+                                            LineHeight="20"
+                                            Style="{ThemeResource BodyTextBlockStyle}"
+                                            Text="{x:Bind ViewModel.Detail.ExitCodeText, Mode=OneWay}"
+                                            Visibility="{x:Bind HasExitCode(ViewModel.Detail), Mode=OneWay}" />
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Margin="0,0,0,4"
+                                            Style="{StaticResource FieldNameTextStyle}"
+                                            Text="{x:Bind Strings.Get('history.field.command'), Mode=OneWay}"
+                                            Visibility="{x:Bind HasCommand(ViewModel.Detail), Mode=OneWay}" />
+                                        <TextBlock
+                                            x:Name="CommandText"
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Margin="0,0,0,4"
+                                            FontFamily="Cascadia Mono, Consolas"
+                                            IsTextSelectionEnabled="True"
+                                            Style="{ThemeResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind ViewModel.Detail.Command, Mode=OneWay}"
+                                            Visibility="{x:Bind HasCommand(ViewModel.Detail), Mode=OneWay}" />
+                                        <TextBlock
+                                            Grid.Row="2"
+                                            Margin="0,7,0,4"
+                                            Style="{StaticResource FieldNameTextStyle}"
+                                            Text="{x:Bind Strings.Get('history.field.output'), Mode=OneWay}"
+                                            Visibility="{x:Bind HasOutput(ViewModel.Detail), Mode=OneWay}" />
+                                        <controls:LogView
+                                            x:Name="OutputLog"
+                                            Grid.Row="2"
+                                            Grid.Column="1"
+                                            Margin="0,0,0,4"
+                                            AutoScroll="False"
+                                            Label="{x:Bind Strings.Get('history.field.output'), Mode=OneWay}"
+                                            Lines="{x:Bind ViewModel.Detail.OutputLines, Mode=OneWay}"
+                                            TextPadding="10,6"
+                                            Visibility="{x:Bind HasOutput(ViewModel.Detail), Mode=OneWay}" />
+                                        <HyperlinkButton
+                                            x:Name="FullLogLink"
+                                            Grid.Row="3"
+                                            Grid.Column="1"
+                                            Command="{x:Bind ViewModel.OpenExportCommand}"
+                                            Content="{x:Bind Strings.Get('history.error.fulllog'), Mode=OneWay}"
+                                            Style="{StaticResource InlineLinkStyle}" />
+                                    </Grid>
+                                </StackPanel>
+                                <local:HistoryFieldGrid
+                                    x:Name="FieldsTop"
+                                    ItemsSource="{x:Bind ViewModel.Detail.Fields, Mode=OneWay}"
+                                    Visibility="{x:Bind HasNoError(ViewModel.Detail), Mode=OneWay}" />
+                                <StackPanel Visibility="{x:Bind HasSteps(ViewModel.Detail), Mode=OneWay}">
+                                    <TextBlock
+                                        x:Name="StepsTitle"
+                                        Margin="0,16,0,4"
+                                        AutomationProperties.HeadingLevel="Level3"
+                                        Style="{ThemeResource SubtitleTextBlockStyle}"
+                                        Text="{x:Bind Strings.Get('history.steps.title'), Mode=OneWay}" />
+                                    <Border
+                                        x:Name="StepsCard"
+                                        Padding="12,4"
+                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8">
+                                        <ItemsRepeater x:Name="StepResults" ItemsSource="{x:Bind ViewModel.Detail.Steps, Mode=OneWay}">
+                                            <ItemsRepeater.ItemTemplate>
+                                                <DataTemplate x:DataType="history:HistoryStep">
+                                                    <Grid MinHeight="28" ColumnSpacing="12">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock
+                                                            VerticalAlignment="Center"
+                                                            Style="{ThemeResource BodyTextBlockStyle}"
+                                                            Text="{x:Bind Name}" />
+                                                        <StackPanel
+                                                            Grid.Column="1"
+                                                            VerticalAlignment="Center"
+                                                            Orientation="Horizontal"
+                                                            Spacing="6">
+                                                            <local:HistoryMarkIcon VerticalAlignment="Center" Mark="{x:Bind Mark}" />
+                                                            <TextBlock
+                                                                Style="{ThemeResource BodyTextBlockStyle}"
+                                                                Text="{x:Bind Status}"
+                                                                Visibility="{x:Bind local:HistoryPage.HasMark(Mark)}" />
+                                                            <TextBlock
+                                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                Style="{ThemeResource BodyTextBlockStyle}"
+                                                                Text="{x:Bind Status}"
+                                                                Visibility="{x:Bind local:HistoryPage.HasNoMark(Mark)}" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsRepeater.ItemTemplate>
+                                        </ItemsRepeater>
+                                    </Border>
+                                </StackPanel>
+                                <local:HistoryFieldGrid
+                                    x:Name="FieldsBottom"
+                                    Margin="0,16,0,0"
+                                    ItemsSource="{x:Bind ViewModel.Detail.Fields, Mode=OneWay}"
+                                    Visibility="{x:Bind HasError(ViewModel.Detail), Mode=OneWay}" />
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <Grid
+                            x:Name="DetailError"
+                            Margin="16"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            ColumnSpacing="8"
+                            Visibility="{x:Bind ViewModel.IsDetailErrorShown, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:StatusIcon Margin="0,2,0,0" VerticalAlignment="Top" Kind="Failed" />
+                            <TextBlock
+                                x:Name="DetailErrorText"
+                                Grid.Column="1"
+                                AutomationProperties.LiveSetting="Polite"
+                                LineHeight="20"
+                                Style="{ThemeResource BodyTextBlockStyle}"
+                                Text="{x:Bind Strings.Get('history.detail.error'), Mode=OneWay}" />
+                        </Grid>
+
+                        <ProgressRing
+                            x:Name="DetailRing"
+                            Width="20"
+                            Height="20"
+                            MinWidth="0"
+                            MinHeight="0"
+                            AutomationProperties.Name="{x:Bind Strings.Get('common.status.checking'), Mode=OneWay}"
+                            IsActive="{x:Bind ViewModel.IsRingShown, Mode=OneWay}" />
+
+                        <ScrollViewer
+                            x:Name="EmptyScroll"
+                            Padding="16"
+                            AutomationProperties.Name="{x:Bind Strings.Get('history.empty.title'), Mode=OneWay}"
+                            IsTabStop="False"
+                            Visibility="{x:Bind ViewModel.IsEmptyShown, Mode=OneWay}">
+                            <StackPanel
+                                x:Name="EmptyState"
+                                MaxWidth="440"
+                                VerticalAlignment="Center">
+                                <FontIcon
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="40"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE81C;"
+                                    IsTextScaleFactorEnabled="False" />
+                                <TextBlock
+                                    x:Name="EmptyTitle"
+                                    Margin="0,16,0,8"
+                                    AutomationProperties.HeadingLevel="Level2"
+                                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                                    Text="{x:Bind Strings.Get('history.empty.title'), Mode=OneWay}"
+                                    TextAlignment="Center" />
+                                <TextBlock
+                                    x:Name="EmptyBody"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    LineHeight="20"
+                                    Style="{ThemeResource BodyTextBlockStyle}"
+                                    Text="{x:Bind Strings.Get('history.empty.body'), Mode=OneWay}"
+                                    TextAlignment="Center" />
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <ScrollViewer
+                            x:Name="ReadErrorScroll"
+                            Padding="16"
+                            AutomationProperties.Name="{x:Bind Strings.Get('history.error.title'), Mode=OneWay}"
+                            IsTabStop="False"
+                            Visibility="{x:Bind ViewModel.IsReadErrorShown, Mode=OneWay}">
+                            <controls:StatusCard
+                                x:Name="ReadErrorCard"
+                                VerticalAlignment="Top"
+                                AutomationProperties.LiveSetting="Polite"
+                                Body="{x:Bind Strings.Get('history.error.body'), Mode=OneWay}"
+                                Kind="Failed"
+                                Title="{x:Bind Strings.Get('history.error.title'), Mode=OneWay}" />
+                        </ScrollViewer>
+
+                        <ScrollViewer
+                            x:Name="ExportScroll"
+                            Padding="16"
+                            AutomationProperties.Name="{x:Bind Strings.Get('history.export.title'), Mode=OneWay}"
+                            IsTabStop="False"
+                            Visibility="{x:Bind ViewModel.IsExport, Mode=OneWay}">
+                            <controls:RunLayout x:Name="ExportView" HeaderSpacing="8" ViewportHeight="{x:Bind ExportScroll.ViewportHeight, Mode=OneWay}">
+                                <controls:RunLayout.Header>
+                                    <StackPanel>
+                                        <controls:StepHeader
+                                            x:Name="ExportHeader"
+                                            Margin="0,0,0,12"
+                                            Subtitle="{x:Bind ViewModel.ExportSubtitle, Mode=OneWay}"
+                                            Title="{x:Bind Strings.Get('history.export.title'), Mode=OneWay}" />
+                                        <TextBlock
+                                            x:Name="ExportBody"
+                                            LineHeight="20"
+                                            Style="{ThemeResource BodyTextBlockStyle}"
+                                            Text="{x:Bind Strings.Get('history.export.body'), Mode=OneWay}" />
+                                        <Grid x:Name="OptionRow" Margin="0,8,0,0" ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox
+                                                x:Name="EnvCheck"
+                                                MinWidth="0"
+                                                VerticalAlignment="Center"
+                                                IsChecked="{x:Bind ViewModel.IncludeEnv, Mode=TwoWay}">
+                                                <TextBlock Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind Strings.Get('history.export.option.env'), Mode=OneWay}" />
+                                            </CheckBox>
+                                            <Button
+                                                x:Name="CopyButton"
+                                                Grid.Column="1"
+                                                MinHeight="32"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.Name="{x:Bind ViewModel.CopyText, Mode=OneWay}"
+                                                Command="{x:Bind ViewModel.CopyCommand}">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <FontIcon
+                                                        AutomationProperties.AccessibilityView="Raw"
+                                                        FontSize="14"
+                                                        Glyph="&#xE8C8;"
+                                                        IsTextScaleFactorEnabled="False" />
+                                                    <TextBlock Text="{x:Bind ViewModel.CopyText, Mode=OneWay}" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </StackPanel>
+                                </controls:RunLayout.Header>
+                                <controls:RunLayout.Log>
+                                    <Grid>
+                                        <controls:LogView
+                                            x:Name="PreviewLog"
+                                            AutoScroll="False"
+                                            Label="{x:Bind Strings.Get('history.export.title'), Mode=OneWay}"
+                                            Lines="{x:Bind ViewModel.PreviewLines, Mode=OneWay}" />
+                                        <ProgressRing
+                                            x:Name="PreviewRing"
+                                            Width="20"
+                                            Height="20"
+                                            MinWidth="0"
+                                            MinHeight="0"
+                                            AutomationProperties.Name="{x:Bind Strings.Get('common.status.checking'), Mode=OneWay}"
+                                            IsActive="{x:Bind ViewModel.IsPreviewLoading, Mode=OneWay}" />
+                                        <Grid
+                                            x:Name="PreviewError"
+                                            Margin="12"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            ColumnSpacing="8"
+                                            Visibility="{x:Bind ViewModel.HasPreviewError, Mode=OneWay}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <controls:StatusIcon Margin="0,2,0,0" VerticalAlignment="Top" Kind="Failed" />
+                                            <TextBlock
+                                                x:Name="PreviewErrorText"
+                                                Grid.Column="1"
+                                                AutomationProperties.LiveSetting="Polite"
+                                                LineHeight="20"
+                                                Style="{ThemeResource BodyTextBlockStyle}"
+                                                Text="{x:Bind Strings.Get('history.export.error'), Mode=OneWay}" />
+                                        </Grid>
+                                    </Grid>
+                                </controls:RunLayout.Log>
+                            </controls:RunLayout>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <controls:BottomBar
+                x:Name="Bottom"
+                Grid.Row="3"
+                MainCommand="{x:Bind ViewModel.MainCommand}"
+                Source="{x:Bind ViewModel}"
+                StatusTemplate="{StaticResource SaveStatusTemplate}" />
+        </Grid>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V04-01-004</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="고급 모드">
+ <div class="panel lpanel">
+  <div class="caption sec" style="padding:4px 12px 4px">연결 · 재부팅</div>
+  <div class="li on" style="min-height:32px">기기 목록 확인</div>
+  <div class="li" style="min-height:32px">재부팅</div>
+  <div class="caption sec" style="padding:8px 12px 4px">부트로더 · 이미지</div>
+  <div class="li" style="min-height:32px">부트로더 언락 · 락</div>
+  <div class="li" style="min-height:32px">img 파일 플래싱</div>
+  <div class="caption sec" style="padding:8px 12px 4px">EFS · VoLTE</div>
+  <div class="li" style="min-height:32px">진단 포트 개방</div>
+  <div class="li" style="min-height:32px">EFS 업로드</div>
+  <div class="li" style="min-height:32px">VoLTE 활성화 설정</div>
+  <div class="caption sec" style="padding:8px 12px 4px">파일 변환</div>
+  <div class="li" style="min-height:32px">sin → img 변환</div>
+ </div>
+ <div class="panel dpanel">
+  <div class="stephead" style="margin-bottom:12px"><span class="title">기기 목록 확인</span><span class="sub">연결 · 재부팅</span></div>
+  <div style="margin-bottom:12px">PC에 연결된 기기를 ADB와 Fastboot에서 조회합니다.<br>기기가 여러 대이면 작업할 기기를 선택하세요.</div>
+  <div class="card" style="padding:4px 16px;margin-bottom:12px">
+   <div class="caption sec" style="display:grid;grid-template-columns:56px 88px 144px 144px 1fr;align-items:center;height:32px"><span>선택</span><span>모드</span><span>시리얼</span><span>모델</span><span>상태</span></div>
+   <div class="" style="display:grid;grid-template-columns:56px 88px 144px 144px 1fr;align-items:center;height:40px;border-top:1px solid var(--divider)"><span class="radio on"><span class="r"></span></span><span>ADB</span><span>QV71••••A2</span><span>Xperia 1 VI</span><span>device</span></div>
+   <div class="dis" style="display:grid;grid-template-columns:56px 88px 144px 144px 1fr;align-items:center;height:40px;border-top:1px solid var(--divider)"><span class="radio"><span class="r" style="border-color:var(--td)"></span></span><span>ADB</span><span>HQ63••••K9</span><span>확인 안 됨</span><span>unauthorized</span></div>
+   <div class="sec" style="display:flex;align-items:center;height:40px;padding-left:56px;border-top:1px solid var(--divider)">Fastboot 연결된 기기 없음</div>
+  </div>
+  <div>unauthorized 상태인 기기는 Xperia에서 USB 디버깅 권한을 허용해 주세요.<br>시리얼 번호는 화면과 지원용 로그에서 일부를 가려서 표시합니다.</div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent">새로고침</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

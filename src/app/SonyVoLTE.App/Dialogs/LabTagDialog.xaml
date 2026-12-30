@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="SonyVoLTE.App.Dialogs.LabTagDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    Title="{x:Bind Strings.Get('home.labtag.title'), Mode=OneWay}"
+    CloseButtonText="{x:Bind Strings.Get('common.button.cancel'), Mode=OneWay}"
+    DefaultButton="Primary"
+    IsPrimaryButtonEnabled="{x:Bind ViewModel.CanSelect, Mode=OneWay}"
+    PrimaryButtonText="{x:Bind Strings.Get('home.labtag.select'), Mode=OneWay}">
+    <StackPanel Spacing="12">
+        <Border
+            MinHeight="114"
+            Padding="8,12"
+            Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="4">
+            <Grid>
+                <StackPanel
+                    x:Name="LoadingRow"
+                    VerticalAlignment="Top"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <ProgressRing Width="16" Height="16" MinWidth="0" MinHeight="0" />
+                    <TextBlock Text="{x:Bind Strings.Get('home.labtag.loading'), Mode=OneWay}" Style="{ThemeResource BodyTextBlockStyle}" />
+                </StackPanel>
+                <ScrollViewer x:Name="TagScroller" MaxHeight="160" IsTabStop="False">
+                    <RadioButtons
+                        x:Name="TagList"
+                        AutomationProperties.Name="{x:Bind Strings.Get('home.labtag.title'), Mode=OneWay}"
+                        SelectionChanged="OnTagSelected">
+                        <RadioButtons.Resources>
+                            <Thickness x:Key="RadioButtonsTopHeaderMargin">0</Thickness>
+                            <!-- 기본 행 간격 8을 상쇄해 행을 32씩 둔다. 간격 리소스는 여기서 바꿔도 적용되지 않는다. -->
+                            <Style BasedOn="{StaticResource DefaultRadioButtonStyle}" TargetType="RadioButton">
+                                <Setter Property="Margin" Value="4,-4" />
+                            </Style>
+                        </RadioButtons.Resources>
+                    </RadioButtons>
+                </ScrollViewer>
+                <TextBlock
+                    x:Name="EmptyText"
+                    AutomationProperties.LiveSetting="Polite"
+                    Text="{x:Bind Strings.Get('home.labtag.empty'), Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Style="{ThemeResource BodyTextBlockStyle}" />
+                <Grid x:Name="ErrorRow" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <controls:StatusIcon Margin="0,2,0,0" VerticalAlignment="Top" Kind="Failed" />
+                    <TextBlock
+                        x:Name="ErrorText"
+                        Grid.Column="1"
+                        AutomationProperties.LiveSetting="Polite"
+                        LineHeight="20"
+                        Text="{x:Bind Strings.Get('home.labtag.error'), Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Style="{ThemeResource BodyTextBlockStyle}" />
+                </Grid>
+            </Grid>
+        </Border>
+        <TextBlock
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{ThemeResource CaptionTextBlockStyle}"
+            Text="{x:Bind Strings.Get('home.labtag.note'), Mode=OneWay}" />
+    </StackPanel>
+</ContentDialog>

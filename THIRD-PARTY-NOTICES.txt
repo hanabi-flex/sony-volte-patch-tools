@@ -1,0 +1,410 @@
+SONY VoLTE Patch Tools - third-party notices
+
+This program is distributed together with the software listed below. Each item
+has its own license, which is not changed by the license of this program (see
+LICENSE and NOTICE.txt). Paths are relative to the program folder.
+
+Some files are proprietary Microsoft files: the Windows App SDK, the Windows SDK
+.NET projection, the Visual C++ Runtime and the files under the Microsoft .NET
+Library License. By using or redistributing this program you also agree to the
+Microsoft license terms listed below for these files.
+
+한국어: 이 프로그램과 함께 배포하는 다른 소프트웨어의 라이선스입니다. 각 항목에는
+그 항목의 라이선스가 적용됩니다. 프로그램을 쓰거나 다시 배포하면 아래에 적은
+Microsoft 파일의 사용 조건에도 동의하는 것입니다.
+
+
+================================================================================
+1. Parts of the desktop app (SonyVoLTE.exe)
+================================================================================
+
+Microsoft Windows App SDK 2.7.2, including WinUI 3
+  Copyright (c) Microsoft Corporation. All rights reserved.
+  License: Microsoft Software License Terms, licenses\WindowsAppSDK-LICENSE.txt
+  Notices: licenses\WindowsAppSDK-NOTICE.txt, licenses\WinUI-NOTICE.txt
+
+Microsoft Windows SDK, .NET projection 10.0.26100.57
+(Microsoft.Windows.SDK.NET.dll)
+  Copyright (c) Microsoft Corporation. All rights reserved.
+  License: Microsoft Windows SDK license terms, licenses\WindowsSDK-LICENSE.txt
+  (https://aka.ms/WinSDKLicenseURL)
+
+C#/WinRT runtime 2.2.0 (WinRT.Runtime.dll)
+  Copyright (c) Microsoft Corporation.
+  License: MIT (section 5)
+
+Microsoft Edge WebView2 SDK 1.0.3719.77
+  Copyright (C) Microsoft Corporation. All rights reserved.
+  License: BSD 3-Clause (section 6)
+  Notices: licenses\WebView2-NOTICE.txt
+
+.NET Runtime 10.0.16 (also in util\EfsTools)
+  Copyright (c) .NET Foundation and Contributors
+  License: MIT (section 5), except coreclr.dll and
+  Microsoft.DiaSymReader.Native.amd64.dll. These two are under the Microsoft .NET
+  Library License, licenses\DotNet-Library-LICENSE.txt
+  (https://dotnet.microsoft.com/dotnet_library_license.htm)
+  Notices: licenses\DotNet-THIRD-PARTY-NOTICES.txt
+
+.NET Community Toolkit: CommunityToolkit.Mvvm 8.4.2, CommunityToolkit.Common 8.2.1
+Windows Community Toolkit: CommunityToolkit.WinUI.Controls.Segmented and
+CommunityToolkit.WinUI.Extensions 8.3.261208
+  Copyright (c) .NET Foundation and Contributors
+  License: MIT (section 5)
+  Notices: licenses\CommunityToolkit-ThirdPartyNotices.txt
+
+Pretendard JP 1.3.9 (Assets\Fonts)
+  Copyright (c) 2021, Kil Hyung-jin, with Reserved Font Name 'Pretendard', and
+  the authors named in the license file
+  License: SIL Open Font License 1.1, Assets\Fonts\PretendardJP-LICENSE.txt
+
+
+================================================================================
+2. Parts of the command line tool (cli)
+================================================================================
+
+Python 3.12.16
+  Copyright (c) 2001 Python Software Foundation. All rights reserved.
+  License: Python Software Foundation License Version 2 and the licenses of the
+  included software, cli\runtime\LICENSE-Python.txt and
+  cli\runtime\LICENSE-libraries.txt
+
+OpenSSL 3.5.10
+  Copyright (c) The OpenSSL Project Authors
+  License: Apache License 2.0, cli\runtime\LICENSE-libraries.txt
+
+libffi 3.8.3
+  Copyright (c) 1996-2026 Anthony Green, Red Hat, Inc and others
+  License: MIT, cli\runtime\LICENSE-libraries.txt
+
+Microsoft Visual C++ Runtime (vcruntime140.dll, vcruntime140_1.dll)
+  Copyright (c) Microsoft Corporation. All rights reserved.
+  Distributed with Python. The conditions are in the section "Additional
+  Conditions for this Windows binary build" of LICENSE-Python.txt.
+
+Expat 2.9.0 (pyexpat.pyd)
+  Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper
+  Copyright (c) 2001-2025 Expat maintainers
+  License: MIT (section 5)
+
+libmpdec 2.5.1 (_decimal.pyd)
+  Copyright (c) 2008-2020 Stefan Krah. All rights reserved.
+  License: BSD 2-Clause (section 9)
+
+zlib 1.4 (python312.dll), liblzma from XZ Utils 5.8.5 (_lzma.pyd) and
+bzip2 1.0.8 (_bz2.pyd)
+  zlib: Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler, zlib License
+  liblzma: Copyright (C) The XZ Utils authors and contributors, BSD Zero Clause
+  License (0BSD)
+  bzip2: Copyright (C) 1996-2019 Julian R Seward, LICENSE-Python.txt
+
+
+================================================================================
+3. Separate programs
+================================================================================
+
+This program starts the programs below as separate processes or installs them on
+the phone. They are not part of this program.
+
+EfsTools 0.15, modified version (util\EfsTools)
+  Copyright (c) 2018-2020 JohnBel
+  License: MIT, util\EfsTools\License.md
+  Source: https://github.com/hanabi-flex/EfsTools/tree/909add3ad416f0d2b73e5ce87c14bb9a20651b8e
+  Original: https://github.com/JohnBel/EfsTools
+  Section 4 lists the libraries it uses.
+
+Magisk 30.7 (util\Magisk-30.7(30700).apk), unmodified
+  Copyright (c) topjohnwu and the Magisk contributors
+  License: GNU General Public License, version 3 or later. The text of version 3
+  is in the file LICENSE.
+  Source: https://github.com/topjohnwu/Magisk/tree/v30.7 (with its submodules)
+
+ADB and Fastboot from Android SDK Platform-Tools 35.0.2
+  Copyright (c) The Android Open Source Project
+  License: Apache License 2.0 and the licenses of the included software,
+  필수 프로그램\platform-tools\NOTICE.txt
+  adb.exe includes libusb, licensed under the GNU Lesser General Public License,
+  version 2.1 or later. The text of version 2.1 is in the same NOTICE.txt.
+  libusb: Copyright (c) 2001 Johannes Erdfelt, 2007-2008 Daniel Drake,
+  2012-2023 Nathan Hjelm and others
+  Source (tag platform-tools-35.0.2 in each repository):
+  https://android.googlesource.com/platform/packages/modules/adb/+/refs/tags/platform-tools-35.0.2
+  https://android.googlesource.com/platform/system/core/+/refs/tags/platform-tools-35.0.2
+  https://android.googlesource.com/platform/external/libusb/+/refs/tags/platform-tools-35.0.2
+
+Qualcomm USB kernel drivers 1.00.95.10, unmodified, some files left out
+(필수 프로그램\Driver\qud-win-v1.00.95.10)
+  Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+  License: BSD 3-Clause (section 10)
+  Source: https://github.com/qualcomm/qcom-usb-kernel-drivers
+
+
+================================================================================
+4. Libraries used by EfsTools (util\EfsTools)
+================================================================================
+
+The .NET Runtime is listed in section 1. Unless noted, the license is MIT
+(section 5).
+
+BinarySerializer 8.6.4.1
+  Copyright (c) 2018 Jeff Haynes
+
+CommandLineParser 2.9.1
+  Copyright (c) 2005 - 2015 Giacomo Stelluti Scala & Contributors
+
+ELFSharp 2.17.3
+  Copyright (c) 2011 Konrad Kruczyński and other contributors
+  Contains ELF machine constants from the LLVM projects (section 7).
+
+Json.NET (Newtonsoft.Json) 13.0.3
+  Copyright (c) 2007 James Newton-King
+
+Microsoft.Extensions.* and System.Security.Cryptography.* 10.0.16
+  Copyright (c) .NET Foundation and Contributors
+
+Microsoft.Extensions.Logging, Microsoft.Extensions.Logging.Abstractions and
+Microsoft.Extensions.DependencyInjection.Abstractions 1.1.0
+  Copyright (c) Microsoft Corporation
+  License: Microsoft .NET Library License, licenses\DotNet-Library-LICENSE.txt
+
+NWebDav.Server and NWebDav.Server.HttpListener 0.1.36
+  Copyright (c) 2018 Ramon de Klein
+
+SerialPortStreamCore 2.1.0
+  Authors: Jason Curl, Jaime Olivares
+  License: Microsoft Public License (section 8). The package itself states no
+  license, so the license of the original project is given here.
+  Original: https://github.com/jcurl/RJCP.DLL.SerialPortStream
+
+
+================================================================================
+5. MIT License
+================================================================================
+
+This text applies to the items marked MIT above, together with their copyright
+notices.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+================================================================================
+6. Microsoft Edge WebView2 SDK license
+================================================================================
+
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * The name of Microsoft Corporation, or the names of its contributors 
+may not be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+================================================================================
+7. LLVM Release License (ELF machine constants in ELFSharp)
+================================================================================
+
+University of Illinois/NCSA
+Open Source License
+
+Copyright (c) 2003-2010 University of Illinois at Urbana-Champaign.
+All rights reserved.
+
+Developed by:
+
+    LLVM Team
+
+    University of Illinois at Urbana-Champaign
+
+    http://llvm.org
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal with
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+    * Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimers.
+
+    * Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimers in the
+      documentation and/or other materials provided with the distribution.
+
+    * Neither the names of the LLVM Team, University of Illinois at
+      Urbana-Champaign, nor the names of its contributors may be used to
+      endorse or promote products derived from this Software without specific
+      prior written permission.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE
+SOFTWARE.
+
+
+================================================================================
+8. Microsoft Public License (Ms-PL)
+================================================================================
+
+Microsoft Public License (Ms-PL)
+
+This license governs use of the accompanying software. If you use the
+software, you accept this license. If you do not accept the license, do not
+use the software.
+
+1. Definitions
+
+The terms "reproduce," "reproduction," "derivative works," and "distribution"
+have the same meaning here as under U.S. copyright law.
+
+A "contribution" is the original software, or any additions or changes to the
+software.
+
+A "contributor" is any person that distributes its contribution under this
+license.
+
+"Licensed patents" are a contributor's patent claims that read directly on its
+contribution.
+
+2. Grant of Rights
+
+(A) Copyright Grant- Subject to the terms of this license, including the
+license conditions and limitations in section 3, each contributor grants you a
+non-exclusive, worldwide, royalty-free copyright license to reproduce its
+contribution, prepare derivative works of its contribution, and distribute its
+contribution or any derivative works that you create.
+
+(B) Patent Grant- Subject to the terms of this license, including the license
+conditions and limitations in section 3, each contributor grants you a
+non-exclusive, worldwide, royalty-free license under its licensed patents to
+make, have made, use, sell, offer for sale, import, and/or otherwise dispose
+of its contribution in the software or derivative works of the contribution in
+the software.
+
+3. Conditions and Limitations
+
+(A) No Trademark License- This license does not grant you rights to use any
+contributors' name, logo, or trademarks.
+
+(B) If you bring a patent claim against any contributor over patents that you
+claim are infringed by the software, your patent license from such contributor
+to the software ends automatically.
+
+(C) If you distribute any portion of the software, you must retain all
+copyright, patent, trademark, and attribution notices that are present in the
+software.
+
+(D) If you distribute any portion of the software in source code form, you may
+do so only under this license by including a complete copy of this license
+with your distribution. If you distribute any portion of the software in
+compiled or object code form, you may only do so under a license that complies
+with this license.
+
+(E) The software is licensed "as-is." You bear the risk of using it. The
+contributors give no express warranties, guarantees or conditions. You may
+have additional consumer rights under your local laws which this license
+cannot change. To the extent permitted under your local laws, the contributors
+exclude the implied warranties of merchantability, fitness for a particular
+purpose and non-infringement.
+
+
+================================================================================
+9. libmpdec license (BSD 2-Clause)
+================================================================================
+
+Copyright (c) 2008-2020 Stefan Krah. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+SUCH DAMAGE.
+
+
+================================================================================
+10. Qualcomm USB drivers license (BSD 3-Clause)
+================================================================================
+
+Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+* Redistributions of source code must retain the above copyright
+  notice, this list of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the above
+  copyright notice, this list of conditions and the following
+  disclaimer in the documentation and/or other materials provided
+  with the distribution.
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived
+  from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED "AS IS" AND ANY EXPRESS OR IMPLIED
+WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT
+ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS
+BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

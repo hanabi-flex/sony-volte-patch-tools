@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="SonyVoLTE.App.Dialogs.StopConfirmDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="{x:Bind Strings.Get(TitleKey), Mode=OneWay}"
+    CloseButtonText="{x:Bind Strings.Get('common.button.cancel'), Mode=OneWay}"
+    DefaultButton="Close"
+    PrimaryButtonText="{x:Bind Strings.Get('common.button.ok'), Mode=OneWay}">
+    <TextBlock Text="{x:Bind Strings.Get(BodyKey), Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+</ContentDialog>

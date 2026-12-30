@@ -1,0 +1,8 @@
+{
+  "version": "v0.21",
+  "note": "엔진 틀을 구현하며 터미널에서 쓰는 CLI 문구(cli.*)와 번들 도구 이름을 더했다. patches.repository는 링크뿐 아니라 엔진이 패치를 조회하는 저장소까지 바꾼다. 명령과 결과의 기술 세부를 gui-planning에 적었다. 시안은 바뀌지 않았다.",
+  "modify": [],
+  "add": [],
+  "remove": [],
+  "protected": []
+}

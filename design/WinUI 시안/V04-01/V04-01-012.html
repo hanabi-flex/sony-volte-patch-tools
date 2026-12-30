@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V04-01-012</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="고급 모드">
+ <div class="panel lpanel">
+  <div class="caption sec" style="padding:4px 12px 4px">연결 · 재부팅</div>
+  <div class="li" style="min-height:32px">기기 목록 확인</div>
+  <div class="li" style="min-height:32px">재부팅</div>
+  <div class="caption sec" style="padding:8px 12px 4px">부트로더 · 이미지</div>
+  <div class="li" style="min-height:32px">부트로더 언락 · 락</div>
+  <div class="li" style="min-height:32px">img 파일 플래싱</div>
+  <div class="caption sec" style="padding:8px 12px 4px">EFS · VoLTE</div>
+  <div class="li on" style="min-height:32px">진단 포트 개방</div>
+  <div class="li" style="min-height:32px">EFS 업로드</div>
+  <div class="li" style="min-height:32px">VoLTE 활성화 설정</div>
+  <div class="caption sec" style="padding:8px 12px 4px">파일 변환</div>
+  <div class="li" style="min-height:32px">sin → img 변환</div>
+ </div>
+ <div class="panel dpanel">
+  <div class="stephead" style="margin-bottom:4px"><span class="title">진단 포트 개방</span><span class="sub">EFS · VoLTE</span></div>
+  <div style="display:flex;margin-bottom:12px"><div style="width:298px;display:flex;gap:12px"><span class="sec">연결된 기기</span><span>Xperia 1 VI · ADB</span></div><div style="width:298px;display:flex;gap:12px"><span class="sec">진단 포트</span><span>닫힘</span></div></div>
+  <div style="margin-bottom:12px">진단 포트를 열어 EFS 업로드를 준비합니다. 루트 권한이 필요합니다.</div>
+  <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:12px"><div class="grow"><div>Xperia 1 IV · 5 IV 전용 명령어 사용</div><div class="caption sec">첫 부팅이 아니어서 표준 명령어로 열리지 않을 때만 켜 주세요. 다른 기종은 꺼 두세요.</div></div><span class="toggle"></span></div>
+  <div class="caption sec" style="margin-bottom:4px">실행할 명령어</div>
+  <div class="log" style="word-break:keep-all">adb shell "su -c 'nohup sh -c \"sleep 10; grep -q 0x0fce /config/usb_gadget/g1/idVendor &amp;&amp; svc usb setFunctions mtp &amp;&amp; sleep 5 &amp;&amp; svc usb setFunctions\" &gt;/dev/null 2&gt;&amp;1 &amp; setprop sys.usb.config diag,diag_mdm,diag_mdm2,qdss,<wbr>qdss_mdm,serial_cdev,dpl,rmnet,adb'"</div>
+  <div class="caption sec" style="margin-top:12px">실행 중 Xperia에서 루트 권한 요청이 표시되면 허용해 주세요.<br>Magisk 31.1 이상은 요청 창이 뜨지 않으므로 슈퍼유저에서 +를 눌러 Shell을 미리 추가해 주세요.<br>USB 연결음이 들리고 진단 포트가 인식되면 완료됩니다.<br>재부팅하면 진단 포트가 닫힙니다.</div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent">실행</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

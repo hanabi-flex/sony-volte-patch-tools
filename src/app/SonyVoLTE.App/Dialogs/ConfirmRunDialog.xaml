@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="SonyVoLTE.App.Dialogs.ConfirmRunDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    Title="{x:Bind Strings.Get(Request.TitleKey), Mode=OneWay}"
+    CloseButtonText="{x:Bind Strings.Get('common.button.cancel'), Mode=OneWay}"
+    DefaultButton="Close"
+    PrimaryButtonText="{x:Bind Strings.Get(Request.PrimaryKey), Mode=OneWay}">
+    <ScrollViewer x:Name="Scroller" IsTabStop="False">
+        <StackPanel Spacing="12">
+            <Grid x:Name="FieldGrid" RowSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="NameColumn" Width="Auto" MinWidth="104" MaxWidth="160" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+            </Grid>
+            <StackPanel x:Name="PlainNotePanel" Spacing="8" />
+            <TextBlock
+                x:Name="RecheckText"
+                AutomationProperties.LiveSetting="Polite"
+                LineHeight="20"
+                Style="{ThemeResource BodyTextBlockStyle}"
+                Text="{x:Bind Recheck(Strings.Locale, IsTargetChanged), Mode=OneWay}"
+                Visibility="Collapsed" />
+            <StackPanel x:Name="NotePanel" Spacing="8" />
+            <CheckBox
+                x:Name="AgreeCheck"
+                MinWidth="0"
+                Checked="OnAgreeChanged"
+                Unchecked="OnAgreeChanged"
+                Visibility="Collapsed">
+                <TextBlock Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind Agree(Strings.Locale), Mode=OneWay}" TextTrimming="None" />
+            </CheckBox>
+        </StackPanel>
+    </ScrollViewer>
+</ContentDialog>

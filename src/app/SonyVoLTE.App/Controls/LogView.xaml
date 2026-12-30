@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="SonyVoLTE.App.Controls.LogView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+
+    <Border
+        Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="4">
+        <ScrollViewer
+            x:Name="Scroller"
+            BringIntoViewOnFocusChange="False"
+            HorizontalScrollMode="Disabled"
+            IsTabStop="False"
+            SizeChanged="OnSizeChanged"
+            VerticalScrollBarVisibility="Auto"
+            ViewChanged="OnViewChanged">
+            <!-- 글을 여러 개로 나눠 쌓으므로 Tab은 한 번만 멈추게 한다. 포커스를 받아도 읽던 자리를 지킨다. -->
+            <StackPanel
+                x:Name="Document"
+                GettingFocus="OnGettingFocus"
+                Padding="12,10"
+                SizeChanged="OnSizeChanged"
+                TabFocusNavigation="Once" />
+        </ScrollViewer>
+    </Border>
+</UserControl>

@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-04-030</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="3" data-done="1,2">
+ <div class="panel wpanel"><div class="stephead"><span class="title">EFS 패치</span><span class="sub">3. 적용 내용 확인</span></div>
+  <p style="margin:0">아래 내용으로 EFS 패치를 진행합니다. 내용을 확인한 후 다음 버튼을 클릭하세요.</p>
+  <div class="card abs" style="left:16px;right:16px;top:96px;height:174px;padding:10px 16px;display:grid;grid-template-columns:160px 1fr;row-gap:2px;align-content:start"><span class="sec">EFS 프로필</span><span>261111-0655 (안정) · 커밋 1a2b3c4</span><span class="sec">SIM 슬롯 1</span><span>SKT → SKT/sim1/</span><span class="sec">SIM 슬롯 2</span><span>패치 안 함</span><span class="sec">해외 로밍 밴드 추가</span><span>사용 안 함</span><span class="sec">고정 패치</span><span>사용 · SIM 슬롯 1</span><span class="sec">모뎀 데이터 백업</span><span style="display:flex;align-items:center;gap:10px"><span class="toggle on"></span>사용 · 업로드하기 전에 PC에 저장 (fsc, fsg, modemst1, modemst2)</span><span class="sec">파일 검증</span><span><i data-i="ok" class="ok" style="vertical-align:-2px;margin-right:6px"></i>완료 (SHA-256 일치)</span></div>
+  <div class="infobar abs" style="left:16px;right:16px;bottom:16px;height:98px;align-items:center;padding:0 16px;gap:14px;border-radius:8px"><i data-i="usb" style="font-size:20px;width:28px;text-align:center;margin:0;color:var(--accent)"></i><div>PC와 Xperia를 USB 케이블로 연결해 주세요.<br>다음 버튼을 누르면 기기 연결과 루트 권한을 확인합니다.<br>Xperia에 루트 권한 요청 팝업이 표시되면 허용을 눌러 주세요.</div></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn">이전</span><span class="btn accent">다음</span></div>
+ <div class="smoke"></div>
+ <div class="dialog"><div class="dc"><div class="dt">소프트뱅크 모뎀을 준비했나요?</div><p>Xperia 1 IV와 5 IV는 EFS 패치 전에 같은 기종의 소프트뱅크 펌웨어에 있는 모뎀(modem, dsp)을 플래싱해야 합니다. 준비하지 않으면 패치해도 VoLTE가 작동하지 않을 수 있습니다.</p>
+  <ol style="margin:12px 0 0"><li>XperiFirm에서 Xperia와 Android 버전이 같은 소프트뱅크 펌웨어를 내려받습니다. (1 IV: A201SO, 5 IV: A204SO)<br><span class="link">XperiFirm 이용 가이드<i data-i="link"></i></span></li><li>수동 업데이트 준비에서 모뎀 이미지(modem, dsp)만 남깁니다.</li><li style="margin-bottom:0">newflasher로 플래싱합니다.</li></ol>
+  <div class="caption sec" style="margin-top:12px">XperiFirm에서는 Android 버전별 최신 펌웨어만 받을 수 있으므로 Xperia도 최신 펌웨어로 업데이트하는 것을 권장합니다. 업데이트하면 루팅부터 다시 해야 합니다.</div><div class="caption sec" style="margin-top:8px">수동 업데이트 준비를 열면 통신사를 다시 골라야 합니다.</div></div>
+  <div class="db"><span class="btn" style="height:52px;min-width:0">준비했음</span><span class="btn" style="height:52px;min-width:0;white-space:normal;text-align:center">수동 업데이트 준비 열기</span><span class="btn accent" style="height:52px;min-width:0">취소</span></div></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

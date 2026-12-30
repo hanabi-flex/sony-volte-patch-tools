@@ -1,0 +1,14 @@
+{
+  "version": "v0.7",
+  "modify": [
+    "V01-01-005",
+    "V01-01-006",
+    "V01-01-007",
+    "V01-01-008"
+  ],
+  "add": [],
+  "remove": [],
+  "protected": [
+    "design/STYLE_GUIDE.md"
+  ]
+}

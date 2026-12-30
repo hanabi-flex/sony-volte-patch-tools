@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V02-01-005</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="필수 프로그램 설치 완료">
+<div class="panel full"><div>설치 로그</div>
+  <div class="log abs" style="left:16px;right:16px;top:44px;bottom:132px">[1/2] 필수 드라이버 설치
+<b>[명령어 실행함]</b> pnputil /add-driver qcfilter.inf /install
+<b>[출력]</b> 종료 코드 3010
+<b>[확인]</b> pnputil /enum-drivers → oem42.inf
+<b>[판정]</b> <span class="w">재부팅 필요</span>
+
+[2/2] ADB (Android Debug Bridge) 설치
+<b>[명령어 실행함]</b> platform-tools 복사 → D:\SonyVoLTE\data\tools
+<b>[확인]</b> adb version → Android Debug Bridge version 1.0.41
+<b>[판정]</b> <span class="k">설치 완료</span>
+<b>[판정]</b> <span class="w">선택한 2개 항목을 모두 설치했습니다. 재부팅이 필요한 항목이 있습니다.</span></div>
+  <div class="status warn abs" style="left:16px;right:16px;bottom:16px;height:104px"><span class="ico"><i data-i="warn"></i></span><div><div class="h">재부팅이 필요합니다</div><p>필수 드라이버 작업을 마치려면 Windows를 다시 시작해야 합니다.<br>열려 있는 작업을 저장한 후 재부팅해 주세요.</p></div></div>
+ </div>
+ <div class="bottom"><div class="grow"><div class="statusline warn" style="min-height:0;margin:0"><i data-i="warn"></i><div style="color:var(--t1)">설치 완료 (2/2) · 재부팅 필요</div></div><div class="bar" style="margin-top:8px"><span style="width:100%"></span></div></div><span class="btn">확인</span><span class="btn accent">지금 재부팅</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

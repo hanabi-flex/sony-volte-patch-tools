@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="SonyVoLTE.App.Controls.SimCarrierCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    IsTabStop="False"
+    TabFocusNavigation="Local">
+
+    <Border
+        Padding="16,12,16,16"
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="8">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" MinHeight="12" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock
+                LineHeight="28"
+                Style="{ThemeResource SubtitleTextBlockStyle}"
+                Text="{x:Bind Strings.Get(NameKey), Mode=OneWay}"
+                TextTrimming="None" />
+            <TextBlock
+                Grid.Row="1"
+                Margin="0,4,0,0"
+                LineHeight="20"
+                Style="{ThemeResource BodyTextBlockStyle}"
+                Text="{x:Bind Strings.Get(DescriptionKey), Mode=OneWay}" />
+            <TextBlock
+                Grid.Row="3"
+                Margin="0,0,0,4"
+                AutomationProperties.AccessibilityView="Raw"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                LineHeight="16"
+                Style="{ThemeResource CaptionTextBlockStyle}"
+                Text="{x:Bind Strings.Get('efs.carrier.label'), Mode=OneWay}" />
+            <toolkit:Segmented
+                x:Name="Carriers"
+                Grid.Row="4"
+                AutomationProperties.Name="{x:Bind AccessibleName(Strings.Locale, NameKey), Mode=OneWay}"
+                SelectionChanged="OnCarrierSelected"
+                Style="{StaticResource ChoiceStyle}">
+                <toolkit:SegmentedItem Content="{x:Bind Strings.Get('common.carrier.none'), Mode=OneWay}" ToolTipService.ToolTip="{x:Bind Strings.Get('common.carrier.none'), Mode=OneWay}" />
+                <toolkit:SegmentedItem Content="{x:Bind Strings.Get('common.carrier.skt'), Mode=OneWay}" />
+                <toolkit:SegmentedItem Content="{x:Bind Strings.Get('common.carrier.kt'), Mode=OneWay}" />
+                <toolkit:SegmentedItem Content="{x:Bind Strings.Get('common.carrier.lgu'), Mode=OneWay}" />
+            </toolkit:Segmented>
+        </Grid>
+    </Border>
+</UserControl>

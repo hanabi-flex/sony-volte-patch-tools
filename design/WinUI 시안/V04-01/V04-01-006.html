@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V04-01-006</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="고급 모드">
+ <div class="panel lpanel">
+  <div class="caption sec" style="padding:4px 12px 4px">연결 · 재부팅</div>
+  <div class="li" style="min-height:32px">기기 목록 확인</div>
+  <div class="li" style="min-height:32px">재부팅</div>
+  <div class="caption sec" style="padding:8px 12px 4px">부트로더 · 이미지</div>
+  <div class="li on" style="min-height:32px">부트로더 언락 · 락</div>
+  <div class="li" style="min-height:32px">img 파일 플래싱</div>
+  <div class="caption sec" style="padding:8px 12px 4px">EFS · VoLTE</div>
+  <div class="li" style="min-height:32px">진단 포트 개방</div>
+  <div class="li" style="min-height:32px">EFS 업로드</div>
+  <div class="li" style="min-height:32px">VoLTE 활성화 설정</div>
+  <div class="caption sec" style="padding:8px 12px 4px">파일 변환</div>
+  <div class="li" style="min-height:32px">sin → img 변환</div>
+ </div>
+ <div class="panel dpanel">
+  <div class="stephead" style="margin-bottom:4px"><span class="title">부트로더 언락 · 락</span><span class="sub">부트로더 · 이미지</span></div>
+  <div style="display:flex;margin-bottom:12px"><div style="width:298px;display:flex;gap:12px"><span class="sec">연결된 기기</span><span>Xperia 1 VI · ADB</span></div></div>
+  <div style="margin-bottom:12px">부트로더 언락 · 락 시 기기가 초기화됩니다. 진행 전 데이터를 꼭 백업해 주세요.<br>Bootloader(Xperia는 파란색 LED) 모드에서 실행합니다.<br>ADB로 연결된 경우 Bootloader로 재부팅한 후 진행합니다.</div>
+  <div class="seg" style="width:264px;margin-bottom:12px"><span class="on">언락</span><span>락</span></div>
+  <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:12px"><div class="grow"><div>fastboot oem 대신 fastboot flashing 사용</div><div class="caption sec">미디어텍 AP를 탑재한 다른 제조사 기기용입니다. Xperia에는 쓰지 않습니다.</div></div><span class="toggle"></span></div>
+  <div class="caption sec" style="margin-bottom:4px">언락 코드 (선택)</div>
+  <div style="display:flex;gap:8px;margin-bottom:4px"><div class="input focus grow" style="padding-right:4px"><span class="grow" style="letter-spacing:2px">●●●●●●●●●●●●●●●●</span><span style="width:28px;height:24px;display:flex;align-items:center;justify-content:center"><i data-i="F78D" class="sec"></i></span></div><span class="btn" style="width:136px">언락 코드 발급<i data-i="link" style="font-size:12px"></i></span></div>
+  <div class="caption sec" style="margin-bottom:12px">Xperia는 언락 코드가 필요합니다. 비우면 코드 없이 실행합니다. 코드는 화면과 로그에 표시하지 않습니다.</div>
+  <div><span class="check"><span class="box"></span>부트로더 언락 시 데이터가 삭제됨을 이해했습니다.</span></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent off">실행</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

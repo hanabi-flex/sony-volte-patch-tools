@@ -1,0 +1,831 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.ToolsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:tools="using:SonyVoLTE.Core.Tools">
+    <Page.Resources>
+        <Style x:Key="ParagraphStyle" BasedOn="{StaticResource BodyTextBlockStyle}" TargetType="TextBlock">
+            <Setter Property="LineHeight" Value="20" />
+        </Style>
+        <Style x:Key="FieldNameStyle" BasedOn="{StaticResource ParagraphStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="NoteStyle" BasedOn="{StaticResource CaptionTextBlockStyle}" TargetType="TextBlock">
+            <Setter Property="LineHeight" Value="16" />
+        </Style>
+        <Style x:Key="SecondaryNoteStyle" BasedOn="{StaticResource NoteStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="ErrorNoteStyle" BasedOn="{StaticResource NoteStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+        </Style>
+        <Style x:Key="DisabledNoteStyle" BasedOn="{StaticResource NoteStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+        </Style>
+        <Style x:Key="PanelStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+
+        <!-- 체크박스는 글자 위에 6을 비운다. 여백을 음수로 두어 옵션의 높이를 글자 높이와 같게 한다. -->
+        <Style x:Key="OptionStyle" BasedOn="{StaticResource DefaultCheckBoxStyle}" TargetType="CheckBox">
+            <Setter Property="Margin" Value="0,-6,0,0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="8,6,0,0" />
+        </Style>
+        <CollectionViewSource
+            x:Name="GroupSource"
+            IsSourceGrouped="True"
+            Source="{x:Bind ViewModel.ToolGroups}" />
+    </Page.Resources>
+
+    <ScrollViewer x:Name="PageScroll" IsTabStop="False">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="ScreenStates">
+                <VisualState x:Name="S004">
+                    <VisualState.Setters>
+                        <Setter Target="OptimizePanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S005">
+                    <VisualState.Setters>
+                        <Setter Target="RunPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S006">
+                    <VisualState.Setters>
+                        <Setter Target="ApkPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S007">
+                    <VisualState.Setters>
+                        <Setter Target="ShizukuPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S008">
+                    <VisualState.Setters>
+                        <Setter Target="UpdatePanel.Visibility" Value="Visible" />
+                        <Setter Target="UpdateGuide.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S009">
+                    <VisualState.Setters>
+                        <Setter Target="RestorePanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S010">
+                    <VisualState.Setters>
+                        <Setter Target="RunPanel.Visibility" Value="Visible" />
+                        <Setter Target="ResultDetails.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S011">
+                    <VisualState.Setters>
+                        <Setter Target="RunPanel.Visibility" Value="Visible" />
+                        <Setter Target="ResultDetails.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S012">
+                    <VisualState.Setters>
+                        <Setter Target="PixelIms.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+        <Grid x:Name="RootGrid" Margin="20,0,24,22" SizeChanged="OnRootSizeChanged">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" MinHeight="52" />
+                <RowDefinition Height="*" MinHeight="96" />
+                <RowDefinition Height="18" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock
+                Margin="0,12,0,12"
+                AutomationProperties.HeadingLevel="Level1"
+                Style="{ThemeResource SubtitleTextBlockStyle}"
+                Text="{x:Bind Strings.Get('common.page.tools'), Mode=OneWay}" />
+
+            <Grid x:Name="Body" Grid.Row="1" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="ListColumn" Width="332" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <!-- Tab은 목록, ADB 안내, 입력, 제목 줄의 가이드 링크, 하단 버튼 순서로 옮긴다. -->
+                <Border Style="{StaticResource PanelStyle}">
+                    <!-- 스크롤할 때 항목 양옆의 포커스 테두리가 잘리지 않게 항목보다 4씩 넓힌다. -->
+                    <ScrollViewer
+                        x:Name="ListScroll"
+                        Margin="4,8"
+                        TabIndex="0"
+                        AutomationProperties.Name="{x:Bind Strings.Get('common.page.tools'), Mode=OneWay}"
+                        IsTabStop="False">
+                        <controls:FeatureList
+                            x:Name="ToolList"
+                            Margin="0,-9,0,0"
+                            AutomationProperties.Name="{x:Bind Strings.Get('common.page.tools'), Mode=OneWay}"
+                            Current="{x:Bind ViewModel.SelectedTool, Mode=OneWay}"
+                            IsEnabled="{x:Bind ViewModel.IsListEnabled, Mode=OneWay}"
+                            IsSynchronizedWithCurrentItem="False"
+                            ItemsSource="{x:Bind GroupSource.View}"
+                            OpenCommand="{x:Bind ViewModel.SelectToolCommand}">
+                            <controls:FeatureList.ItemTemplate>
+                                <DataTemplate x:DataType="tools:ToolItem">
+                                    <TextBlock
+                                        LineHeight="20"
+                                        Style="{ThemeResource BodyTextBlockStyle}"
+                                        Text="{x:Bind Name, Mode=OneWay}" />
+                                </DataTemplate>
+                            </controls:FeatureList.ItemTemplate>
+                            <controls:FeatureList.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderContainerStyle>
+                                        <Style TargetType="ListViewHeaderItem">
+                                            <Setter Property="IsTabStop" Value="False" />
+                                            <Setter Property="Margin" Value="0" />
+                                            <Setter Property="MinHeight" Value="0" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListViewHeaderItem">
+                                                        <ContentPresenter Margin="16,16,16,8" />
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </GroupStyle.HeaderContainerStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate x:DataType="tools:ToolGroup">
+                                            <!-- 글자는 비활성 색을 스스로 쓰지 않는다. -->
+                                            <ContentControl IsEnabledChanged="OnGroupHeaderEnabledChanged" IsTabStop="False">
+                                                <TextBlock Style="{StaticResource SecondaryNoteStyle}" Text="{x:Bind Name, Mode=OneWay}" />
+                                            </ContentControl>
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </controls:FeatureList.GroupStyle>
+                        </controls:FeatureList>
+                    </ScrollViewer>
+                </Border>
+
+                <Border Grid.Column="1" Padding="16" Style="{StaticResource PanelStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <controls:StepHeader
+                            x:Name="DetailHeader"
+                            TabIndex="3"
+                            Title="{x:Bind ViewModel.SelectedTool.Name, Mode=OneWay}"
+                            Subtitle="{x:Bind ViewModel.SelectedTool.GroupName, Mode=OneWay}">
+                            <controls:StepHeader.TrailingContent>
+                                <!-- 링크는 주소가 있는지에 따라 스스로 숨으므로 감싼 틀로 숨긴다. -->
+                                <Grid x:Name="UpdateGuide" Visibility="Collapsed">
+                                    <controls:ExternalLink
+                                        x:Name="UpdateGuideLink"
+                                        TextKey="tools.update.guide"
+                                        UrlKey="urls.newflasherUpdateGuide" />
+                                </Grid>
+                            </controls:StepHeader.TrailingContent>
+                        </controls:StepHeader>
+
+                        <Grid
+                            x:Name="DeviceArea"
+                            Grid.Row="1"
+                            Margin="0,4,0,0"
+                            Visibility="{x:Bind ViewModel.HasDeviceArea, Mode=OneWay}">
+                            <Grid x:Name="DeviceRow" ColumnSpacing="12" Visibility="{x:Bind Unless(ViewModel.IsAdbMissing), Mode=OneWay}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock
+                                    Style="{StaticResource FieldNameStyle}"
+                                    Text="{x:Bind Strings.Get('common.device.connected.label'), Mode=OneWay}" />
+                                <TextBlock
+                                    x:Name="DeviceValue"
+                                    Grid.Column="1"
+                                    AutomationProperties.LiveSetting="Polite"
+                                    Style="{StaticResource ParagraphStyle}"
+                                    Text="{x:Bind ViewModel.Monitor.ConnectedText, Mode=OneWay}" />
+                            </Grid>
+                            <controls:NoticeBar
+                                x:Name="AdbMissingBar"
+                                TabIndex="1"
+                                AutomationProperties.LiveSetting="Polite"
+                                LinkCommand="{x:Bind ViewModel.OpenDepsCommand}"
+                                LinkText="{x:Bind Strings.Get('common.page.deps'), Mode=OneWay}"
+                                Text="{x:Bind Strings.Get('tools.error.adb'), Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.IsAdbMissing, Mode=OneWay}" />
+                        </Grid>
+
+                        <ScrollViewer
+                            x:Name="DetailScroll"
+                            TabIndex="2"
+                            Grid.Row="2"
+                            Margin="0,12,0,0"
+                            AutomationProperties.Name="{x:Bind ViewModel.SelectedTool.Name, Mode=OneWay}"
+                            IsTabStop="False"
+                            SizeChanged="OnApkPartSizeChanged">
+                            <Grid x:Name="DetailHost" MinHeight="{x:Bind DetailScroll.ViewportHeight, Mode=OneWay}">
+
+                                <!-- V05-01-004 -->
+                                <StackPanel x:Name="OptimizePanel" Visibility="Collapsed">
+                                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('tools.optimize.desc'), Mode=OneWay}" />
+                                    <TextBlock Margin="0,8,0,0" Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('tools.optimize.warn'), Mode=OneWay}" />
+                                    <controls:CommandBox Margin="0,16,0,0" Text="{x:Bind ViewModel.OptimizeCommandLine}" />
+                                </StackPanel>
+
+                                <!-- V05-01-006 -->
+                                <Grid
+                                    x:Name="ApkPanel"
+                                    VerticalAlignment="Top"
+                                    ColumnSpacing="8"
+                                    Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" MinHeight="124" MaxHeight="208" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock
+                                        x:Name="ApkText"
+                                        Grid.ColumnSpan="2"
+                                        Margin="0,0,0,12"
+                                        SizeChanged="OnApkPartSizeChanged"
+                                        Style="{StaticResource ParagraphStyle}"
+                                        Text="{x:Bind Strings.Get('tools.apk.desc'), Mode=OneWay}" />
+                                    <Border
+                                        Grid.Row="1"
+                                        Padding="4,3"
+                                        AllowDrop="True"
+                                        DragOver="OnApkDragOver"
+                                        Drop="OnApkDrop"
+                                        Style="{StaticResource PanelStyle}">
+                                        <Grid>
+                                            <ListView
+                                                x:Name="ApkList"
+                                                Margin="-4,0"
+                                                AutomationProperties.Name="{x:Bind Strings.Get('tools.list.apk'), Mode=OneWay}"
+                                                ContainerContentChanging="OnApkContainerChanging"
+                                                ItemsSource="{x:Bind ViewModel.ApkItems}"
+                                                PreviewKeyDown="OnApkKeyDown"
+                                                SelectedItem="{x:Bind ViewModel.SelectedApk, Mode=TwoWay}"
+                                                SelectionMode="Single">
+                                                <ListView.ItemContainerStyle>
+                                                    <Style BasedOn="{StaticResource FeatureItemStyle}" TargetType="ListViewItem">
+                                                        <Setter Property="Padding" Value="16,0,12,0" />
+                                                    </Style>
+                                                </ListView.ItemContainerStyle>
+                                                <ListView.ItemTemplate>
+                                                    <DataTemplate x:DataType="tools:ApkItem">
+                                                        <!-- 좁으면 이름만 줄이고 뒤에 붙는 글은 모두 보인다. -->
+                                                        <Grid HorizontalAlignment="Left" ColumnSpacing="12">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="*" MaxWidth="360" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <CheckBox
+                                                                MinWidth="0"
+                                                                Padding="0"
+                                                                VerticalAlignment="Center"
+                                                                AutomationProperties.AccessibilityView="Raw"
+                                                                IsChecked="{x:Bind IsChecked, Mode=TwoWay}"
+                                                                IsEnabled="{x:Bind CanCheck, Mode=OneWay}"
+                                                                IsTabStop="False" />
+                                                            <TextBlock
+                                                                Grid.Column="1"
+                                                                VerticalAlignment="Center"
+                                                                LineHeight="20"
+                                                                Style="{ThemeResource BodyTextBlockStyle}"
+                                                                Text="{x:Bind Name}"
+                                                                TextTrimming="CharacterEllipsis"
+                                                                TextWrapping="NoWrap"
+                                                                ToolTipService.ToolTip="{x:Bind Path}" />
+                                                            <Grid Grid.Column="2" VerticalAlignment="Center">
+                                                                <TextBlock
+                                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                                                    Text="{x:Bind BundledText, Mode=OneWay}"
+                                                                    TextWrapping="NoWrap"
+                                                                    Visibility="{x:Bind CanCheck, Mode=OneWay}" />
+                                                                <TextBlock
+                                                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                                                    Text="{x:Bind MissingText, Mode=OneWay}"
+                                                                    TextWrapping="NoWrap"
+                                                                    Visibility="{x:Bind IsMissing, Mode=OneWay}" />
+                                                            </Grid>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ListView.ItemTemplate>
+                                            </ListView>
+                                            <TextBlock
+                                                Margin="12,8"
+                                                Style="{StaticResource FieldNameStyle}"
+                                                Text="{x:Bind Strings.Get('tools.apk.empty'), Mode=OneWay}"
+                                                Visibility="{x:Bind ViewModel.IsApkListEmpty, Mode=OneWay}" />
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="8">
+                                        <Button
+                                            x:Name="ApkAdd"
+                                            MinWidth="88"
+                                            MinHeight="32"
+                                            Padding="8,4"
+                                            HorizontalAlignment="Stretch"
+                                            Command="{x:Bind ViewModel.AddApkCommand}"
+                                            Content="{x:Bind Strings.Get('tools.apk.add'), Mode=OneWay}" />
+                                        <Button
+                                            x:Name="ApkRemove"
+                                            MinWidth="88"
+                                            MinHeight="32"
+                                            Padding="8,4"
+                                            HorizontalAlignment="Stretch"
+                                            Command="{x:Bind ViewModel.RemoveApkCommand}"
+                                            Content="{x:Bind Strings.Get('common.button.delete'), Mode=OneWay}"
+                                            ToolTipService.ToolTip="{x:Bind Strings.Get('tools.apk.remove.tip'), Mode=OneWay}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- V05-01-007 -->
+                                <StackPanel x:Name="ShizukuPanel" Visibility="Collapsed">
+                                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('tools.shizuku.desc'), Mode=OneWay}" />
+                                    <Grid Margin="0,8,0,0" RowSpacing="4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" MinWidth="22" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Margin="0,0,4,0" HorizontalAlignment="Right" Style="{StaticResource ParagraphStyle}" Text="1." />
+                                        <controls:LinkedText
+                                            x:Name="ShizukuStep1"
+                                            Grid.Column="1"
+                                            TextKey="tools.shizuku.step1"
+                                            TextStyle="{StaticResource ParagraphStyle}">
+                                            <controls:LinkedText.Links>
+                                                <controls:LinkPart Name="apk" Command="{x:Bind ViewModel.OpenApkCommand}" TextKey="tools.shizuku.step1.link" />
+                                            </controls:LinkedText.Links>
+                                        </controls:LinkedText>
+                                        <TextBlock Grid.Row="1" Margin="0,0,4,0" HorizontalAlignment="Right" Style="{StaticResource ParagraphStyle}" Text="2." />
+                                        <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('tools.shizuku.step2'), Mode=OneWay}" />
+                                        <TextBlock Grid.Row="2" Margin="0,0,4,0" HorizontalAlignment="Right" Style="{StaticResource ParagraphStyle}" Text="3." />
+                                        <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('tools.shizuku.step3'), Mode=OneWay}" />
+                                    </Grid>
+                                    <Grid Margin="0,16,0,0" ColumnSpacing="12" RowSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" MinWidth="96" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock
+                                            Style="{StaticResource FieldNameStyle}"
+                                            Text="{x:Bind Strings.Get('tools.shizuku.app.label'), Mode=OneWay}" />
+                                        <TextBlock
+                                            x:Name="ShizukuAppValue"
+                                            Grid.Column="1"
+                                            AutomationProperties.LiveSetting="Polite"
+                                            Style="{StaticResource ParagraphStyle}"
+                                            Text="{x:Bind ViewModel.ShizukuAppText, Mode=OneWay}" />
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            Style="{StaticResource FieldNameStyle}"
+                                            Text="{x:Bind Strings.Get('tools.shizuku.service.label'), Mode=OneWay}" />
+                                        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
+                                            <controls:StatusIcon
+                                                Margin="0,0,8,0"
+                                                Kind="Done"
+                                                Size="16"
+                                                Visibility="{x:Bind ViewModel.IsShizukuRunning, Mode=OneWay}" />
+                                            <TextBlock
+                                                x:Name="ShizukuServiceValue"
+                                                AutomationProperties.LiveSetting="Polite"
+                                                Style="{StaticResource ParagraphStyle}"
+                                                Text="{x:Bind ViewModel.ShizukuServiceText, Mode=OneWay}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock
+                                        x:Name="ShizukuNeedApp"
+                                        Margin="0,16,0,0"
+                                        AutomationProperties.LiveSetting="Polite"
+                                        Style="{StaticResource ParagraphStyle}"
+                                        Text="{x:Bind Strings.Get('tools.shizuku.need.app'), Mode=OneWay}"
+                                        Visibility="{x:Bind ViewModel.IsShizukuMissing, Mode=OneWay}" />
+                                    <controls:CommandBox
+                                        Margin="0,16,0,0"
+                                        Text="{x:Bind ViewModel.ShizukuCommandLine, Mode=OneWay}"
+                                        Visibility="{x:Bind ViewModel.HasShizukuCommand, Mode=OneWay}" />
+                                </StackPanel>
+
+                                <!-- V05-01-008 -->
+                                <StackPanel x:Name="UpdatePanel" Visibility="Collapsed">
+                                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('tools.update.desc'), Mode=OneWay}" />
+                                    <TextBlock
+                                        Margin="0,8,0,4"
+                                        AutomationProperties.AccessibilityView="Raw"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource NoteStyle}"
+                                        Text="{x:Bind Strings.Get('tools.update.folder.label'), Mode=OneWay}" />
+                                    <Grid MinHeight="52">
+                                        <controls:FilePickerRow
+                                            x:Name="FirmwareFolder"
+                                            BrowseCommand="{x:Bind ViewModel.BrowseFolderCommand}"
+                                            CheckState="{x:Bind ViewModel.FolderCheckLevel, Mode=OneWay}"
+                                            CheckText="{x:Bind ViewModel.FolderCheckText, Mode=OneWay}"
+                                            DropCommand="{x:Bind ViewModel.DropFolderCommand}"
+                                            Label="{x:Bind Strings.Get('tools.update.folder.label'), Mode=OneWay}"
+                                            Mode="Folder"
+                                            Path="{x:Bind Folder(ViewModel.FirmwareFolder), Mode=OneWay}" />
+                                    </Grid>
+                                    <StackPanel Margin="0,12,0,0" Spacing="8">
+                                        <CheckBox
+                                            x:Name="OptKeepData"
+                                            AutomationProperties.HelpText="{x:Bind Strings.Get('tools.update.opt.keepdata.desc'), Mode=OneWay}"
+                                            AutomationProperties.Name="{x:Bind Strings.Get('tools.update.opt.keepdata'), Mode=OneWay}"
+                                            IsChecked="{x:Bind ViewModel.KeepData, Mode=TwoWay}"
+                                            IsEnabled="{x:Bind ViewModel.AreDeleteOptionsEnabled, Mode=OneWay}"
+                                            Loaded="OnOptionLoaded"
+                                            Style="{StaticResource OptionStyle}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('tools.update.opt.keepdata'), Mode=OneWay}" />
+                                                <TextBlock Style="{x:Bind NoteStyleOf(ViewModel.AreDeleteOptionsEnabled), Mode=OneWay}" Text="{x:Bind Strings.Get('tools.update.opt.keepdata.desc'), Mode=OneWay}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <CheckBox
+                                            x:Name="OptModem"
+                                            AutomationProperties.HelpText="{x:Bind Strings.Get('tools.update.opt.modem.desc'), Mode=OneWay}"
+                                            AutomationProperties.Name="{x:Bind Strings.Get('tools.update.opt.modem'), Mode=OneWay}"
+                                            IsChecked="{x:Bind ViewModel.ExcludeModem, Mode=TwoWay}"
+                                            IsEnabled="{x:Bind ViewModel.AreDeleteOptionsEnabled, Mode=OneWay}"
+                                            Loaded="OnOptionLoaded"
+                                            Style="{StaticResource OptionStyle}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('tools.update.opt.modem'), Mode=OneWay}" />
+                                                <TextBlock Style="{x:Bind NoteStyleOf(ViewModel.AreDeleteOptionsEnabled), Mode=OneWay}" Text="{x:Bind Strings.Get('tools.update.opt.modem.desc'), Mode=OneWay}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <CheckBox
+                                            x:Name="OptDsp"
+                                            AutomationProperties.HelpText="{x:Bind Strings.Get('tools.update.opt.dsp.desc'), Mode=OneWay}"
+                                            AutomationProperties.Name="{x:Bind Strings.Get('tools.update.opt.dsp'), Mode=OneWay}"
+                                            IsChecked="{x:Bind ViewModel.ExcludeDsp, Mode=TwoWay}"
+                                            IsEnabled="{x:Bind ViewModel.AreDeleteOptionsEnabled, Mode=OneWay}"
+                                            Loaded="OnOptionLoaded"
+                                            Style="{StaticResource OptionStyle}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('tools.update.opt.dsp'), Mode=OneWay}" />
+                                                <TextBlock Style="{x:Bind NoteStyleOf(ViewModel.AreDeleteOptionsEnabled), Mode=OneWay}" Text="{x:Bind Strings.Get('tools.update.opt.dsp.desc'), Mode=OneWay}" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                        <Grid ColumnSpacing="16">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox
+                                                x:Name="OptNewflasher"
+                                                Margin="0,-6,0,-6"
+                                                IsChecked="{x:Bind ViewModel.PrepareNewflasher, Mode=TwoWay}"
+                                                IsEnabled="{x:Bind ViewModel.CanPrepareNewflasher, Mode=OneWay}"
+                                                Loaded="OnOptionLoaded"
+                                                Style="{StaticResource OptionStyle}">
+                                                <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('tools.update.opt.newflasher'), Mode=OneWay}" />
+                                            </CheckBox>
+                                            <TextBlock
+                                                x:Name="NewflasherFile"
+                                                Grid.Column="1"
+                                                Margin="-8,0,0,0"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.LiveSetting="Polite"
+                                                Style="{x:Bind NewflasherStyleOf(ViewModel.HasNewflasherError), Mode=OneWay}"
+                                                Text="{x:Bind ViewModel.NewflasherText, Mode=OneWay}"
+                                                TextWrapping="NoWrap"
+                                                ToolTipService.ToolTip="{x:Bind NewflasherTip(ViewModel.HasNewflasherError, ViewModel.NewflasherPath, ViewModel.NewflasherText), Mode=OneWay}" />
+                                            <controls:ExternalLink
+                                                x:Name="NewflasherDownload"
+                                                Grid.Column="2"
+                                                NameKey="common.link.newflasher.download.a11y"
+                                                TextKey="common.link.newflasher.download"
+                                                UrlKey="urls.newflasherDownload" />
+                                            <HyperlinkButton
+                                                x:Name="NewflasherBrowse"
+                                                Grid.Column="3"
+                                                Padding="0"
+                                                AutomationProperties.Name="{x:Bind Strings.Get('tools.update.newflasher.browse'), Mode=OneWay}"
+                                                Click="OnNewflasherBrowseClick"
+                                                Command="{x:Bind ViewModel.BrowseNewflasherCommand}"
+                                                Content="{x:Bind Strings.Get('common.button.browse'), Mode=OneWay}"
+                                                IsEnabledChanged="OnNewflasherBrowseEnabledChanged"
+                                                ToolTipService.ToolTip="{x:Bind Strings.Get('tools.update.newflasher.browse'), Mode=OneWay}" />
+                                        </Grid>
+                                        <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                        <CheckBox
+                                            x:Name="OptKeepOnly"
+                                            AutomationProperties.HelpText="{x:Bind ViewModel.KeepOnlyText, Mode=OneWay}"
+                                            AutomationProperties.Name="{x:Bind Strings.Get('tools.update.opt.keeponly'), Mode=OneWay}"
+                                            IsChecked="{x:Bind ViewModel.KeepOnly, Mode=TwoWay}"
+                                            IsEnabled="{x:Bind ViewModel.CanKeepOnly, Mode=OneWay}"
+                                            Loaded="OnOptionLoaded"
+                                            Style="{StaticResource OptionStyle}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('tools.update.opt.keeponly'), Mode=OneWay}" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <controls:StatusIcon
+                                                        Height="16"
+                                                        Margin="0,0,6,0"
+                                                        VerticalAlignment="Top"
+                                                        Kind="Warning"
+                                                        Size="12"
+                                                        Visibility="{x:Bind ViewModel.CanKeepOnly, Mode=OneWay}" />
+                                                    <TextBlock
+                                                        x:Name="KeepOnlyNote"
+                                                        Grid.Column="1"
+                                                        AutomationProperties.LiveSetting="Polite"
+                                                        Style="{x:Bind NoteStyleOf(ViewModel.CanKeepOnly), Mode=OneWay}"
+                                                        Text="{x:Bind ViewModel.KeepOnlyText, Mode=OneWay}" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </CheckBox>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- V05-01-009 -->
+                                <StackPanel x:Name="RestorePanel" Visibility="Collapsed">
+                                    <controls:LinkedText TextKey="tools.restore.desc" TextStyle="{StaticResource ParagraphStyle}">
+                                        <controls:LinkedText.Links>
+                                            <controls:LinkPart Name="unroot" Command="{x:Bind ViewModel.OpenUnrootCommand}" TextKey="tools.restore.link.unroot" />
+                                            <controls:LinkPart Name="flash" Command="{x:Bind ViewModel.OpenFlashCommand}" TextKey="tools.restore.link.flash" />
+                                        </controls:LinkedText.Links>
+                                    </controls:LinkedText>
+                                    <Grid
+                                        x:Name="RestoreCards"
+                                        Margin="0,16,0,0"
+                                        ColumnSpacing="12"
+                                        RowSpacing="12"
+                                        SizeChanged="OnCardsSizeChanged">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition x:Name="SecondCardColumn" Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Border MinHeight="176" Padding="15" Style="{StaticResource PanelStyle}">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="*" />
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <TextBlock
+                                                    AutomationProperties.HeadingLevel="Level3"
+                                                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                                                    Text="{x:Bind Strings.Get('tools.restore.companion.title'), Mode=OneWay}" />
+                                                <TextBlock
+                                                    Grid.Row="1"
+                                                    Margin="0,4,0,0"
+                                                    Style="{StaticResource ParagraphStyle}"
+                                                    Text="{x:Bind Strings.Get('tools.restore.companion.desc'), Mode=OneWay}" />
+                                                <TextBlock
+                                                    x:Name="CompanionError"
+                                                    Grid.Row="2"
+                                                    Margin="0,8,0,0"
+                                                    AutomationProperties.LiveSetting="Polite"
+                                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                                    Style="{StaticResource NoteStyle}"
+                                                    Text="{x:Bind Strings.Get('tools.restore.companion.error'), Mode=OneWay}"
+                                                    Visibility="{x:Bind ViewModel.HasCompanionError, Mode=OneWay}" />
+                                                <Button
+                                                    x:Name="CompanionButton"
+                                                    Grid.Row="3"
+                                                    MinHeight="32"
+                                                    Margin="0,8,0,0"
+                                                    Padding="8,4"
+                                                    HorizontalAlignment="Stretch"
+                                                    AutomationProperties.Name="{x:Bind CompanionName(Strings.Locale), Mode=OneWay}"
+                                                    Command="{x:Bind ViewModel.RunCompanionCommand}"
+                                                    Content="{x:Bind Strings.Get('common.button.run'), Mode=OneWay}"
+                                                    Visibility="{x:Bind ViewModel.IsCompanionInstalled, Mode=OneWay}" />
+                                                <Grid Grid.Row="3" Visibility="{x:Bind Unless(ViewModel.IsCompanionInstalled), Mode=OneWay}">
+                                                    <controls:ExternalLink
+                                                        x:Name="CompanionInstall"
+                                                        Margin="0,8,0,0"
+                                                        Appearance="Button"
+                                                        TextKey="tools.restore.companion.install"
+                                                        UrlKey="urls.xperiaCompanion" />
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+                                        <Border
+                                            x:Name="NewflasherCard"
+                                            Grid.Column="1"
+                                            MinHeight="176"
+                                            Padding="15"
+                                            Style="{StaticResource PanelStyle}">
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto" />
+                                                    <RowDefinition Height="*" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <TextBlock
+                                                    AutomationProperties.HeadingLevel="Level3"
+                                                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                                                    Text="{x:Bind Strings.Get('tools.restore.newflasher.title'), Mode=OneWay}" />
+                                                <TextBlock
+                                                    Grid.Row="1"
+                                                    Margin="0,4,0,0"
+                                                    Style="{StaticResource ParagraphStyle}"
+                                                    Text="{x:Bind Strings.Get('tools.restore.newflasher.desc'), Mode=OneWay}" />
+                                                <controls:ExternalLink
+                                                    x:Name="NewflasherGuide"
+                                                    Grid.Row="2"
+                                                    Margin="0,8,0,0"
+                                                    Appearance="Button"
+                                                    TextKey="tools.restore.newflasher.guide"
+                                                    UrlKey="urls.newflasherUpdateGuide" />
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- V05-01-012 -->
+                                <controls:PixelImsPanel
+                                    x:Name="PixelIms"
+                                    IsSetupAccent="True"
+                                    ViewModel="{x:Bind ViewModel.PixelIms}"
+                                    Visibility="Collapsed" />
+
+                                <!-- V05-01-005, 010, 011 -->
+                                <controls:RunLayout
+                                    x:Name="RunPanel"
+                                    StatusKind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                                    ViewportHeight="{x:Bind DetailScroll.ViewportHeight, Mode=OneWay}"
+                                    Visibility="Collapsed">
+                                    <controls:RunLayout.Header>
+                                        <StackPanel MinHeight="44">
+                                            <controls:StatusLine
+                                                x:Name="RunStatus"
+                                                AnnouncementText="{x:Bind ViewModel.RunAnnouncement, Mode=OneWay}"
+                                                AppendedText="{x:Bind ViewModel.RunAppendedText, Mode=OneWay}"
+                                                Kind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                                                Text="{x:Bind ViewModel.RunText, Mode=OneWay}" />
+                                            <ProgressBar
+                                                x:Name="RunBar"
+                                                Margin="0,12,0,0"
+                                                Height="4"
+                                                MinHeight="4"
+                                                AutomationProperties.Name="{x:Bind ViewModel.SelectedTool.Name, Mode=OneWay}"
+                                                CornerRadius="2"
+                                                Maximum="1"
+                                                Value="{x:Bind Progress(ViewModel.ProgressValue), Mode=OneWay}"
+                                                Visibility="{x:Bind ViewModel.HasProgress, Mode=OneWay}" />
+                                            <StackPanel x:Name="ResultDetails" Visibility="Collapsed">
+                                                <TextBlock
+                                                    x:Name="ResultItems"
+                                                    MinHeight="20"
+                                                    Margin="24,4,0,0"
+                                                    Style="{StaticResource FieldNameStyle}"
+                                                    Text="{x:Bind ViewModel.ResultItemsText, Mode=OneWay}" />
+                                                <!-- 로그 상자가 최소 높이일 때 본문이 1만큼 스크롤되지 않게 위 여백을 1 줄인다. -->
+                                                <Border
+                                                    x:Name="GuideCard"
+                                                    Margin="0,11,0,0"
+                                                    Padding="15,12"
+                                                    Style="{StaticResource PanelStyle}"
+                                                    Visibility="{x:Bind ViewModel.HasGuideCard, Mode=OneWay}">
+                                                    <StackPanel Spacing="4">
+                                                        <Grid ColumnSpacing="20">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                <TextBlock
+                                                                    AutomationProperties.HeadingLevel="Level3"
+                                                                    LineHeight="20"
+                                                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                                                    Text="{x:Bind Strings.Get('tools.update.result.guide.title'), Mode=OneWay}" />
+                                                                <TextBlock
+                                                                    VerticalAlignment="Center"
+                                                                    Style="{StaticResource SecondaryNoteStyle}"
+                                                                    Text="{x:Bind Strings.Get('tools.update.result.guide.version'), Mode=OneWay}" />
+                                                            </StackPanel>
+                                                            <HyperlinkButton
+                                                                x:Name="OpenFolderLink"
+                                                                Grid.Column="1"
+                                                                Padding="0"
+                                                                VerticalAlignment="Top"
+                                                                Command="{x:Bind ViewModel.OpenFolderCommand}"
+                                                                Content="{x:Bind Strings.Get('tools.update.result.open'), Mode=OneWay}" />
+                                                            <HyperlinkButton
+                                                                x:Name="RunNewflasherLink"
+                                                                Grid.Column="2"
+                                                                Padding="0"
+                                                                VerticalAlignment="Top"
+                                                                Command="{x:Bind ViewModel.RunNewflasherCommand}"
+                                                                Content="{x:Bind Strings.Get('tools.update.result.run'), Mode=OneWay}" />
+                                                        </Grid>
+                                                        <TextBlock
+                                                            x:Name="GuideOpenError"
+                                                            AutomationProperties.LiveSetting="Polite"
+                                                            Style="{StaticResource ErrorNoteStyle}"
+                                                            Text="{x:Bind ViewModel.OpenErrorText, Mode=OneWay}"
+                                                            Visibility="{x:Bind IfText(ViewModel.OpenErrorText), Mode=OneWay}" />
+                                                        <TextBlock
+                                                            x:Name="GuideDriver"
+                                                            Style="{StaticResource NoteStyle}"
+                                                            Text="{x:Bind Strings.Get('tools.update.result.guide.driver'), Mode=OneWay}" />
+                                                        <ItemsControl
+                                                            IsTabStop="False"
+                                                            ItemsSource="{x:Bind ViewModel.GuideLines, Mode=OneWay}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <StackPanel Spacing="4" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="x:String">
+                                                                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind}" />
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </Border>
+                                                <TextBlock
+                                                    x:Name="ResetNote"
+                                                    Margin="0,12,0,-8"
+                                                    Style="{StaticResource ParagraphStyle}"
+                                                    Text="{x:Bind Strings.Get('tools.update.result.reset'), Mode=OneWay}"
+                                                    Visibility="{x:Bind ViewModel.HasResetNote, Mode=OneWay}" />
+                                                <HyperlinkButton
+                                                    x:Name="OpenFolderAlone"
+                                                    Margin="0,12,0,0"
+                                                    Padding="0"
+                                                    Command="{x:Bind ViewModel.OpenFolderCommand}"
+                                                    Content="{x:Bind Strings.Get('tools.update.result.open'), Mode=OneWay}"
+                                                    Visibility="{x:Bind ViewModel.HasOpenFolder, Mode=OneWay}" />
+                                                <Grid Visibility="{x:Bind ViewModel.HasOpenFolder, Mode=OneWay}">
+                                                    <TextBlock
+                                                        x:Name="AloneOpenError"
+                                                        Margin="0,4,0,0"
+                                                        AutomationProperties.LiveSetting="Polite"
+                                                        Style="{StaticResource ErrorNoteStyle}"
+                                                        Text="{x:Bind ViewModel.OpenErrorText, Mode=OneWay}"
+                                                        Visibility="{x:Bind IfText(ViewModel.OpenErrorText), Mode=OneWay}" />
+                                                </Grid>
+                                                <StackPanel Margin="22,12,0,0" Spacing="4" Visibility="{x:Bind IfAny(ViewModel.Causes), Mode=OneWay}">
+                                                    <controls:GuideList x:Name="CauseList" Items="{x:Bind ViewModel.Causes, Mode=OneWay}" />
+                                                    <Grid Visibility="{x:Bind ViewModel.HasCauseGuide, Mode=OneWay}">
+                                                        <controls:ExternalLink
+                                                            Margin="20,0,0,0"
+                                                            HorizontalAlignment="Left"
+                                                            TextKey="tools.update.guide"
+                                                            UrlKey="urls.newflasherUpdateGuide" />
+                                                    </Grid>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </controls:RunLayout.Header>
+                                    <controls:RunLayout.Log>
+                                        <controls:LogView x:Name="RunLog" Lines="{x:Bind ViewModel.LogLines}" />
+                                    </controls:RunLayout.Log>
+                                </controls:RunLayout>
+                            </Grid>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <controls:BottomBar
+                x:Name="Bottom"
+                Grid.Row="3"
+                MainCommand="{x:Bind ViewModel.MainCommand}"
+                Source="{x:Bind ViewModel}" />
+        </Grid>
+    </ScrollViewer>
+</Page>

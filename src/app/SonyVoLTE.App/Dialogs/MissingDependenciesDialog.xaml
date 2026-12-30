@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="SonyVoLTE.App.Dialogs.MissingDependenciesDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:local="using:SonyVoLTE.App.Dialogs"
+    Title="{x:Bind Strings.Get('wizard.deps.title'), Mode=OneWay}">
+    <StackPanel>
+        <TextBlock x:Name="BodyText" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+        <Border
+            Margin="0,12,0,0"
+            Padding="16,8"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <ScrollViewer x:Name="MissingScroll" MaxHeight="112">
+                <ItemsRepeater x:Name="MissingList" SizeChanged="OnListSizeChanged">
+                    <DataTemplate x:DataType="local:MissingRow">
+                        <Grid
+                            MinHeight="28"
+                            AutomationProperties.Name="{x:Bind AccessibleName}"
+                            ColumnSpacing="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock VerticalAlignment="Center" Text="{x:Bind Name}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+                            <controls:StatusIcon
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Kind="{x:Bind Kind}"
+                                Size="14" />
+                            <TextBlock
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                Text="{x:Bind State}"
+                                Visibility="{x:Bind WarningVisibility}"
+                                Style="{ThemeResource BodyTextBlockStyle}" />
+                            <TextBlock
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                Text="{x:Bind State}"
+                                Visibility="{x:Bind ErrorVisibility}"
+                                Style="{ThemeResource BodyTextBlockStyle}" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsRepeater>
+            </ScrollViewer>
+        </Border>
+        <StackPanel Margin="0,12,0,0" Spacing="8">
+            <TextBlock
+                x:Name="BundledNote"
+                Text="{x:Bind Strings.Get('wizard.deps.note.bundled'), Mode=OneWay}"
+                TextWrapping="Wrap"
+                Style="{ThemeResource BodyTextBlockStyle}" />
+            <TextBlock
+                x:Name="ReturnNote"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{ThemeResource CaptionTextBlockStyle}"
+                Text="{x:Bind Strings.Get('wizard.deps.note'), Mode=OneWay}" />
+        </StackPanel>
+    </StackPanel>
+</ContentDialog>

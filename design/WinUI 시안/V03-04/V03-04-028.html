@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-04-028</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="3" data-done="1,2">
+ <div class="panel wpanel"><div class="stephead"><span class="title">EFS 패치</span><span class="sub">4. EFS 업로드</span></div>
+  <div class="statusline"><span class="ring"></span><div>모뎀 데이터를 백업하는 중... (3/4)<br>백업이 끝나면 자동으로 진단 포트를 개방합니다. USB 연결을 유지하세요.</div></div>
+  <div class="log dock" style="top:136px"><b>[확인]</b> 백업 폴더: data\backup\XQ-EC72_QV71xxxxA2_20261224-143005
+
+<b>[명령어 실행함]</b> adb exec-out su -c "cat /dev/block/by-name/fsc"
+<span class="k">[판정] fsc 저장 완료 (SHA-256 일치)</span>
+
+<b>[명령어 실행함]</b> adb exec-out su -c "cat /dev/block/by-name/fsg"
+<span class="k">[판정] fsg 저장 완료 (SHA-256 일치)</span>
+
+<b>[명령어 실행함]</b> adb exec-out su -c "cat /dev/block/by-name/modemst1"</div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn">백업 취소</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

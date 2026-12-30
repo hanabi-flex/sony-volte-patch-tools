@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.DependenciesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:dependencies="using:SonyVoLTE.Core.Dependencies"
+    xmlns:local="using:SonyVoLTE.App">
+
+    <ScrollViewer x:Name="PageScroll" IsTabStop="False">
+        <Grid x:Name="RootGrid" Margin="20,0,24,22" SizeChanged="OnRootSizeChanged">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" MinHeight="52" />
+                <RowDefinition Height="*" MinHeight="96" />
+                <RowDefinition Height="18" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock
+                x:Name="PageTitle"
+                Margin="0,12,0,12"
+                AutomationProperties.HeadingLevel="Level1"
+                Style="{ThemeResource SubtitleTextBlockStyle}"
+                Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}" />
+
+            <Grid
+                x:Name="ListArea"
+                Grid.Row="1"
+                ColumnSpacing="16"
+                Visibility="{x:Bind ViewModel.IsListArea, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="ListColumn" Width="332" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border
+                    x:Name="ListPanel"
+                    Padding="8"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <!-- 스크롤할 때 행 양옆의 포커스 테두리가 잘리지 않게 4씩 넓힌다. -->
+                    <ScrollViewer x:Name="ListScroll" Margin="-4,0" AutomationProperties.Name="{x:Bind Strings.Get('common.page.deps'), Mode=OneWay}" IsTabStop="False">
+                        <StackPanel>
+                            <CheckBox
+                                x:Name="SelectAllCheck"
+                                MinWidth="0"
+                                Margin="16,4,4,4"
+                                Click="OnSelectAllClick"
+                                IsChecked="{x:Bind ViewModel.AllChecked, Mode=OneWay}"
+                                IsEnabled="{x:Bind ViewModel.CanToggleAll, Mode=OneWay}"
+                                IsThreeState="True"
+                                Visibility="{x:Bind ViewModel.ShowToggleAll, Mode=OneWay}">
+                                <TextBlock Text="{x:Bind Strings.Get('deps.list.all'), Mode=OneWay}" Style="{ThemeResource BodyTextBlockStyle}" />
+                            </CheckBox>
+                            <!-- 항목 배경은 컨테이너보다 좌우 4, 위아래 2 작게 그려진다. 여백을 음수로 두어 행 높이 40, 행 사이 2로 맞춘다. -->
+                            <ListView
+                                x:Name="ItemList"
+                                Margin="0,-1,0,0"
+                                AutomationProperties.Name="{x:Bind Strings.Get('common.page.deps'), Mode=OneWay}"
+                                ContainerContentChanging="OnContainerContentChanging"
+                                ItemsSource="{x:Bind ViewModel.Items}"
+                                PreviewKeyDown="OnListPreviewKeyDown"
+                                ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                ScrollViewer.VerticalScrollMode="Disabled"
+                                SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}"
+                                SelectionMode="Single">
+                                <ListView.ItemContainerTransitions>
+                                    <TransitionCollection />
+                                </ListView.ItemContainerTransitions>
+                                <ListView.ItemContainerStyle>
+                                    <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                                        <Setter Property="MinHeight" Value="44" />
+                                        <Setter Property="Margin" Value="0,-1" />
+                                        <Setter Property="Padding" Value="0" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="dependencies:DependencyRow">
+                                        <local:DependencyRowView Item="{x:Bind}" Pressed="OnRowPressed" />
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                            <TextBlock
+                                x:Name="ListHint"
+                                Margin="16,10,16,0"
+                                AutomationProperties.LiveSetting="Polite"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Text="{x:Bind Strings.Get('deps.list.hint'), Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.HasCheckResult, Mode=OneWay}" />
+                            <TextBlock
+                                x:Name="CheckErrorText"
+                                Margin="16,10,16,0"
+                                AutomationProperties.LiveSetting="Polite"
+                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Text="{x:Bind Strings.Get('deps.list.error'), Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.HasCheckError, Mode=OneWay}" />
+                            <TextBlock
+                                x:Name="RemoveHint"
+                                Margin="16,8,16,0"
+                                AutomationProperties.LiveSetting="Polite"
+                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Text="{x:Bind Strings.Get('deps.list.hint.remove'), Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.ShowRemoveHint, Mode=OneWay}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+                <Border
+                    x:Name="DetailPanel"
+                    Grid.Column="1"
+                    Padding="16"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <ScrollViewer x:Name="DetailScroll" AutomationProperties.Name="{x:Bind ViewModel.SelectedItem.Name, Mode=OneWay}" IsTabStop="False">
+                        <StackPanel Visibility="{x:Bind ViewModel.HasSelectedItem, Mode=OneWay}">
+                            <TextBlock
+                                x:Name="DetailTitle"
+                                AutomationProperties.HeadingLevel="Level2"
+                                Style="{ThemeResource TitleTextBlockStyle}"
+                                Text="{x:Bind ViewModel.SelectedItem.Name, Mode=OneWay}" />
+                            <TextBlock
+                                x:Name="DetailDescription"
+                                Margin="0,12,0,0"
+                                Style="{ThemeResource BodyTextBlockStyle}"
+                                Text="{x:Bind ViewModel.SelectedItem.Description, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                            <Grid x:Name="DetailFields" Margin="0,20,0,0" RowSpacing="8">
+                                <Grid.Resources>
+                                    <Style x:Key="FieldNameStyle" BasedOn="{StaticResource BodyTextBlockStyle}" TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <Setter Property="TextWrapping" Value="Wrap" />
+                                    </Style>
+                                    <Style x:Key="FieldValueStyle" BasedOn="{StaticResource BodyTextBlockStyle}" TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap" />
+                                    </Style>
+                                </Grid.Resources>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="108" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Style="{StaticResource FieldNameStyle}" Text="{x:Bind Strings.Get('deps.detail.status'), Mode=OneWay}" />
+                                <TextBlock Grid.Row="1" Style="{StaticResource FieldNameStyle}" Text="{x:Bind Strings.Get('deps.detail.location'), Mode=OneWay}" />
+                                <TextBlock Grid.Row="2" Style="{StaticResource FieldNameStyle}" Text="{x:Bind Strings.Get('deps.detail.source'), Mode=OneWay}" />
+                                <TextBlock Grid.Row="3" Style="{StaticResource FieldNameStyle}" Text="{x:Bind Strings.Get('deps.detail.permission'), Mode=OneWay}" />
+                                <TextBlock x:Name="StatusValue" Grid.Column="1" Style="{x:Bind ValueStyle(ViewModel.SelectedItem.Status), Mode=OneWay}" Text="{x:Bind ViewModel.SelectedItem.StatusText, Mode=OneWay}" />
+                                <TextBlock x:Name="LocationValue" Grid.Row="1" Grid.Column="1" Style="{x:Bind ValueStyle(ViewModel.SelectedItem.Status), Mode=OneWay}" Text="{x:Bind ViewModel.SelectedItem.Location, Mode=OneWay}" />
+                                <TextBlock x:Name="SourceValue" Grid.Row="2" Grid.Column="1" Style="{x:Bind ValueStyle(ViewModel.SelectedItem.Status), Mode=OneWay}" Text="{x:Bind ViewModel.SelectedItem.Source, Mode=OneWay}" />
+                                <TextBlock x:Name="PermissionValue" Grid.Row="3" Grid.Column="1" Style="{x:Bind ValueStyle(ViewModel.SelectedItem.Status), Mode=OneWay}" Text="{x:Bind ViewModel.SelectedItem.Permission, Mode=OneWay}" />
+                            </Grid>
+                            <ItemsControl
+                                x:Name="DetailNotes"
+                                Margin="0,20,0,0"
+                                IsTabStop="False"
+                                ItemsSource="{x:Bind ViewModel.SelectedItem.Notes, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="dependencies:DependencyNote">
+                                        <Grid>
+                                            <TextBlock
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind Text}"
+                                                Visibility="{x:Bind IsPlain}" />
+                                            <TextBlock
+                                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind Text}"
+                                                Visibility="{x:Bind IsCaution}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <Border
+                x:Name="RunArea"
+                Grid.Row="1"
+                Padding="16"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Visibility="{x:Bind ViewModel.IsRunArea, Mode=OneWay}">
+                <ScrollViewer x:Name="RunScroll" IsTabStop="False">
+                    <controls:RunLayout
+                        x:Name="Run"
+                        HeaderSpacing="8"
+                        ViewportHeight="{x:Bind RunScroll.ViewportHeight, Mode=OneWay}">
+                        <controls:RunLayout.Header>
+                            <TextBlock x:Name="LogLabel" Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind ViewModel.LogLabel, Mode=OneWay}" />
+                        </controls:RunLayout.Header>
+                        <controls:RunLayout.Log>
+                            <controls:LogView x:Name="RunLog" Label="{x:Bind ViewModel.LogLabel, Mode=OneWay}" Lines="{x:Bind ViewModel.LogLines}" />
+                        </controls:RunLayout.Log>
+                        <controls:RunLayout.Footer>
+                            <controls:StatusCard
+                                x:Name="ResultCard"
+                                Title="{x:Bind ViewModel.ResultCardTitle, Mode=OneWay}"
+                                MinHeight="104"
+                                BodyHeightLimit="46"
+                                Body="{x:Bind ViewModel.ResultCardBody, Mode=OneWay}"
+                                Kind="{x:Bind ViewModel.ResultCardKind, Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.HasResultCard, Mode=OneWay}" />
+                        </controls:RunLayout.Footer>
+                    </controls:RunLayout>
+                </ScrollViewer>
+            </Border>
+
+            <controls:BottomBar
+                x:Name="Bottom"
+                Grid.Row="3"
+                MainCommand="{x:Bind ViewModel.MainCommand}"
+                Source="{x:Bind ViewModel}" />
+        </Grid>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,34 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V04-01-005</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="고급 모드">
+ <div class="panel lpanel">
+  <div class="caption sec" style="padding:4px 12px 4px">연결 · 재부팅</div>
+  <div class="li" style="min-height:32px">기기 목록 확인</div>
+  <div class="li on" style="min-height:32px">재부팅</div>
+  <div class="caption sec" style="padding:8px 12px 4px">부트로더 · 이미지</div>
+  <div class="li" style="min-height:32px">부트로더 언락 · 락</div>
+  <div class="li" style="min-height:32px">img 파일 플래싱</div>
+  <div class="caption sec" style="padding:8px 12px 4px">EFS · VoLTE</div>
+  <div class="li" style="min-height:32px">진단 포트 개방</div>
+  <div class="li" style="min-height:32px">EFS 업로드</div>
+  <div class="li" style="min-height:32px">VoLTE 활성화 설정</div>
+  <div class="caption sec" style="padding:8px 12px 4px">파일 변환</div>
+  <div class="li" style="min-height:32px">sin → img 변환</div>
+ </div>
+ <div class="panel dpanel">
+  <div class="stephead" style="margin-bottom:4px"><span class="title">재부팅</span><span class="sub">연결 · 재부팅</span></div>
+  <div style="display:flex;margin-bottom:12px"><div style="width:298px;display:flex;gap:12px"><span class="sec">연결된 기기</span><span>Xperia 1 VI · ADB</span></div></div>
+  <div style="margin-bottom:12px">연결된 기기를 선택한 모드로 재부팅합니다.<br>현재 연결 모드에 따라 adb 또는 fastboot 명령어를 사용합니다.</div>
+  <div style="position:relative;margin-bottom:12px">
+   <div class="radio on"><span class="r"></span>Android</div>
+   <div class="radio"><span class="r"></span>Bootloader</div>
+   <div class="radio"><span class="r"></span>Fastboot</div>
+   <div class="radio"><span class="r"></span>Recovery</div>
+   <div class="radio"><span class="r"></span>직접 입력</div>
+   <span class="input off abs" style="left:112px;bottom:0;width:240px">예: edl</span>
+  </div>
+  <div class="caption sec" style="margin-bottom:4px">실행할 명령어</div>
+  <div class="log" style="word-break:keep-all">adb reboot</div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent">실행</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

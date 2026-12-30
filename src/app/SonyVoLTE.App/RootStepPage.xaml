@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.RootStepPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls">
+    <Page.Resources>
+        <Style
+            x:Key="ParagraphStyle"
+            BasedOn="{StaticResource BodyTextBlockStyle}"
+            TargetType="TextBlock">
+            <Setter Property="LineHeight" Value="20" />
+        </Style>
+    </Page.Resources>
+
+    <Grid RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <controls:StepHeader
+            x:Name="Header"
+            Title="{x:Bind ViewModel.Title, Mode=OneWay}"
+            Subtitle="{x:Bind ViewModel.Subtitle, Mode=OneWay}" />
+
+        <ScrollViewer
+            x:Name="BodyScroll"
+            Grid.Row="1"
+            AutomationProperties.Name="{x:Bind ViewModel.Subtitle, Mode=OneWay}"
+            IsTabStop="False">
+            <Grid MinHeight="{x:Bind BodyScroll.ViewportHeight, Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- 보기는 처음 쓸 때 만들고 그 뒤에는 남겨 둔다. -->
+                <StackPanel
+                    x:Name="IntroView"
+                    x:Load="False"
+                    Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('root.intro.body1'), Mode=OneWay}" />
+                    <TextBlock
+                        Margin="0,8,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('common.guide.secureboot'), Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('common.guide.recovery'), Mode=OneWay}" />
+                    <controls:ExternalLink
+                        Margin="0,4,0,0"
+                        TextKey="common.link.newflasher"
+                        UrlKey="urls.newflasherGuide" />
+                    <Grid Margin="0,16,0,0" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            AutomationProperties.AccessibilityView="Raw"
+                            FontSize="16"
+                            Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                            Glyph="&#xE7BA;"
+                            IsTextScaleFactorEnabled="False" />
+                        <TextBlock
+                            Grid.Column="1"
+                            LineHeight="20"
+                            Style="{ThemeResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind Strings.Get('common.warn.title'), Mode=OneWay}" />
+                    </Grid>
+                    <TextBlock
+                        Margin="0,4,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('common.guide.region'), Mode=OneWay}" />
+                    <TextBlock
+                        Margin="0,4,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('common.guide.temproot'), Mode=OneWay}" />
+                    <controls:ExternalLink
+                        Margin="0,4,0,0"
+                        TextKey="common.link.temproot"
+                        UrlKey="urls.tempRootGuide" />
+                    <TextBlock
+                        Margin="0,16,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('root.intro.skip.body'), Mode=OneWay}" />
+                </StackPanel>
+
+                <StackPanel
+                    x:Name="PartitionView"
+                    x:Load="False"
+                    Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('root.partition.body'), Mode=OneWay}" />
+                    <Grid
+                        x:Name="PartitionList"
+                        Margin="0,12,0,0"
+                        ColumnSpacing="12"
+                        GettingFocus="OnPartitionGettingFocus"
+                        PreviewKeyDown="OnPartitionKeyDown"
+                        TabFocusNavigation="Once">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <RadioButton
+                            x:Name="InitBootCard"
+                            AutomationProperties.Name="{x:Bind CardName(Strings.Locale, 'init_boot', 'initboot'), Mode=OneWay}"
+                            AutomationProperties.PositionInSet="1"
+                            AutomationProperties.SizeOfSet="2"
+                            Checked="OnPartitionChecked"
+                            GroupName="RootPartition"
+                            IsChecked="{x:Bind IsChosen(ViewModel.SelectedPartition, 0), Mode=OneWay}"
+                            Style="{StaticResource ChoiceCardStyle}">
+                            <StackPanel Margin="0,-4,0,4">
+                                <TextBlock
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    LineHeight="28"
+                                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                                    Text="init_boot" />
+                                <TextBlock
+                                    Margin="0,4,0,12"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Style="{StaticResource ParagraphStyle}"
+                                    Text="{x:Bind Strings.Get('root.partition.initboot.desc'), Mode=OneWay}" />
+                                <controls:GuideList AutomationProperties.AccessibilityView="Raw" Items="{x:Bind Models(Strings.Locale, 'initboot'), Mode=OneWay}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton
+                            x:Name="BootCard"
+                            Grid.Column="1"
+                            AutomationProperties.Name="{x:Bind CardName(Strings.Locale, 'boot', 'boot'), Mode=OneWay}"
+                            AutomationProperties.PositionInSet="2"
+                            AutomationProperties.SizeOfSet="2"
+                            Checked="OnPartitionChecked"
+                            GroupName="RootPartition"
+                            IsChecked="{x:Bind IsChosen(ViewModel.SelectedPartition, 1), Mode=OneWay}"
+                            Style="{StaticResource ChoiceCardStyle}">
+                            <StackPanel Margin="0,-4,0,4">
+                                <TextBlock
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    LineHeight="28"
+                                    Style="{ThemeResource SubtitleTextBlockStyle}"
+                                    Text="boot" />
+                                <TextBlock
+                                    Margin="0,4,0,12"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Style="{StaticResource ParagraphStyle}"
+                                    Text="{x:Bind Strings.Get('root.partition.boot.desc'), Mode=OneWay}" />
+                                <controls:GuideList AutomationProperties.AccessibilityView="Raw" Items="{x:Bind Models(Strings.Locale, 'boot'), Mode=OneWay}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel
+                    x:Name="ConvertView"
+                    x:Load="False"
+                    Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind ViewModel.ConvertGuide, Mode=OneWay}" />
+                    <controls:ExternalLink
+                        Margin="0,4,0,0"
+                        TextKey="common.link.xperifirm"
+                        UrlKey="urls.xperifirmGuide" />
+                    <TextBlock
+                        Margin="0,12,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('root.convert.body2'), Mode=OneWay}" />
+                    <controls:ExternalLink
+                        Margin="0,4,0,0"
+                        TextKey="root.convert.link.cloud"
+                        UrlKey="urls.firmwareCloud" />
+                    <controls:FilePickerRow
+                        x:Name="SinPicker"
+                        Margin="0,12,0,0"
+                        BrowseCommand="{x:Bind ViewModel.BrowseSinCommand}"
+                        CheckState="{x:Bind ViewModel.SinCheck, Mode=OneWay}"
+                        CheckText="{x:Bind ViewModel.SinCheckText, Mode=OneWay}"
+                        DropCommand="{x:Bind ViewModel.SetSinFileCommand}"
+                        Filter=".sin"
+                        IsEnabled="{x:Bind ViewModel.IsFileEditable, Mode=OneWay}"
+                        Label="{x:Bind Strings.Get('root.convert.file.name'), Mode=OneWay}"
+                        Path="{x:Bind ViewModel.SinPath, Mode=OneWay}" />
+                    <TextBlock
+                        x:Name="ConvertSkipNote"
+                        Margin="0,12,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('root.convert.skip.body'), Mode=OneWay}"
+                        Visibility="Collapsed" />
+                </StackPanel>
+
+                <controls:DeviceConnectPanel
+                    x:Name="ConnectPanel"
+                    Grid.RowSpan="2"
+                    x:Load="False"
+                    State="{x:Bind ViewModel.Connection.State, Mode=OneWay}"
+                    StatusBody="{x:Bind ViewModel.Connection.StatusBody, Mode=OneWay}"
+                    StatusCaution="{x:Bind ViewModel.Connection.StatusCaution, Mode=OneWay}"
+                    StatusTitle="{x:Bind ViewModel.Connection.StatusTitle, Mode=OneWay}"
+                    Visibility="Collapsed" />
+
+                <controls:RunLayout
+                    x:Name="RunView"
+                    Grid.RowSpan="2"
+                    x:Load="False"
+                    StatusKind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                    ViewportHeight="{x:Bind BodyScroll.ViewportHeight, Mode=OneWay}"
+                    Visibility="Collapsed">
+                    <controls:RunLayout.Header>
+                        <StackPanel>
+                            <controls:StatusLine
+                                MinHeight="40"
+                                AppendedText="{x:Bind ViewModel.RunAppendedText, Mode=OneWay}"
+                                Kind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                                ReservedTexts="{x:Bind ViewModel.RunTexts, Mode=OneWay}"
+                                Text="{x:Bind ViewModel.RunText, Mode=OneWay}" />
+                            <controls:StatusLine
+                                Margin="0,8,0,0"
+                                Kind="Warning"
+                                Text="{x:Bind ViewModel.RebootNoteText, Mode=OneWay}"
+                                Visibility="{x:Bind ShowIf(ViewModel.RebootNoteText), Mode=OneWay}" />
+                        </StackPanel>
+                    </controls:RunLayout.Header>
+                    <controls:RunLayout.Log>
+                        <controls:LogView x:Name="Log" Lines="{x:Bind ViewModel.LogLines, Mode=OneWay}" />
+                    </controls:RunLayout.Log>
+                </controls:RunLayout>
+
+                <StackPanel
+                    x:Name="PatchedView"
+                    x:Load="False"
+                    Visibility="Collapsed">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind ViewModel.PatchedGuide, Mode=OneWay}" />
+                        <controls:ExternalLink
+                            Grid.Column="1"
+                            VerticalAlignment="Top"
+                            TextKey="root.patched.link.guide"
+                            UrlKey="urls.magiskPatchGuide" />
+                    </Grid>
+                    <controls:GuideList
+                        Margin="0,8,0,0"
+                        IsNumbered="True"
+                        Items="{x:Bind ViewModel.PatchedSteps, Mode=OneWay}"
+                        RowSpacing="0" />
+                    <TextBlock
+                        Margin="0,4,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('root.patched.file.label'), Mode=OneWay}" />
+                    <controls:FilePickerRow
+                        x:Name="PatchedPicker"
+                        Margin="0,4,0,0"
+                        BrowseCommand="{x:Bind ViewModel.BrowsePatchedCommand}"
+                        CheckState="{x:Bind ViewModel.PatchedCheck, Mode=OneWay}"
+                        CheckText="{x:Bind ViewModel.PatchedCheckText, Mode=OneWay}"
+                        DropCommand="{x:Bind ViewModel.SetPatchedFileCommand}"
+                        Filter=".img"
+                        IsEnabled="{x:Bind ViewModel.IsFileEditable, Mode=OneWay}"
+                        Label="{x:Bind Strings.Get('root.patched.file.name'), Mode=OneWay}"
+                        Path="{x:Bind ViewModel.PatchedPath, Mode=OneWay}" />
+                </StackPanel>
+
+                <!-- 3단계와 6단계가 같은 자리에 쓴다. 문구가 길면 위로 늘어난다. -->
+                <controls:StatusCard
+                    x:Name="Card"
+                    Title="{x:Bind ViewModel.Card.Title, Mode=OneWay}"
+                    Grid.Row="1"
+                    MinHeight="98"
+                    Margin="0,12,0,0"
+                    Body="{x:Bind ViewModel.Card.Body, Mode=OneWay}"
+                    Caution="{x:Bind ViewModel.Card.Caution, Mode=OneWay}"
+                    Kind="{x:Bind ViewModel.Card.Kind, Mode=OneWay}"
+                    Visibility="Collapsed" />
+            </Grid>
+        </ScrollViewer>
+
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="ScreenStates">
+                <VisualState x:Name="S004">
+                    <VisualState.Setters>
+                        <Setter Target="IntroView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S005">
+                    <VisualState.Setters>
+                        <Setter Target="PartitionView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S006">
+                    <VisualState.Setters>
+                        <Setter Target="ConvertView.Visibility" Value="Visible" />
+                        <Setter Target="ConvertSkipNote.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S007">
+                    <VisualState.Setters>
+                        <Setter Target="ConvertView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S008">
+                    <VisualState.Setters>
+                        <Setter Target="ConvertView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S009">
+                    <VisualState.Setters>
+                        <Setter Target="ConnectPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S010">
+                    <VisualState.Setters>
+                        <Setter Target="ConnectPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S011">
+                    <VisualState.Setters>
+                        <Setter Target="ConnectPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S012">
+                    <VisualState.Setters>
+                        <Setter Target="ConnectPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S013">
+                    <VisualState.Setters>
+                        <Setter Target="RunView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S015">
+                    <VisualState.Setters>
+                        <Setter Target="RunView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S016">
+                    <VisualState.Setters>
+                        <Setter Target="PatchedView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S017">
+                    <VisualState.Setters>
+                        <Setter Target="PatchedView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S018">
+                    <VisualState.Setters>
+                        <Setter Target="PatchedView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S019">
+                    <VisualState.Setters>
+                        <Setter Target="PatchedView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S020">
+                    <VisualState.Setters>
+                        <Setter Target="RunView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S021">
+                    <VisualState.Setters>
+                        <Setter Target="RunView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S022">
+                    <VisualState.Setters>
+                        <Setter Target="RunView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S023">
+                    <VisualState.Setters>
+                        <Setter Target="RunView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S024">
+                    <VisualState.Setters>
+                        <Setter Target="ConvertView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S025">
+                    <VisualState.Setters>
+                        <Setter Target="RunView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+    </Grid>
+</Page>

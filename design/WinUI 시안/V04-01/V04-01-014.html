@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V04-01-014</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="고급 모드">
+ <div class="panel lpanel">
+  <div class="caption dis" style="padding:4px 12px 4px">연결 · 재부팅</div>
+  <div class="li off" style="min-height:32px">기기 목록 확인</div>
+  <div class="li off" style="min-height:32px">재부팅</div>
+  <div class="caption dis" style="padding:8px 12px 4px">부트로더 · 이미지</div>
+  <div class="li off" style="min-height:32px">부트로더 언락 · 락</div>
+  <div class="li on off" style="min-height:32px">img 파일 플래싱</div>
+  <div class="caption dis" style="padding:8px 12px 4px">EFS · VoLTE</div>
+  <div class="li off" style="min-height:32px">진단 포트 개방</div>
+  <div class="li off" style="min-height:32px">EFS 업로드</div>
+  <div class="li off" style="min-height:32px">VoLTE 활성화 설정</div>
+  <div class="caption dis" style="padding:8px 12px 4px">파일 변환</div>
+  <div class="li off" style="min-height:32px">sin → img 변환</div>
+ </div>
+ <div class="panel dpanel">
+  <div class="stephead" style="margin-bottom:12px"><span class="title">img 파일 플래싱</span><span class="sub">부트로더 · 이미지</span></div>
+  <div class="statusline" style="min-height:20px"><span class="ring"></span><div>init_boot_b에 플래싱하는 중... (2/2)</div></div>
+  <div class="bar"><span style="width:50%"></span></div>
+  <div class="log abs" style="left:16px;right:16px;top:120px;bottom:16px;word-break:keep-all"><b>[명령어 실행함]</b> fastboot devices
+<b>[출력]</b> QV71••••A2 fastboot
+
+<b>[명령어 실행함]</b> fastboot flash init_boot_a "C:\Firmware\XQ-EC72\magisk_patched-30700_ab12C.img"
+<b>[출력]</b> OK
+<span class="k">[판정] init_boot_a 기록 완료</span>
+
+<b>[명령어 실행함]</b> fastboot flash init_boot_b "C:\Firmware\XQ-EC72\magisk_patched-30700_ab12C.img"</div>
+ </div>
+ <div class="bottom"><span class="btn off">메인</span><span class="grow"></span><span class="btn">중지</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

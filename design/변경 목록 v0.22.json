@@ -1,0 +1,8 @@
+{
+  "version": "v0.22",
+  "note": "공통 컨트롤을 만들며 정한 화면 동작과 문구, 앱 글꼴(Pretendard JP 내장)을 반영했다. STYLE_GUIDE의 글꼴, 단계 목록, 상태 카드, 로그 상자, 실행 영역, 외부 링크, 대화상자와 키보드 기준을 고쳤다. 시안은 바뀌지 않았다.",
+  "modify": [],
+  "add": [],
+  "remove": [],
+  "protected": ["design/STYLE_GUIDE.md"]
+}

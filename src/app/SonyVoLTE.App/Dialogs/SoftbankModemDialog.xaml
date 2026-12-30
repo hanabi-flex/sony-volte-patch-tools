@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local:WrappingButtonDialog
+    x:Class="SonyVoLTE.App.Dialogs.SoftbankModemDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:local="using:SonyVoLTE.App.Dialogs"
+    Title="{x:Bind Strings.Get('efs.modem.title'), Mode=OneWay}"
+    CloseButtonText="{x:Bind Strings.Get('common.button.cancel'), Mode=OneWay}"
+    DefaultButton="Close"
+    PrimaryButtonText="{x:Bind Strings.Get('efs.modem.continue'), Mode=OneWay}"
+    SecondaryButtonText="{x:Bind Strings.Get('efs.modem.open'), Mode=OneWay}">
+    <StackPanel>
+        <TextBlock LineHeight="20" Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind Strings.Get('efs.modem.body'), Mode=OneWay}" />
+        <controls:GuideList Margin="0,12,0,0" IsNumbered="True" Items="{x:Bind FirstStep(Strings.Locale), Mode=OneWay}" />
+        <controls:ExternalLink
+            Margin="22,0,0,0"
+            TextKey="common.link.xperifirm"
+            UrlKey="urls.xperifirmGuide" />
+        <controls:GuideList
+            Margin="0,4,0,0"
+            FirstNumber="2"
+            IsNumbered="True"
+            Items="{x:Bind OtherSteps(Strings.Locale), Mode=OneWay}" />
+        <TextBlock
+            Margin="0,12,0,0"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            LineHeight="16"
+            Style="{ThemeResource CaptionTextBlockStyle}"
+            Text="{x:Bind Strings.Get('efs.modem.update'), Mode=OneWay}" />
+        <TextBlock
+            Margin="0,8,0,0"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            LineHeight="16"
+            Style="{ThemeResource CaptionTextBlockStyle}"
+            Text="{x:Bind Strings.Get('efs.modem.note'), Mode=OneWay}" />
+    </StackPanel>
+</local:WrappingButtonDialog>

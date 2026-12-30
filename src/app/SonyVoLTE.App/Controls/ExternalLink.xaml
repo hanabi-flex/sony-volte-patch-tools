@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="SonyVoLTE.App.Controls.ExternalLink"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <Grid x:Name="Root">
+        <!-- 리소스에 두면 x:Bind보다 늦게 만들어져 앱이 죽는다. -->
+        <FlyoutBase.AttachedFlyout>
+            <Flyout x:Name="FailureFlyout" Placement="BottomEdgeAlignedLeft">
+                <StackPanel Width="320" Spacing="8">
+                    <TextBlock
+                        AutomationProperties.AccessibilityView="Raw"
+                        LineHeight="20"
+                        Style="{ThemeResource BodyTextBlockStyle}"
+                        Text="{x:Bind Strings.Get('common.link.failed'), Mode=OneWay}" />
+                    <TextBox
+                        x:Name="AddressBox"
+                        AutomationProperties.Name="{x:Bind Strings.Get('common.link.failed'), Mode=OneWay}"
+                        IsReadOnly="True"
+                        IsSpellCheckEnabled="False" />
+                </StackPanel>
+            </Flyout>
+        </FlyoutBase.AttachedFlyout>
+        <HyperlinkButton
+            x:Name="LinkButton"
+            MinWidth="0"
+            MinHeight="0"
+            Padding="0"
+            VerticalAlignment="Center"
+            AutomationProperties.Name="{x:Bind Caption(Strings.Locale, NameKey, LinkLabel.Text), Mode=OneWay}"
+            BorderThickness="0"
+            Click="OnClick"
+            ToolTipService.ToolTip="{x:Bind AddressToolTip, Mode=OneWay}">
+            <HyperlinkButton.Resources>
+                <StaticResource x:Key="HyperlinkButtonBackgroundPointerOver" ResourceKey="SubtleFillColorTransparentBrush" />
+                <StaticResource x:Key="HyperlinkButtonBackgroundPressed" ResourceKey="SubtleFillColorTransparentBrush" />
+            </HyperlinkButton.Resources>
+            <Grid HorizontalAlignment="Left" ColumnSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    x:Name="LinkLabel"
+                    LineHeight="20"
+                    Style="{ThemeResource BodyTextBlockStyle}"
+                    Text="{x:Bind Caption(Strings.Locale, TextKey, Text), Mode=OneWay}" />
+                <Grid
+                    x:Name="LinkGlyphBox"
+                    Grid.Column="1"
+                    Height="20"
+                    VerticalAlignment="Top">
+                    <FontIcon
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontSize="12"
+                        Glyph="&#xE8A7;"
+                        IsTextScaleFactorEnabled="False" />
+                </Grid>
+            </Grid>
+        </HyperlinkButton>
+        <Button
+            x:Name="BoxButton"
+            MinHeight="{x:Bind BoxHeight, Mode=OneWay}"
+            HorizontalAlignment="Stretch"
+            x:Load="{x:Bind IsBox, Mode=OneWay}"
+            AutomationProperties.Name="{x:Bind Caption(Strings.Locale, NameKey, LinkLabel.Text), Mode=OneWay}"
+            Click="OnClick">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind Caption(Strings.Locale, TextKey, Text), Mode=OneWay}" TextWrapping="Wrap" />
+                <FontIcon
+                    Grid.Column="1"
+                    AutomationProperties.AccessibilityView="Raw"
+                    FontSize="12"
+                    Glyph="&#xE8A7;"
+                    IsTextScaleFactorEnabled="False" />
+            </Grid>
+        </Button>
+    </Grid>
+</UserControl>

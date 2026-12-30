@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:local="using:SonyVoLTE.App"
+    xmlns:settings="using:SonyVoLTE.Core.Settings">
+    <Page.Resources>
+        <Style x:Key="SecondaryBodyStyle" BasedOn="{StaticResource BodyTextBlockStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="PathStyle" BasedOn="{StaticResource CaptionTextBlockStyle}" TargetType="TextBlock">
+            <Setter Property="IsTextSelectionEnabled" Value="True" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="ErrorCaptionStyle" BasedOn="{StaticResource CaptionTextBlockStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+        </Style>
+        <Style x:Key="SmallLinkStyle" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}" TargetType="HyperlinkButton">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer x:Name="PageScroll" IsTabStop="False">
+        <Grid x:Name="RootGrid" Margin="20,0,24,22" SizeChanged="OnRootSizeChanged">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" MinHeight="52" />
+                <RowDefinition Height="*" MinHeight="96" />
+                <RowDefinition Height="18" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock
+                x:Name="PageTitle"
+                Margin="0,12,0,12"
+                AutomationProperties.HeadingLevel="Level1"
+                Style="{ThemeResource SubtitleTextBlockStyle}"
+                Text="{x:Bind Strings.Get('common.page.settings'), Mode=OneWay}" />
+
+            <Grid x:Name="BodyGrid" Grid.Row="1" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="ListColumn" Width="332" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border
+                    x:Name="CategoryPanel"
+                    Padding="8"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <!-- 스크롤할 때 행의 포커스 테두리가 잘리지 않게 위와 좌우를 4씩 넓힌다. -->
+                    <ScrollViewer x:Name="CategoryScroll" Margin="-4,-4,-4,0" IsTabStop="False">
+                        <controls:FeatureList
+                            x:Name="CategoryList"
+                            Margin="0,3,0,0"
+                            AutomationProperties.Name="{x:Bind Strings.Get('common.page.settings'), Mode=OneWay}"
+                            Current="{x:Bind ViewModel.SelectedItem, Mode=OneWay}"
+                            IsEnabled="{x:Bind ViewModel.CanOpenCategory, Mode=OneWay}"
+                            ItemsSource="{x:Bind ViewModel.Categories, Mode=OneWay}"
+                            OpenCommand="{x:Bind ViewModel.OpenCategoryCommand}">
+                            <controls:FeatureList.ItemTemplate>
+                                <DataTemplate x:DataType="settings:SettingsCategoryItem">
+                                    <Grid ColumnSpacing="12" AutomationProperties.Name="{x:Bind Name}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <FontIcon
+                                            AutomationProperties.AccessibilityView="Raw"
+                                            FontSize="16"
+                                            Glyph="{x:Bind Glyph}"
+                                            IsTextScaleFactorEnabled="False" />
+                                        <TextBlock Grid.Column="1" Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind Name}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </controls:FeatureList.ItemTemplate>
+                        </controls:FeatureList>
+                    </ScrollViewer>
+                </Border>
+
+                <Border
+                    x:Name="DetailPanel"
+                    Grid.Column="1"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <controls:NoticeBar
+                            x:Name="LockedBar"
+                            Margin="16,16,16,0"
+                            AutomationProperties.LiveSetting="Assertive"
+                            Severity="Warning"
+                            Text="{x:Bind Strings.Get('settings.error.locked'), Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.IsEngineLocked, Mode=OneWay}" />
+                        <ScrollViewer
+                            x:Name="DetailScroller"
+                            Grid.Row="1"
+                            Padding="16"
+                            AutomationProperties.Name="{x:Bind ViewModel.SelectedItem.Name, Mode=OneWay}"
+                            IsTabStop="False">
+                            <StackPanel x:Name="DetailHost">
+                                <TextBlock
+                                    x:Name="DetailTitle"
+                                    AutomationProperties.HeadingLevel="Level2"
+                                    LineHeight="36"
+                                    Style="{ThemeResource TitleTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.SelectedItem.Name, Mode=OneWay}" />
+
+                                <StackPanel x:Name="ToolsSection" x:Load="{x:Bind ViewModel.IsTools, Mode=OneWay}">
+                                    <TextBlock
+                                        x:Name="ToolsDesc"
+                                        Margin="0,4,0,16"
+                                        Style="{StaticResource SecondaryBodyStyle}"
+                                        Text="{x:Bind Strings.Get('settings.tools.desc'), Mode=OneWay}" />
+                                    <ItemsControl x:Name="ToolRows" IsTabStop="False" ItemsSource="{x:Bind ViewModel.Tools}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="12" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="settings:ToolRowViewModel">
+                                                <controls:FieldRow Label="{x:Bind Name, Mode=OneWay}" LabelTop="8">
+                                                    <controls:FilePickerRow
+                                                        AnnouncesCheck="{x:Bind IsAnnounced, Mode=OneWay}"
+                                                        BrowseCommand="{x:Bind BrowseCommand}"
+                                                        CheckState="{x:Bind CheckState, Mode=OneWay}"
+                                                        CheckText="{x:Bind CheckText, Mode=OneWay}"
+                                                        DropCommand="{x:Bind DropCommand}"
+                                                        Filter="{x:Bind Extension}"
+                                                        Label="{x:Bind Name, Mode=OneWay}"
+                                                        Path="{x:Bind Path, Mode=OneWay}"
+                                                        PathToolTip="{x:Bind FullPath, Mode=OneWay}"
+                                                        SubduesInfo="True">
+                                                        <controls:FilePickerRow.CheckAction>
+                                                            <Grid>
+                                                                <HyperlinkButton
+                                                                    AutomationProperties.Name="{x:Bind ResetName, Mode=OneWay}"
+                                                                    Command="{x:Bind ResetCommand}"
+                                                                    Style="{StaticResource SmallLinkStyle}"
+                                                                    Visibility="{x:Bind IsCustom, Mode=OneWay}">
+                                                                    <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="{x:Bind ResetText, Mode=OneWay}" />
+                                                                </HyperlinkButton>
+                                                                <HyperlinkButton
+                                                                    Command="{x:Bind OpenDepsCommand}"
+                                                                    Style="{StaticResource SmallLinkStyle}"
+                                                                    Visibility="{x:Bind ShowInstall, Mode=OneWay}">
+                                                                    <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="{x:Bind InstallText, Mode=OneWay}" />
+                                                                </HyperlinkButton>
+                                                                <!-- 링크는 주소가 있는지에 따라 스스로 숨으므로 감싼 틀로 숨긴다. -->
+                                                                <Grid Visibility="{x:Bind ShowDownload, Mode=OneWay}">
+                                                                    <controls:ExternalLink
+                                                                        Appearance="SmallLink"
+                                                                        NameKey="common.link.newflasher.download.a11y"
+                                                                        TextKey="common.link.newflasher.download"
+                                                                        UrlKey="urls.newflasherDownload" />
+                                                                </Grid>
+                                                            </Grid>
+                                                        </controls:FilePickerRow.CheckAction>
+                                                    </controls:FilePickerRow>
+                                                </controls:FieldRow>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <StackPanel x:Name="StorageSection" x:Load="{x:Bind ViewModel.IsStorage, Mode=OneWay}">
+                                    <TextBlock
+                                        x:Name="StorageDesc"
+                                        Margin="0,4,0,8"
+                                        Style="{StaticResource SecondaryBodyStyle}"
+                                        Text="{x:Bind Strings.Get('settings.storage.desc'), Mode=OneWay}" />
+                                    <controls:FieldRow
+                                        Margin="0,0,0,12"
+                                        Label="{x:Bind Strings.Get('settings.storage.cache'), Mode=OneWay}"
+                                        LabelTop="8">
+                                        <StackPanel>
+                                            <Grid MinHeight="32" ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock x:Name="CachePathText" Style="{StaticResource PathStyle}" Text="{x:Bind ViewModel.CachePath}" />
+                                                <Button
+                                                    x:Name="ClearCacheButton"
+                                                    Grid.Column="1"
+                                                    MinHeight="32"
+                                                    Command="{x:Bind ViewModel.ClearCacheCommand}"
+                                                    Content="{x:Bind Strings.Get('settings.storage.clear'), Mode=OneWay}"
+                                                    Opacity="{x:Bind ClearOpacity(ViewModel.IsClearing), Mode=OneWay}" />
+                                                <controls:StatusIcon
+                                                    x:Name="ClearRing"
+                                                    Grid.Column="1"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Kind="Running"
+                                                    Visibility="{x:Bind ViewModel.IsClearing, Mode=OneWay}" />
+                                                <Button
+                                                    x:Name="OpenCacheButton"
+                                                    Grid.Column="2"
+                                                    MinHeight="32"
+                                                    AutomationProperties.Name="{x:Bind OpenCacheName(Strings.Locale), Mode=OneWay}"
+                                                    Command="{x:Bind ViewModel.OpenCacheCommand}"
+                                                    Content="{x:Bind Strings.Get('settings.storage.open'), Mode=OneWay}" />
+                                            </Grid>
+                                            <local:SettingsValueView x:Name="CacheSummaryText" Value="{x:Bind ViewModel.CacheSummary, Mode=OneWay}" />
+                                            <TextBlock
+                                                x:Name="CacheCurrentText"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                LineHeight="16"
+                                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind ViewModel.CacheCurrentText, Mode=OneWay}"
+                                                Visibility="{x:Bind IsShown(ViewModel.CacheCurrentText), Mode=OneWay}" />
+                                            <Grid
+                                                x:Name="CacheResultRow"
+                                                ColumnSpacing="6"
+                                                Visibility="{x:Bind IsShown(ViewModel.CacheResultText), Mode=OneWay}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Grid Height="16" VerticalAlignment="Top">
+                                                    <controls:StatusIcon Kind="{x:Bind ViewModel.CacheResultKind, Mode=OneWay}" Size="12" />
+                                                </Grid>
+                                                <TextBlock
+                                                    x:Name="CacheResultText"
+                                                    Grid.Column="1"
+                                                    AutomationProperties.LiveSetting="Polite"
+                                                    LineHeight="16"
+                                                    Style="{x:Bind ResultStyle(ViewModel.CacheResultKind), Mode=OneWay}"
+                                                    Text="{x:Bind ViewModel.CacheResultText, Mode=OneWay}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </controls:FieldRow>
+                                    <ItemsControl x:Name="FolderRows" IsTabStop="False" ItemsSource="{x:Bind ViewModel.Folders, Mode=OneWay}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="8" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="settings:FolderItem">
+                                                <controls:FieldRow Label="{x:Bind Name}" LabelTop="8">
+                                                    <Grid MinHeight="32" ColumnSpacing="8">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Style="{StaticResource PathStyle}" Text="{x:Bind Path}" />
+                                                        <Button
+                                                            Grid.Column="1"
+                                                            MinHeight="32"
+                                                            AutomationProperties.Name="{x:Bind OpenName}"
+                                                            Command="{x:Bind OpenCommand}"
+                                                            CommandParameter="{x:Bind}"
+                                                            Content="{x:Bind OpenText}" />
+                                                    </Grid>
+                                                </controls:FieldRow>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <StackPanel x:Name="VersionSection" x:Load="{x:Bind ViewModel.IsVersion, Mode=OneWay}">
+                                    <ItemsControl
+                                        x:Name="VersionRows"
+                                        Margin="0,12,0,12"
+                                        IsTabStop="False"
+                                        ItemsSource="{x:Bind ViewModel.Versions, Mode=OneWay}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="4" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="settings:VersionItem">
+                                                <controls:FieldRow Label="{x:Bind Name}" LabelTop="2">
+                                                    <Grid>
+                                                        <local:SettingsValueView Visibility="{x:Bind IsPlain}" Value="{x:Bind Value}" />
+                                                        <controls:ExternalLink
+                                                            HorizontalAlignment="Left"
+                                                            Address="{x:Bind Address}"
+                                                            AddressToolTip="{x:Bind AddressText}"
+                                                            Text="{x:Bind Value.Text}"
+                                                            />
+                                                    </Grid>
+                                                </controls:FieldRow>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button
+                                            x:Name="CopyInfoButton"
+                                            MinHeight="32"
+                                            Command="{x:Bind ViewModel.CopyInfoCommand}"
+                                            Content="{x:Bind Strings.Get('settings.version.copy'), Mode=OneWay}" />
+                                        <TextBlock
+                                            x:Name="CopiedText"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.LiveSetting="Polite"
+                                            Style="{ThemeResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind Strings.Get('settings.version.copied'), Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.IsInfoCopied, Mode=OneWay}" />
+                                        <TextBlock
+                                            x:Name="LicenseError"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.LiveSetting="Polite"
+                                            Style="{StaticResource ErrorCaptionStyle}"
+                                            Text="{x:Bind Strings.Get('settings.version.license.failed'), Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.HasLicenseError, Mode=OneWay}" />
+                                        <HyperlinkButton
+                                            x:Name="LicenseLink"
+                                            Grid.Column="2"
+                                            Padding="0,5,0,6"
+                                            VerticalAlignment="Center"
+                                            Command="{x:Bind ViewModel.OpenLicenseCommand}"
+                                            Content="{x:Bind Strings.Get('settings.version.license'), Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.HasLicense, Mode=OneWay}" />
+                                    </Grid>
+                                </StackPanel>
+
+                                <StackPanel x:Name="CliSection" x:Load="{x:Bind ViewModel.IsCli, Mode=OneWay}">
+                                    <TextBlock
+                                        x:Name="CliDesc"
+                                        Margin="0,4,0,12"
+                                        Style="{ThemeResource BodyTextBlockStyle}"
+                                        Text="{x:Bind Strings.Get('settings.cli.desc'), Mode=OneWay}" />
+                                    <controls:FieldRow
+                                        Margin="0,0,0,8"
+                                        Label="{x:Bind Strings.Get('settings.cli.path'), Mode=OneWay}"
+                                        LabelTop="8">
+                                        <Grid MinHeight="32" ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <local:SettingsValueView
+                                                x:Name="CliPathText"
+                                                VerticalAlignment="Center"
+                                                IsCode="True"
+                                                Value="{x:Bind ViewModel.CliPathValue, Mode=OneWay}" />
+                                            <TextBlock
+                                                x:Name="PathCopiedText"
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.LiveSetting="Polite"
+                                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind Strings.Get('settings.version.copied'), Mode=OneWay}"
+                                                Visibility="{x:Bind ViewModel.IsPathCopied, Mode=OneWay}" />
+                                            <Button
+                                                x:Name="CopyPathButton"
+                                                Grid.Column="2"
+                                                MinHeight="32"
+                                                Command="{x:Bind ViewModel.CopyCliPathCommand}"
+                                                Content="{x:Bind Strings.Get('settings.cli.copypath'), Mode=OneWay}" />
+                                        </Grid>
+                                    </controls:FieldRow>
+                                    <controls:FieldRow
+                                        Margin="0,0,0,12"
+                                        Label="{x:Bind Strings.Get('settings.cli.version'), Mode=OneWay}"
+                                        LabelTop="2">
+                                        <local:SettingsValueView x:Name="CliVersionText" Value="{x:Bind ViewModel.CliVersionValue, Mode=OneWay}" />
+                                    </controls:FieldRow>
+                                    <Grid Margin="0,0,0,4" ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            x:Name="ExamplesLabel"
+                                            Style="{ThemeResource FieldNameTextStyle}"
+                                            Text="{x:Bind Strings.Get('settings.cli.examples'), Mode=OneWay}" />
+                                        <TextBlock
+                                            x:Name="ExamplesCopiedText"
+                                            Grid.Column="1"
+                                            AutomationProperties.LiveSetting="Polite"
+                                            Style="{ThemeResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind Strings.Get('settings.version.copied'), Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.AreExamplesCopied, Mode=OneWay}" />
+                                    </Grid>
+                                    <Border
+                                        x:Name="ExamplesBox"
+                                        Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        SizeChanged="OnExamplesSizeChanged">
+                                        <Grid>
+                                            <TextBlock
+                                                x:Name="ExamplesText"
+                                                Margin="12,10"
+                                                AutomationProperties.LabeledBy="{x:Bind ExamplesLabel}"
+                                                FontFamily="Cascadia Mono, Consolas"
+                                                FontSize="12"
+                                                IsTextSelectionEnabled="True"
+                                                LineHeight="18"
+                                                Text="{x:Bind ViewModel.CliExamples, Mode=OneWay}"
+                                                TextWrapping="Wrap" />
+                                            <controls:IconButton
+                                                x:Name="CopyExamplesButton"
+                                                Margin="0,4,4,0"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Top"
+                                                Command="{x:Bind ViewModel.CopyExamplesCommand}"
+                                                Glyph="&#xE8C8;"
+                                                Label="{x:Bind Strings.Get('settings.cli.copyexamples'), Mode=OneWay}"
+                                                Style="{StaticResource SubtleIconButtonStyle}" />
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock
+                                        x:Name="CliOutputText"
+                                        Margin="0,8,0,12"
+                                        Style="{ThemeResource FieldNameTextStyle}"
+                                        Text="{x:Bind Strings.Get('settings.cli.output'), Mode=OneWay}" />
+                                    <controls:ExternalLink
+                                        x:Name="CliGuideLink"
+                                        HorizontalAlignment="Left"
+                                        TextKey="settings.cli.guide"
+                                        UrlKey="urls.cliGuide" />
+                                </StackPanel>
+
+                                <StackPanel x:Name="SkillSection" x:Load="{x:Bind ViewModel.IsSkill, Mode=OneWay}">
+                                    <TextBlock
+                                        x:Name="SkillDesc"
+                                        Margin="0,4,0,12"
+                                        Style="{ThemeResource BodyTextBlockStyle}"
+                                        Text="{x:Bind Strings.Get('settings.skill.desc'), Mode=OneWay}" />
+                                    <controls:FieldRow
+                                        Margin="0,0,0,12"
+                                        Label="{x:Bind Strings.Get('settings.skill.path'), Mode=OneWay}"
+                                        LabelTop="8">
+                                        <Grid MinHeight="32" ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <local:SettingsValueView
+                                                x:Name="SkillPathText"
+                                                VerticalAlignment="Center"
+                                                IsCode="True"
+                                                Value="{x:Bind ViewModel.SkillPathValue, Mode=OneWay}" />
+                                            <Button
+                                                x:Name="OpenSkillButton"
+                                                Grid.Column="1"
+                                                MinHeight="32"
+                                                Command="{x:Bind ViewModel.OpenSkillFolderCommand}"
+                                                Content="{x:Bind Strings.Get('settings.storage.open'), Mode=OneWay}" />
+                                        </Grid>
+                                    </controls:FieldRow>
+                                    <TextBlock
+                                        x:Name="SkillStepsLabel"
+                                        Margin="0,0,0,4"
+                                        Style="{ThemeResource FieldNameTextStyle}"
+                                        Text="{x:Bind Strings.Get('settings.skill.steps'), Mode=OneWay}" />
+                                    <controls:GuideList
+                                        x:Name="SkillSteps"
+                                        IsNumbered="True"
+                                        Items="{x:Bind ViewModel.SkillSteps, Mode=OneWay}" />
+                                    <TextBlock
+                                        x:Name="SkillNote"
+                                        Margin="0,12"
+                                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                        Style="{ThemeResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind Strings.Get('settings.skill.note'), Mode=OneWay}" />
+                                    <controls:ExternalLink
+                                        x:Name="SkillGuideLink"
+                                        HorizontalAlignment="Left"
+                                        TextKey="settings.skill.guide"
+                                        UrlKey="urls.skillGuide" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <controls:BottomBar
+                x:Name="Bottom"
+                Grid.Row="3"
+                MainCommand="{x:Bind ViewModel.MainCommand}"
+                Source="{x:Bind ViewModel}" />
+        </Grid>
+    </ScrollViewer>
+</Page>

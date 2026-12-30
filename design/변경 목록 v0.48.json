@@ -1,0 +1,11 @@
+{
+  "version": "v0.48",
+  "note": "Pixel IMS가 Shizuku 권한을 묻지 않을 때 직접 허용하는 방법을 Pixel IMS 설정의 안내에 더한다. 일본어 문구의 Pixel IMS 메뉴 이름을 앱의 일본어 표시에 맞춘다.",
+  "modify": [
+    "V03-04-029",
+    "V05-01-012"
+  ],
+  "add": [],
+  "remove": [],
+  "protected": []
+}

@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V06-01-003</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="작업 기록">
+<div class="panel lpanel" data-scroll>
+  <div class="caption sec" style="padding:6px 12px">기록 14건</div>
+  <div class="caption strong sec" style="padding:4px 12px 4px">오늘</div>
+  <div class="li"><div><div>VoLTE 패치 · 언루팅</div><div class="d" style="display:flex;align-items:center;gap:5px">15:30 · <i data-i="ok" class="ok" style="font-size:12px"></i>완료</div></div></div>
+  <div class="li on"><div><div>VoLTE 패치 · 언루팅</div><div class="d" style="display:flex;align-items:center;gap:5px">15:12 · <i data-i="warn" class="warn" style="font-size:12px"></i>일부 적용</div></div></div>
+  <div class="li"><div><div>VoLTE 패치 · EFS 패치</div><div class="d" style="display:flex;align-items:center;gap:5px">14:48 · <i data-i="ok" class="ok" style="font-size:12px"></i>완료</div></div></div>
+  <div class="caption strong sec" style="padding:10px 12px 4px">어제</div>
+  <div class="li"><div><div>VoLTE 패치 · 루팅</div><div class="d" style="display:flex;align-items:center;gap:5px">21:05 · <i data-i="ok" class="ok" style="font-size:12px"></i>완료</div></div></div>
+  <div class="li"><div><div>VoLTE 패치 · 부트로더 언락</div><div class="d" style="display:flex;align-items:center;gap:5px">20:31 · <i data-i="ok" class="ok" style="font-size:12px"></i>완료</div></div></div>
+  <div class="caption strong sec" style="padding:10px 12px 4px">2026.12.16</div>
+  <div class="li" style="align-items:flex-start"><div><div>필수 프로그램 · 설치</div></div></div>
+  <div class="scrollbar" style="top:8px;height:236px"></div>
+ </div>
+ <div class="panel dpanel" data-scroll><div class="stephead"><span class="title">VoLTE 패치 · 언루팅</span><span class="sub">2026.12.19 15:12</span></div>
+  <div class="status warn"><span class="ico"><i data-i="warn"></i></span><div><div class="h">일부 항목만 적용되었습니다</div><p>init_boot_a에는 기록했으나 init_boot_b 기록 중 오류가 발생했습니다.</p></div></div>
+  <div style="display:grid;grid-template-columns:72px 1fr;row-gap:4px;align-items:baseline;margin-top:16px"><span class="caption sec">종료 코드</span><span>2 (일부 적용)</span><span class="caption sec">마지막 명령</span><span class="mono caption">fastboot flash init_boot_b "init_boot_X-FLASH-ALL-C93B.img"</span><span class="caption sec">오류 출력</span><div class="log" style="padding:6px 10px"><span class="e">FAILED (remote: 'Flashing failed')</span></div><span></span><span class="link">로그 전체 보기</span></div>
+  <div class="subtitle" style="margin:16px 0 4px">단계별 결과</div>
+  <div class="card" style="padding:4px 12px;height:100px;border-bottom:0;border-radius:8px 8px 0 0"><div style="display:flex;align-items:center;height:28px"><span class="grow">fastboot 재부팅</span><span style="display:flex;align-items:center;gap:6px"><i data-i="check" class="ok" style="font-size:14px"></i>완료</span></div><div style="display:flex;align-items:center;height:28px"><span class="grow">init_boot_a 기록</span><span style="display:flex;align-items:center;gap:6px"><i data-i="check" class="ok" style="font-size:14px"></i>완료</span></div><div style="display:flex;align-items:center;height:28px"><span class="grow">init_boot_b 기록</span><span style="display:flex;align-items:center;gap:6px"><i data-i="err" class="err" style="font-size:14px"></i>실패</span></div></div>
+  <div class="scrollbar" style="top:8px;height:220px"></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent">로그 내보내기</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

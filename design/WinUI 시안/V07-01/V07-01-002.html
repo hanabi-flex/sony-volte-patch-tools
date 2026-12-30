@@ -1,0 +1,16 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V07-01-002</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="설정">
+<div class="panel lpanel"><div class="li"><i data-i="tools"></i><span>도구 경로</span></div><div class="li"><i data-i="folder"></i><span>캐시와 저장 위치</span></div><div class="li"><i data-i="info"></i><span>버전 정보</span></div><div class="li on"><i data-i="code"></i><span>CLI</span></div><div class="li"><i data-i="E99A"></i><span>스킬</span></div></div>
+ <div class="panel dpanel"><div class="title">CLI</div><p style="margin:4px 0 12px">AI 에이전트나 스크립트에서 이 프로그램과 같은 작업을 실행할 수 있습니다. 기기나 PC를 바꾸는 명령은 실행 계획을 먼저 확인한 후 실행합니다.</p>
+  <div style="display:flex;margin-bottom:8px"><div class="caption sec" style="width:160px;flex:none;line-height:32px">CLI 실행 파일</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:8px;height:32px"><span class="caption mono" style="flex:1">D:\SonyVoLTE\cli\sonyvolte.exe</span><span class="btn">경로 복사</span></div></div></div>
+  <div style="display:flex;margin-bottom:12px"><div class="caption sec" style="width:160px;flex:none;line-height:20px">버전</div><div style="flex:1;min-width:0"><div>1.0.0 · 프로그램과 호환</div></div></div>
+  <div class="caption sec" style="margin:0 0 4px">사용 예</div>
+  <div class="log" style="position:relative">sonyvolte devices list --json
+sonyvolte patches status --json
+sonyvolte plan efs upload --serial &lt;시리얼&gt; --sim 1 --carrier SKT --commit &lt;커밋&gt;<span class="btn icon subtle abs" style="right:4px;top:4px"><i data-i="copy"></i></span></div>
+  <div class="caption sec" style="margin:8px 0 12px">결과는 --json, 진행 상황은 --events로 받습니다. 종료 코드 0은 완료, 2는 일부 적용, 3은 사용자 확인이나 조작 필요입니다.</div>
+  <span class="link">CLI 사용 안내<i data-i="link"></i></span>
+ </div>
+ <div class="bottom"><span class="btn">메인</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

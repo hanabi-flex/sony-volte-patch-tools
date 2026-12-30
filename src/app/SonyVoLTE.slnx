@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SonyVoLTE.App/SonyVoLTE.App.csproj" />
+  <Project Path="SonyVoLTE.Core/SonyVoLTE.Core.csproj" />
+  <Project Path="../../tests/app/SonyVoLTE.Core.Tests/SonyVoLTE.Core.Tests.csproj" />
+</Solution>

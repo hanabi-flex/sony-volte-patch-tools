@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-04-019</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="3" data-done="1,2" data-locked>
+ <div class="panel wpanel"><div class="stephead"><span class="title">EFS 패치</span><span class="sub">4. EFS 업로드</span></div>
+  <div class="statusline"><span class="ring"></span><div>SIM 슬롯 1에 SKT EFS 파일을 업로드하는 중...<br>업로드가 끝날 때까지 USB 연결을 유지하세요.</div></div>
+  <div class="abs" style="left:16px;right:16px;top:136px;display:flex;flex-direction:column;gap:12px"><div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>SIM 슬롯 1 · SKT</span><span>업로드 중</span></div><div class="bar"><span style="width:0%"></span></div></div><div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>SIM 슬롯 2 · 패치 안 함</span><span class="sec">건너뜀</span></div><div class="bar"></div></div></div>
+  <div class="log abs" style="left:16px;right:16px;top:216px;bottom:16px;display:flex;flex-direction:column;justify-content:flex-end" data-scroll><div>or &amp;&amp; svc usb setFunctions mtp &amp;&amp; sleep 5 &amp;&amp; svc usb setFunctions\" &gt;/dev/null 2&gt;&amp;1 &amp; setprop sys.u
+sb.config diag,diag_mdm,diag_mdm2,qdss,qdss_mdm,serial_cdev,dpl,rmnet,adb'"
+<b>[출력]</b>
+<b>[확인]</b> 진단 포트가 열리지 않으면 10초 뒤 Xperia가 USB 연결 모드를 자동으로 전환합니다.
+<b>[확인]</b> 진단 포트 연결 대기 중... Qualcomm HS-USB Diagnostics 포트 확인
+<b>[확인]</b> 진단 포트 인식됨: COM5
+<b>[명령어 실행함]</b> EfsTools uploadDirectory -i "SKT/sim1" -o / -v --verify
+<b>[출력]</b> Processing '…\sim1\nv\item_files\ims' ...</div><span class="scrollbar" style="top:20px;height:140px"></span></div>
+ </div>
+ <div class="bottom"><span class="btn off">메인</span><span class="grow"></span><span class="btn">중지</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local:WrappingButtonDialog
+    x:Class="SonyVoLTE.App.Dialogs.LockBlockedDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:SonyVoLTE.App.Dialogs"
+    Title="{x:Bind Strings.Get('common.lock.modified.title'), Mode=OneWay}"
+    CloseButtonText="{x:Bind Strings.Get(CloseKey), Mode=OneWay}"
+    PrimaryButtonText="{x:Bind Primary(Strings.Locale), Mode=OneWay}">
+    <StackPanel Spacing="12">
+        <TextBlock Text="{x:Bind Body(Strings.Locale), Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+        <TextBlock Text="{x:Bind Strings.Get(GuideKey), Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+    </StackPanel>
+</local:WrappingButtonDialog>

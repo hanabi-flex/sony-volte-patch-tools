@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V04-01-013</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="고급 모드">
+ <div class="panel lpanel">
+  <div class="caption sec" style="padding:4px 12px 4px">연결 · 재부팅</div>
+  <div class="li" style="min-height:32px">기기 목록 확인</div>
+  <div class="li" style="min-height:32px">재부팅</div>
+  <div class="caption sec" style="padding:8px 12px 4px">부트로더 · 이미지</div>
+  <div class="li" style="min-height:32px">부트로더 언락 · 락</div>
+  <div class="li" style="min-height:32px">img 파일 플래싱</div>
+  <div class="caption sec" style="padding:8px 12px 4px">EFS · VoLTE</div>
+  <div class="li" style="min-height:32px">진단 포트 개방</div>
+  <div class="li" style="min-height:32px">EFS 업로드</div>
+  <div class="li on" style="min-height:32px">VoLTE 활성화 설정</div>
+  <div class="caption sec" style="padding:8px 12px 4px">파일 변환</div>
+  <div class="li" style="min-height:32px">sin → img 변환</div>
+ </div>
+ <div class="panel dpanel">
+  <div class="stephead" style="margin-bottom:4px"><span class="title">VoLTE 활성화 설정</span><span class="sub">EFS · VoLTE</span></div>
+  <div style="display:flex;margin-bottom:12px"><div style="width:298px;display:flex;gap:12px"><span class="sec">연결된 기기</span><span>Xperia 1 VI · ADB</span></div></div>
+  <div style="margin-bottom:4px">VoLTE, 영상 통화(VT), Wi-Fi 통화(WFC) 설정을 활성화합니다. 루트 권한이 필요합니다.</div>
+  <div class="caption sec" style="margin-bottom:12px">진단 포트를 연 뒤라면 PC와 Xperia의 연결을 해제하고 다시 연결한 후 실행하세요.</div>
+  <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:12px"><div class="grow"><div>적용 후 Android로 재부팅</div><div class="caption sec">설정은 재부팅한 후 반영됩니다.</div></div><span class="toggle on"></span></div>
+  <div class="caption sec" style="margin-bottom:4px">실행할 명령어</div>
+  <div class="log" style="word-break:keep-all">adb shell su -c setprop persist.dbg.ims_avail_ovr 1
+adb shell su -c setprop persist.dbg.volte_avail_ovr 1
+adb shell su -c setprop persist.dbg.vt_avail_ovr 1
+adb shell su -c setprop persist.dbg.wfc_avail_ovr 1
+adb reboot</div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent">실행</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

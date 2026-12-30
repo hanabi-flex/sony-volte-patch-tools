@@ -1,0 +1,18 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-05-005</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="4" data-done="1,2,3,4">
+ <div class="panel wpanel"><div class="stephead"><span class="title">언루팅</span><span class="sub">5. 순정 이미지 플래싱</span></div>
+  <div class="statusline ok"><i data-i="ok"></i><div style="color:var(--t1)">언루팅을 완료하였습니다.<br>부팅이 완료되면 Magisk 앱에서 루팅이 해제되었는지 확인한 후 Magisk 앱을 삭제해 주세요. Play 프로텍트 인증이 미인증 상태인 경우 Play 스토어 앱 정보에서 앱 데이터를 삭제해 주세요.</div></div>
+  <div class="statusline ok" style="position:absolute;left:16px;right:16px;top:136px;margin:0"><i data-i="ok"></i><div>순정 이미지로 부팅된 것을 확인했습니다.<br>부트로더 락을 진행할 수 있습니다.</div></div>
+  <div class="log dock" style="top:188px;display:flex;flex-direction:column;justify-content:flex-end" data-scroll><div><b>[출력]</b> OK
+<span class="k">[판정] init_boot_a 기록 완료</span>
+
+<b>[명령어 실행함]</b> fastboot flash init_boot_b "D:\SonyVoLTE\data\work\init_boot_X-FLASH-ALL-C93B.img"
+<b>[출력]</b> OK
+<span class="k">[판정] init_boot_b 기록 완료</span>
+
+<b>[명령어 실행함]</b> fastboot reboot
+<b>[출력]</b></div><span class="scrollbar" style="top:64px;height:126px"></span></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent">다음 단계</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

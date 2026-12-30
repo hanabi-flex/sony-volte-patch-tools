@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-04-021</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="3" data-done="1,2">
+ <div class="panel wpanel"><div class="stephead"><span class="title">EFS 패치</span><span class="sub">4. EFS 업로드</span></div>
+  <div class="statusline err"><i data-i="err"></i><div style="color:var(--t1)">EFS 업로드 중 오류가 발생했습니다.<br>Xperia의 USB 연결 모드를 파일 전송(MTP)으로 변경한 후 다시 데이터&nbsp;전송&nbsp;안함으로 변경하고 다시 시도 버튼을 클릭하세요.</div></div>
+  <div class="abs" style="left:16px;right:16px;top:136px;display:flex;flex-direction:column;gap:12px"><div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>SIM 슬롯 1 · SKT</span><span style="display:inline-flex;align-items:center;gap:6px"><i data-i="err" class="err"></i>오류</span></div><div class="bar err"><span style="width:100%"></span></div></div><div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>SIM 슬롯 2 · 패치 안 함</span><span class="sec">건너뜀</span></div><div class="bar"></div></div></div>
+  <div class="log abs" style="left:16px;right:16px;top:216px;bottom:16px;display:flex;flex-direction:column;justify-content:flex-end" data-scroll><div><b>[출력]</b>
+<b>[확인]</b> 진단 포트가 열리지 않으면 10초 뒤 Xperia가 USB 연결 모드를 자동으로 전환합니다.
+<b>[확인]</b> 진단 포트 연결 대기 중... Qualcomm HS-USB Diagnostics 포트 확인
+<b>[확인]</b> 진단 포트 인식됨: COM5
+<b>[명령어 실행함]</b> EfsTools uploadDirectory -i "SKT/sim1" -o / -v --verify
+<span class="e">[출력] Critical error. Serial port is not open</span>
+<span class="e">[출력] 종료 코드 1</span>
+<span class="e">[판정] 종료 코드 1 → 실패</span></div><span class="scrollbar" style="top:20px;height:140px"></span></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn">이전</span><span class="btn accent">다시 시도</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

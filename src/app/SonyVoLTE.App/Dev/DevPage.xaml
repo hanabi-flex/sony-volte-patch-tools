@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.Dev.DevPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 공통 컨트롤 확인용 화면. Debug 빌드를 dev 인수로 실행하면 열린다. 배포하지 않으므로 화면 문구를 번역하지 않는다. -->
+    <Grid Margin="20,16,24,20" ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="컨트롤" />
+        <ListView
+            x:Name="SceneList"
+            Grid.Row="1"
+            IsItemClickEnabled="True"
+            ItemClick="OnSceneClick"
+            SelectionMode="None" />
+        <TextBlock Grid.Column="1" Style="{ThemeResource SubtitleTextBlockStyle}" Text="대화상자" />
+        <ListView
+            x:Name="DialogList"
+            Grid.Row="1"
+            Grid.Column="1"
+            IsItemClickEnabled="True"
+            ItemClick="OnDialogClick"
+            SelectionMode="None" />
+        <TextBlock
+            x:Name="ResultText"
+            Grid.Column="1"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center" />
+    </Grid>
+</Page>

@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V05-01-011</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="기타 도구">
+ <div class="panel lpanel"><div class="caption sec" style="padding:8px 12px 8px">유지보수</div><div class="li">업데이트 후 최적화</div><div class="li on">APK 설치</div><div class="li">Shizuku 활성화</div><div class="li">Pixel IMS 설정</div><div class="caption sec" style="padding:16px 12px 8px">펌웨어</div><div class="li">수동 업데이트 준비</div><div class="li">순정 복구</div></div>
+ <div class="panel dpanel"><div class="stephead"><span class="title">APK 설치</span><span class="sub">유지보수</span></div>
+  <div class="statusline warn" style="min-height:20px;margin-bottom:4px"><i data-i="warn"></i><div style="color:var(--t1)">일부만 적용했습니다.</div></div>
+  <div class="sec" style="padding-left:24px">shizuku-v13.5.4.apk 완료 · example.apk 실패</div>
+  <ul class="dash" style="margin:12px 0 0;padding-left:44px"><li>Xperia가 설치를 거부했습니다: example.apk (INSTALL_FAILED_INSUFFICIENT_STORAGE)</li><li>APK 파일과 Xperia의 저장 공간, 같은 앱이 이미 설치되어 있는지 확인</li></ul>
+  <div class="log abs" style="left:16px;right:16px;top:176px;bottom:16px"><b>[명령어 실행함]</b> adb install "D:\Download\shizuku-v13.5.4.apk"
+<b>[출력]</b> Success
+
+<b>[명령어 실행함]</b> adb install "D:\Download\example.apk"
+<span class="e">[출력] Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]</span>
+<span class="e">[판정] 종료 코드 1 → 실패</span></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn">확인</span><span class="btn accent">다시 시도</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

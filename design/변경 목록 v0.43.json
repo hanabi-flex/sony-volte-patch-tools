@@ -1,0 +1,10 @@
+{
+  "version": "v0.43",
+  "note": "프로그램 아이콘을 커뮤니티 투표로 고른 Xperia 1 VIII의 카메라 그림으로 바꾼다. STYLE_GUIDE의 아이콘 기준을 고친다. 시안은 바뀌지 않는다.",
+  "modify": [],
+  "add": [],
+  "remove": [],
+  "protected": [
+    "design/STYLE_GUIDE.md"
+  ]
+}

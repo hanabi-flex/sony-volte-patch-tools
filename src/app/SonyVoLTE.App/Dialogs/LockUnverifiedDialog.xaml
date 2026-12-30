@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="SonyVoLTE.App.Dialogs.LockUnverifiedDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="{x:Bind Strings.Get('common.lock.unverified.title'), Mode=OneWay}"
+    CloseButtonText="{x:Bind Strings.Get('common.button.cancel'), Mode=OneWay}"
+    DefaultButton="Close"
+    IsPrimaryButtonEnabled="False"
+    PrimaryButtonText="{x:Bind Strings.Get('common.button.ok'), Mode=OneWay}">
+    <StackPanel Spacing="12">
+        <TextBlock Text="{x:Bind Strings.Get('common.lock.unverified.body'), Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+        <Border
+            Padding="16,8"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <StackPanel>
+                <Grid MinHeight="28" ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" MaxWidth="216" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="ImageName" VerticalAlignment="Center" Text="{x:Bind Strings.Get('common.lock.unverified.image'), Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" AutomationProperties.LabeledBy="{x:Bind ImageName}" Text="{x:Bind Strings.Get(ImageKey), Mode=OneWay}" TextAlignment="Right" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+                </Grid>
+                <Grid MinHeight="28" ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" MaxWidth="216" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="RecordName" VerticalAlignment="Center" Text="{x:Bind Strings.Get('common.lock.unverified.record'), Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" AutomationProperties.LabeledBy="{x:Bind RecordName}" Text="{x:Bind Record(Strings.Locale), Mode=OneWay}" TextAlignment="Right" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+                </Grid>
+                <Grid MinHeight="28" ColumnSpacing="16" Visibility="{x:Bind LeftVisibility}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" MaxWidth="216" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="LeftName" VerticalAlignment="Center" Text="{x:Bind Strings.Get('common.lock.unverified.left'), Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" AutomationProperties.LabeledBy="{x:Bind LeftName}" Text="{x:Bind LeftText}" TextAlignment="Right" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+        <TextBlock Text="{x:Bind Strings.Get('common.lock.unverified.guide'), Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+        <CheckBox
+            x:Name="AgreeCheck"
+            MinWidth="0"
+            AutomationProperties.Name="{x:Bind Strings.Get('common.lock.unverified.agree'), Mode=OneWay}"
+            Checked="OnAgreeChanged"
+            Unchecked="OnAgreeChanged">
+            <TextBlock Text="{x:Bind Strings.Get('common.lock.unverified.agree'), Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+        </CheckBox>
+    </StackPanel>
+</ContentDialog>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="SonyVoLTE.App.Advanced.SinView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    IsTabStop="False">
+    <StackPanel>
+        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" LineHeight="16" Style="{ThemeResource CaptionTextBlockStyle}" Text="{x:Bind Strings.Get('adv.sin.file.label'), Mode=OneWay}" TextTrimming="None" />
+        <controls:FilePickerRow
+            x:Name="SinPicker"
+            Margin="0,4,0,0"
+            BrowseCommand="{x:Bind ViewModel.BrowseSinCommand}"
+            CheckState="{x:Bind ViewModel.SinCheck, Mode=OneWay}"
+            CheckText="{x:Bind ViewModel.SinCheckText, Mode=OneWay}"
+            DropCommand="{x:Bind ViewModel.PickSinCommand}"
+            Filter=".sin"
+            Label="{x:Bind Strings.Get('adv.sin.file.label'), Mode=OneWay}"
+            Path="{x:Bind ViewModel.SinPath, Mode=OneWay}"
+            ShowsFileInfo="True" />
+        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" LineHeight="16" Margin="0,12,0,0" Style="{ThemeResource CaptionTextBlockStyle}" Text="{x:Bind Strings.Get('adv.sin.output.label'), Mode=OneWay}" TextTrimming="None" />
+        <controls:FilePickerRow
+            x:Name="OutputPicker"
+            Margin="0,4,0,0"
+            BrowseCommand="{x:Bind ViewModel.BrowseOutputCommand}"
+            CheckState="{x:Bind ViewModel.OutputCheck, Mode=OneWay}"
+            CheckText="{x:Bind ViewModel.OutputErrorText, Mode=OneWay}"
+            DropCommand="{x:Bind ViewModel.PickOutputCommand}"
+            Label="{x:Bind Strings.Get('adv.sin.output.label'), Mode=OneWay}"
+            Mode="Folder"
+            Path="{x:Bind ViewModel.OutputText, Mode=OneWay}"
+            PathToolTip="{x:Bind ViewModel.OutputFolder, Mode=OneWay}" />
+        <controls:ExternalLink
+            x:Name="GuideLink"
+            Margin="0,12,0,0"
+            HorizontalAlignment="Left"
+            TextKey="common.link.xperifirm"
+            UrlKey="urls.xperifirmGuide" />
+    </StackPanel>
+</UserControl>

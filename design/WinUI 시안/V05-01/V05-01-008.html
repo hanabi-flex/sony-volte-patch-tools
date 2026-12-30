@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V05-01-008</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="기타 도구">
+ <div class="panel lpanel"><div class="caption sec" style="padding:8px 12px 8px">유지보수</div><div class="li">업데이트 후 최적화</div><div class="li">APK 설치</div><div class="li">Shizuku 활성화</div><div class="li">Pixel IMS 설정</div><div class="caption sec" style="padding:16px 12px 8px">펌웨어</div><div class="li on">수동 업데이트 준비</div><div class="li">순정 복구</div></div>
+ <div class="panel dpanel"><div class="stephead"><span class="title">수동 업데이트 준비</span><span class="sub">펌웨어</span><span class="grow"></span><span class="link">newflasher를 이용한 업데이트 가이드<i data-i="link"></i></span></div>
+  <p>newflasher로 수동 업데이트할 수 있도록 펌웨어 폴더를 정리하고 newflasher를 준비합니다.</p>
+  <div class="caption sec" style="margin-bottom:4px">펌웨어 폴더 (XperiFirm으로 내려받은 폴더)</div>
+  <div style="display:flex;gap:8px"><div class="input" style="flex:1">C:\Firmware\XQ-EC72_Customized KR_69.1.A.2.78</div><span class="btn" style="width:88px">찾아보기</span></div>
+  <div class="caption" style="display:flex;align-items:center;gap:6px;margin:4px 0 12px"><i data-i="ok" class="ok" style="font-size:12px"></i>.sin 파일 42개</div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+   <div style="display:flex;gap:8px"><span class="box on"></span><div>*.ta, userdata*.sin 삭제<div class="caption sec">수동 업데이트 시 체크하면 데이터를 유지합니다. 지역 펌웨어 변경 · 초기화 시에는 해제하세요.</div></div></div>
+   <div style="display:flex;gap:8px"><span class="box on"></span><div>modem*.sin 제외<div class="caption sec">modem을 업데이트하면 VoLTE 패치가 초기화됩니다. 리락 상태라면 제외해 주세요.</div></div></div>
+   <div style="display:flex;gap:8px"><span class="box on"></span><div>dsp*.sin 제외<div class="caption sec">modem만 제외하고 dsp를 업데이트하면 오디오 · 카메라에 문제가 생길 수 있습니다.</div></div></div>
+   <div style="display:flex;gap:8px"><span class="box on"></span><div class="grow">newflasher 준비</div><span class="caption sec" style="line-height:20px">newflasher_v58.zip · v58</span><span class="link" style="margin-left:8px">다운로드<i data-i="link"></i></span><span class="link" style="margin-left:8px">찾아보기</span></div>
+   <div class="divider" style="margin:0"></div>
+   <div style="display:flex;gap:8px"><span class="box"></span><div class="grow">모뎀 이미지(modem, dsp)만 남기고 모두 삭제 (폴더 사본에서 사용)<div class="caption sec" style="display:flex;align-items:center;gap:6px"><i data-i="warn" class="warn" style="font-size:12px"></i>모뎀 초기화나 소프트뱅크 모뎀 준비에 사용합니다. 하위 폴더와 순정 부팅 이미지까지 지웁니다.</div></div></div>
+  </div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent">준비</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

@@ -1,0 +1,10 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-04-024</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="3" data-done="1,2">
+ <div class="panel wpanel"><div class="stephead"><span class="title">EFS 패치</span><span class="sub">5. VoLTE 활성화</span></div>
+  <div class="statusline err"><i data-i="err"></i><div style="color:var(--t1)">VoLTE 활성화 설정 중 오류가 발생했습니다.<br>USB 연결과 루트 권한 허용 여부를 확인해 주세요.</div></div>
+  <div class="log dock"><b>[명령어 실행함]</b> adb shell su -c setprop persist.dbg.ims_avail_ovr 1
+<b>[출력]</b> <span class="e">error: no devices/emulators found</span></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn">이전</span><span class="btn accent">다시 시도</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

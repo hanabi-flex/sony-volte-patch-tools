@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-06-006</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="5" data-done="1,2,3,4">
+ <div class="panel wpanel"><div class="stephead"><span class="title">부트로더 락</span><span class="sub">3. 부트로더 락</span></div>
+  <div class="statusline err"><i data-i="err"></i><div style="color:var(--t1)">부트로더 락 중 오류가 발생하였습니다.<br>기기 연결과 Bootloader(파란색 LED) 부팅 상태를 확인해 주세요.</div></div>
+  <div class="log dock"><b>[명령어 실행함]</b> adb reboot bootloader
+<b>[출력]</b>
+
+<b>[명령어 실행함]</b> fastboot devices
+<b>[출력]</b> QV71••••A2 fastboot
+
+<b>[명령어 실행함]</b> fastboot oem lock
+<span class="e">[출력] FAILED</span>
+<span class="e">[판정] 종료 코드 1 → 실패</span></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn">이전</span><span class="btn accent">다시 시도</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

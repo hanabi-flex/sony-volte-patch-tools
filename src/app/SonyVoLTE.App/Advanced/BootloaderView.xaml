@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="SonyVoLTE.App.Advanced.BootloaderView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:local="using:SonyVoLTE.App.Advanced"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    IsTabStop="False">
+    <StackPanel Spacing="12">
+        <toolkit:Segmented
+            x:Name="ModeChoice"
+            Width="264"
+            AutomationProperties.Name="{x:Bind Strings.Get('adv.list.bootloader'), Mode=OneWay}"
+            HorizontalAlignment="Left"
+            SelectionChanged="OnChoiceChanged"
+            Style="{StaticResource ChoiceStyle}">
+            <toolkit:SegmentedItem Content="{x:Bind Strings.Get('adv.bootloader.mode.unlock'), Mode=OneWay}" />
+            <toolkit:SegmentedItem Content="{x:Bind Strings.Get('adv.bootloader.mode.lock'), Mode=OneWay}" />
+        </toolkit:Segmented>
+        <local:ToggleRow
+            x:Name="FlashingToggle"
+            Title="{x:Bind Strings.Get('adv.bootloader.flashing.title'), Mode=OneWay}"
+            Description="{x:Bind Strings.Get('adv.bootloader.flashing.desc'), Mode=OneWay}"
+            IsOn="{x:Bind ViewModel.UseFlashing, Mode=TwoWay}" />
+        <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.IsUnlock, Mode=OneWay}">
+            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" LineHeight="16" Style="{ThemeResource CaptionTextBlockStyle}" Text="{x:Bind Strings.Get('adv.bootloader.code.optional.label'), Mode=OneWay}" TextTrimming="None" />
+            <Grid x:Name="CodeRow" ColumnSpacing="8" SizeChanged="OnCodeRowSizeChanged">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <PasswordBox
+                    x:Name="UnlockCode"
+                    AutomationProperties.HelpText="{x:Bind ViewModel.CodeNoteText, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind Strings.Get('adv.bootloader.code.optional.label'), Mode=OneWay}"
+                    IsEnabled="{x:Bind ViewModel.IsCodeEnabled, Mode=OneWay}"
+                    Password="{x:Bind ViewModel.CodeInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    PasswordRevealMode="Peek" />
+                <controls:ExternalLink
+                    x:Name="IssueCode"
+                    Grid.Column="1"
+                    MinWidth="136"
+                    Appearance="Button"
+                    IsEnabled="{x:Bind ViewModel.IsCodeEnabled, Mode=OneWay}"
+                    TextKey="common.link.unlockcode"
+                    UrlKey="urls.unlock" />
+            </Grid>
+            <local:NoteLine IsError="{x:Bind ViewModel.HasCodeError, Mode=OneWay}" Text="{x:Bind ViewModel.CodeNoteText, Mode=OneWay}" />
+        </StackPanel>
+        <local:NoteLine IsCaution="True" Text="{x:Bind Strings.Get('adv.bootloader.lock.warn'), Mode=OneWay}" Visibility="{x:Bind ViewModel.IsLock, Mode=OneWay}" />
+        <CheckBox
+            x:Name="EraseAgree"
+            MinWidth="0"
+            IsChecked="{x:Bind ViewModel.IsAgreed, Mode=TwoWay}">
+            <TextBlock Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind ViewModel.AgreeText, Mode=OneWay}" TextTrimming="None" />
+        </CheckBox>
+    </StackPanel>
+</UserControl>

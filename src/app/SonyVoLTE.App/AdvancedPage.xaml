@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.AdvancedPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:advanced="using:SonyVoLTE.Core.Advanced"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:views="using:SonyVoLTE.App.Advanced">
+    <Page.Resources>
+        <CollectionViewSource
+            x:Name="FeatureSource"
+            IsSourceGrouped="True"
+            ItemsPath="Items"
+            Source="{x:Bind ViewModel.Groups}" />
+        <Style x:Key="CaptionTextStyle" BasedOn="{StaticResource CaptionTextBlockStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="LineHeight" Value="16" />
+            <Setter Property="TextTrimming" Value="None" />
+        </Style>
+        <Style x:Key="BodyTextStyle" BasedOn="{StaticResource BodyTextBlockStyle}" TargetType="TextBlock">
+            <Setter Property="LineHeight" Value="20" />
+            <Setter Property="TextTrimming" Value="None" />
+        </Style>
+        <Style x:Key="FieldNameStyle" BasedOn="{StaticResource BodyTextStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="CautionTextStyle" BasedOn="{StaticResource BodyTextStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer x:Name="PageScroll" IsTabStop="False">
+        <Grid x:Name="RootGrid" Margin="20,0,24,22" SizeChanged="OnRootSizeChanged">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" MinHeight="52" />
+                <RowDefinition Height="*" MinHeight="96" />
+                <RowDefinition Height="18" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock
+                x:Name="PageTitle"
+                Margin="0,12,0,12"
+                AutomationProperties.HeadingLevel="Level1"
+                Style="{ThemeResource SubtitleTextBlockStyle}"
+                Text="{x:Bind Strings.Get('common.page.adv'), Mode=OneWay}" />
+
+            <Grid x:Name="BodyGrid" Grid.Row="1" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="ListColumn" Width="332" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border
+                    x:Name="ListPanel"
+                    Padding="8"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <!-- 스크롤할 때 항목 양옆의 포커스 테두리가 잘리지 않게 4씩 넓힌다. -->
+                    <ScrollViewer
+                        x:Name="ListScroll"
+                        Margin="-4,0"
+                        AutomationProperties.Name="{x:Bind Strings.Get('common.page.adv'), Mode=OneWay}"
+                        IsTabStop="False">
+                        <!-- 머리글을 모두 28로 두고 첫 머리글의 위쪽 4는 여백으로 뺀다. -->
+                        <controls:FeatureList
+                            x:Name="FeatureItems"
+                            Margin="0,-5,0,0"
+                            AutomationProperties.Name="{x:Bind Strings.Get('common.page.adv'), Mode=OneWay}"
+                            ContainerContentChanging="OnFeatureContainerChanging"
+                            Current="{x:Bind ViewModel.SelectedFeature, Mode=OneWay}"
+                            IsEnabled="{x:Bind ViewModel.IsListEnabled, Mode=OneWay}"
+                            IsSynchronizedWithCurrentItem="False"
+                            ItemContainerStyle="{StaticResource CompactFeatureItemStyle}"
+                            ItemsSource="{x:Bind FeatureSource.View, Mode=OneWay}"
+                            OpenCommand="{x:Bind ViewModel.SelectFeatureCommand}">
+                            <controls:FeatureList.ItemTemplate>
+                                <DataTemplate x:DataType="advanced:AdvancedFeature">
+                                    <TextBlock LineHeight="20" Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind Name, Mode=OneWay}" />
+                                </DataTemplate>
+                            </controls:FeatureList.ItemTemplate>
+                            <controls:FeatureList.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate x:DataType="advanced:AdvancedFeatureGroup">
+                                            <views:CaptionLabel IsSecondary="True" Text="{x:Bind Name, Mode=OneWay}" />
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                    <GroupStyle.HeaderContainerStyle>
+                                        <Style TargetType="ListViewHeaderItem">
+                                            <Setter Property="IsTabStop" Value="False" />
+                                            <Setter Property="Margin" Value="0" />
+                                            <Setter Property="MinHeight" Value="28" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListViewHeaderItem">
+                                                        <ContentPresenter
+                                                            Padding="16,8,16,4"
+                                                            Content="{TemplateBinding Content}"
+                                                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </GroupStyle.HeaderContainerStyle>
+                                </GroupStyle>
+                            </controls:FeatureList.GroupStyle>
+                        </controls:FeatureList>
+                    </ScrollViewer>
+                </Border>
+
+                <Border
+                    x:Name="DetailPanel"
+                    Grid.Column="1"
+                    Padding="16"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <Grid x:Name="DetailGrid">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <controls:StepHeader
+                            x:Name="DetailHeader"
+                            Title="{x:Bind ViewModel.SelectedFeature.Name, Mode=OneWay}"
+                            Subtitle="{x:Bind ViewModel.SelectedFeature.Group, Mode=OneWay}" />
+
+                        <!-- 포커스 테두리가 잘리지 않게 좌우를 넓힌다. -->
+                        <ScrollViewer
+                            x:Name="InputScroll"
+                            Grid.Row="1"
+                            Margin="-4,0"
+                            AutomationProperties.Name="{x:Bind ViewModel.SelectedFeature.Name, Mode=OneWay}"
+                            IsTabStop="False"
+                            Visibility="{x:Bind WhenInput(ViewModel.CurrentScreen), Mode=OneWay}">
+                            <StackPanel x:Name="InputStack" Margin="4,0,4,2">
+                                <Grid
+                                    x:Name="FieldRow"
+                                    Margin="0,4,0,0"
+                                    SizeChanged="OnFieldRowSizeChanged"
+                                    Visibility="{x:Bind ViewModel.ShowsDevice, Mode=OneWay}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid x:Name="DeviceField" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource FieldNameStyle}" Text="{x:Bind Strings.Get('common.device.connected.label'), Mode=OneWay}" />
+                                        <TextBlock
+                                            x:Name="ConnectedDevice"
+                                            Grid.Column="1"
+                                            AutomationProperties.LiveSetting="Polite"
+                                            Style="{StaticResource BodyTextStyle}"
+                                            Text="{x:Bind ViewModel.Monitor.ConnectedText, Mode=OneWay}" />
+                                    </Grid>
+                                    <Grid
+                                        x:Name="ExtraField"
+                                        Grid.Column="1"
+                                        Visibility="{x:Bind WhenSet(ViewModel.ExtraLabel), Mode=OneWay}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Margin="0,0,12,0" Style="{StaticResource FieldNameStyle}" Text="{x:Bind ViewModel.ExtraLabel, Mode=OneWay}" />
+                                        <controls:StatusIcon
+                                            Grid.Column="1"
+                                            Margin="0,2,8,0"
+                                            VerticalAlignment="Top"
+                                            Kind="Failed"
+                                            Visibility="{x:Bind WhenDamaged(ViewModel.SelectedFeature, ViewModel.ExtraText), Mode=OneWay}" />
+                                        <TextBlock
+                                            x:Name="ExtraValue"
+                                            Grid.Column="2"
+                                            Style="{StaticResource BodyTextStyle}"
+                                            Text="{x:Bind ViewModel.ExtraText, Mode=OneWay}" />
+                                    </Grid>
+                                </Grid>
+                                <TextBlock
+                                    x:Name="DescText"
+                                    Margin="0,12,0,0"
+                                    Style="{StaticResource BodyTextStyle}"
+                                    Text="{x:Bind ViewModel.SelectedFeature.Description, Mode=OneWay}" />
+                                <TextBlock
+                                    x:Name="CaptionText"
+                                    Margin="0,4,0,0"
+                                    Style="{StaticResource CaptionTextStyle}"
+                                    Text="{x:Bind ViewModel.SelectedFeature.Caption, Mode=OneWay}"
+                                    Visibility="{x:Bind WhenSet(ViewModel.SelectedFeature.Caption), Mode=OneWay}" />
+                                <StackPanel x:Name="NeedPanel" />
+                                <controls:NoticeBar
+                                    x:Name="MissingToolBar"
+                                    Margin="0,12,0,0"
+                                    LinkCommand="{x:Bind ViewModel.OpenMissingToolCommand}"
+                                    LinkText="{x:Bind ViewModel.MissingToolLinkText, Mode=OneWay}"
+                                    Text="{x:Bind ViewModel.MissingToolText, Mode=OneWay}"
+                                    Visibility="{x:Bind ViewModel.HasMissingTool, Mode=OneWay}" />
+                                <ContentControl
+                                    x:Name="FeatureHost"
+                                    Margin="0,12,0,0"
+                                    HorizontalContentAlignment="Stretch"
+                                    IsTabStop="False" />
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <ScrollViewer
+                            x:Name="TaskScroll"
+                            Grid.Row="1"
+                            Margin="0,12,0,0"
+                            AutomationProperties.Name="{x:Bind ViewModel.SelectedFeature.Name, Mode=OneWay}"
+                            IsTabStop="False"
+                            Visibility="{x:Bind WhenTask(ViewModel.CurrentScreen), Mode=OneWay}">
+                            <controls:RunLayout
+                                x:Name="TaskPanel"
+                                StatusKind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                                ViewportHeight="{x:Bind TaskScroll.ViewportHeight, Mode=OneWay}">
+                                <controls:RunLayout.Header>
+                                    <!-- 상태 문구가 두 줄이 되거나 진행 막대가 나와도 로그 상자가 움직이지 않게 한다. -->
+                                    <StackPanel MinHeight="44">
+                                        <controls:StatusLine
+                                            x:Name="RunStatus"
+                                            AppendedText="{x:Bind ViewModel.RunAppendedText, Mode=OneWay}"
+                                            Kind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                                            LinkCommand="{x:Bind ViewModel.OpenResultLinkCommand}"
+                                            LinkText="{x:Bind ViewModel.ResultLinkText, Mode=OneWay}"
+                                            Text="{x:Bind ViewModel.RunText, Mode=OneWay}" />
+                                        <ProgressBar
+                                            x:Name="TaskProgress"
+                                            Margin="0,12,0,8"
+                                            AutomationProperties.Name="{x:Bind ViewModel.RunText, Mode=OneWay}"
+                                            Maximum="1"
+                                            Value="{x:Bind ViewModel.ProgressValue, Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.HasProgress, Mode=OneWay}" />
+                                        <TextBlock
+                                            x:Name="ItemsLine"
+                                            Margin="24,4,0,0"
+                                            AutomationProperties.LiveSetting="Polite"
+                                            Style="{StaticResource FieldNameStyle}"
+                                            Text="{x:Bind ViewModel.ItemsText, Mode=OneWay}"
+                                            Visibility="{x:Bind WhenSet(ViewModel.ItemsText), Mode=OneWay}" />
+                                        <StackPanel
+                                            x:Name="CausePanel"
+                                            Margin="22,12,0,0"
+                                            Visibility="{x:Bind ViewModel.HasCauses, Mode=OneWay}">
+                                            <controls:GuideList x:Name="CauseList" Items="{x:Bind ViewModel.Causes, Mode=OneWay}" />
+                                            <Grid Margin="20,8,0,0" Visibility="{x:Bind ViewModel.ShowsRootGuide, Mode=OneWay}">
+                                                <controls:ExternalLink
+                                                    x:Name="RootGuideLink"
+                                                    HorizontalAlignment="Left"
+                                                    TextKey="common.link.magiskroot"
+                                                    UrlKey="urls.magiskRootGuide" />
+                                            </Grid>
+                                        </StackPanel>
+                                        <views:NoteList
+                                            x:Name="ResultNotes"
+                                            Margin="24,4,0,0"
+                                            CautionStyle="{StaticResource CautionTextStyle}"
+                                            NormalStyle="{StaticResource BodyTextStyle}"
+                                            Notes="{x:Bind ViewModel.Notes, Mode=OneWay}"
+                                            Spacing="4" />
+                                    </StackPanel>
+                                </controls:RunLayout.Header>
+                                <controls:RunLayout.Log>
+                                    <controls:LogView x:Name="TaskLog" Lines="{x:Bind ViewModel.LogLines}" />
+                                </controls:RunLayout.Log>
+                            </controls:RunLayout>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <controls:BottomBar
+                x:Name="Bottom"
+                Grid.Row="3"
+                MainCommand="{x:Bind ViewModel.MainCommand}"
+                Source="{x:Bind ViewModel}" />
+        </Grid>
+    </ScrollViewer>
+</Page>

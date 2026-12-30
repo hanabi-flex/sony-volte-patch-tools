@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V04-01-015</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="고급 모드">
+ <div class="panel lpanel">
+  <div class="caption sec" style="padding:4px 12px 4px">연결 · 재부팅</div>
+  <div class="li" style="min-height:32px">기기 목록 확인</div>
+  <div class="li" style="min-height:32px">재부팅</div>
+  <div class="caption sec" style="padding:8px 12px 4px">부트로더 · 이미지</div>
+  <div class="li" style="min-height:32px">부트로더 언락 · 락</div>
+  <div class="li on" style="min-height:32px">img 파일 플래싱</div>
+  <div class="caption sec" style="padding:8px 12px 4px">EFS · VoLTE</div>
+  <div class="li" style="min-height:32px">진단 포트 개방</div>
+  <div class="li" style="min-height:32px">EFS 업로드</div>
+  <div class="li" style="min-height:32px">VoLTE 활성화 설정</div>
+  <div class="caption sec" style="padding:8px 12px 4px">파일 변환</div>
+  <div class="li" style="min-height:32px">sin → img 변환</div>
+ </div>
+ <div class="panel dpanel">
+  <div class="stephead" style="margin-bottom:12px"><span class="title">img 파일 플래싱</span><span class="sub">부트로더 · 이미지</span></div>
+  <div class="statusline warn" style="min-height:20px;margin-bottom:4px"><i data-i="warn"></i><div style="color:var(--t1)">일부만 적용했습니다.</div></div>
+  <div class="sec" style="padding-left:24px">init_boot_a OK · init_boot_b 실패</div>
+  <ul class="dash" style="margin:12px 0 0;padding-left:44px"><li>Xperia가 PC와 USB 케이블로 연결되어 있는지 확인</li><li>Xperia가 Fastboot 모드로 부팅되었는지 확인</li><li>PC와 Xperia를 연결 해제한 후 다시 연결해 보세요.</li></ul>
+  <div class="log abs" style="left:16px;right:16px;top:200px;bottom:16px;word-break:keep-all" data-scroll><div class="abs" style="left:12px;right:12px;bottom:10px"><b>[명령어 실행함]</b> fastboot flash init_boot_a "C:\Firmware\XQ-EC72\magisk_patched-30700_ab12C.img"
+<b>[출력]</b> OK
+<span class="k">[판정] init_boot_a 기록 완료</span>
+
+<b>[명령어 실행함]</b> fastboot flash init_boot_b "C:\Firmware\XQ-EC72\magisk_patched-30700_ab12C.img"
+<span class="e">[출력] FAILED (Status read failed (Too many links))</span>
+<span class="e">[판정] init_boot_b 기록 실패</span></div><span class="scrollbar" style="height:112px;bottom:4px"></span></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn">확인</span><span class="btn accent">다시 시도</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

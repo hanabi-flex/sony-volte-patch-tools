@@ -1,0 +1,13 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-03-023</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="2" data-done="1">
+ <div class="panel wpanel"><div class="stephead"><span class="title">루팅</span><span class="sub">7. 루팅</span></div>
+  <div class="statusline err"><i data-i="err"></i><div style="color:var(--t1)">init_boot_a 기록 중 오류가 발생했습니다.<br>재부팅하지 마세요. USB 케이블을 다시 연결한 후 다시 시도 버튼을 클릭하세요.</div></div>
+  <div class="log dock"><div><b>[명령어 실행함]</b> adb reboot fastboot
+<b>[출력]</b></div><div style="margin-top:6px"><b>[명령어 실행함]</b> fastboot devices
+<b>[출력]</b> QV71••••A2    fastboot</div><div style="margin-top:6px"><b>[명령어 실행함]</b> fastboot flash init_boot_a "./magisk_patched-30700_ab12C.img"
+<span class="e">[출력] FAILED (Write to device failed)</span>
+<span class="e">[판정] init_boot_a 기록 실패</span></div></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn">이전</span><span class="btn accent">다시 시도</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

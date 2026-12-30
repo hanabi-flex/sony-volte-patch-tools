@@ -1,0 +1,12 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-04-018</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="3" data-done="1,2" data-locked>
+ <div class="panel wpanel"><div class="stephead"><span class="title">EFS 패치</span><span class="sub">4. EFS 업로드</span></div>
+  <div class="statusline"><span class="ring"></span><div>진단 포트를 개방하는 중...<br>USB 연결음이 들리고 진단 포트가 인식되면 자동으로 업로드를 시작합니다.</div></div>
+  <div class="log dock" style="top:136px"><b>[명령어 실행함]</b> adb shell "su -c 'nohup sh -c \"sleep 10; grep -q 0x0fce /config/usb_gadget/g1/idVendor &amp;&amp; svc usb setFunctions mtp &amp;&amp; sleep 5 &amp;&amp; svc usb setFunctions\" &gt;/dev/null 2&gt;&amp;1 &amp; setprop sys.usb.config diag,diag_mdm,diag_mdm2,qdss,qdss_mdm,serial_cdev,dpl,rmnet,adb'"
+<b>[출력]</b>
+<b>[확인]</b> 진단 포트가 열리지 않으면 10초 뒤 Xperia가 USB 연결 모드를 자동으로 전환합니다.
+<b>[확인]</b> 진단 포트 연결 대기 중... Qualcomm HS-USB Diagnostics 포트 확인</div>
+ </div>
+ <div class="bottom"><span class="btn off">메인</span><span class="grow"></span><span class="btn">중지</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

@@ -1,0 +1,10 @@
+{
+  "version": "v0.17",
+  "note": "V03-06-007은 사용자 확인에 따라 status만 reviewed로 바뀌었다. 시안은 바뀌지 않았다.",
+  "modify": [
+    "V03-06-007"
+  ],
+  "add": [],
+  "remove": [],
+  "protected": []
+}

@@ -1,0 +1,29 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V04-01-010</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="고급 모드">
+ <div class="panel lpanel">
+  <div class="caption sec" style="padding:4px 12px 4px">연결 · 재부팅</div>
+  <div class="li" style="min-height:32px">기기 목록 확인</div>
+  <div class="li" style="min-height:32px">재부팅</div>
+  <div class="caption sec" style="padding:8px 12px 4px">부트로더 · 이미지</div>
+  <div class="li" style="min-height:32px">부트로더 언락 · 락</div>
+  <div class="li" style="min-height:32px">img 파일 플래싱</div>
+  <div class="caption sec" style="padding:8px 12px 4px">EFS · VoLTE</div>
+  <div class="li" style="min-height:32px">진단 포트 개방</div>
+  <div class="li on" style="min-height:32px">EFS 업로드</div>
+  <div class="li" style="min-height:32px">VoLTE 활성화 설정</div>
+  <div class="caption sec" style="padding:8px 12px 4px">파일 변환</div>
+  <div class="li" style="min-height:32px">sin → img 변환</div>
+ </div>
+ <div class="panel dpanel">
+  <div class="stephead" style="margin-bottom:4px"><span class="title">EFS 업로드</span><span class="sub">EFS · VoLTE</span></div>
+  <div style="display:flex;margin-bottom:12px"><div style="width:298px;display:flex;gap:12px"><span class="sec">연결된 기기</span><span>Xperia 1 VI · ADB</span></div><div style="width:298px;display:flex;gap:12px"><span class="sec">EFS 프로필</span><span>261111-0655 (안정)</span></div></div>
+  <div style="margin-bottom:12px">선택한 SIM 슬롯에 통신사별 EFS 파일을 업로드합니다. 루트 권한이 필요합니다.</div>
+  <div style="display:flex;align-items:center;margin-bottom:4px"><span style="width:96px">SIM 슬롯 1</span><span class="seg grow"><span style="flex-basis:0">패치 안 함</span><span style="flex-basis:0" class="on">SKT</span><span style="flex-basis:0">KT</span><span style="flex-basis:0">U+</span></span></div>
+  <div style="display:flex;align-items:center;margin-bottom:12px"><span style="width:96px">SIM 슬롯 2</span><span class="seg grow"><span style="flex-basis:0" class="on">패치 안 함</span><span style="flex-basis:0">SKT</span><span style="flex-basis:0">KT</span><span style="flex-basis:0">U+</span></span></div>
+  <div style="display:flex;gap:24px;margin-bottom:12px"><div style="flex:1 1 0;display:flex;align-items:flex-start;gap:12px"><div class="grow"><div>업로드 전 진단 포트 개방</div><div class="caption sec">이미 열려 있으면 끌 수 있습니다.</div></div><span class="toggle on"></span></div><div style="flex:1 1 0;display:flex;align-items:flex-start;gap:12px"><div class="grow"><div>업로드 전 모뎀 데이터 백업</div><div class="caption sec">data\backup 폴더에 저장합니다.</div></div><span class="toggle on"></span></div></div>
+  <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:12px"><div class="grow"><div class="dis">해외 로밍 밴드 추가</div><div class="caption sec">선택한 EFS 프로필에 해외 로밍 밴드가 이미 들어 있어 켜지 않아도 됩니다.</div></div><span class="toggle off"></span></div>
+  <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:0px"><div class="grow"><div>고정 패치 (1 IV · 5 IV)</div><div class="caption sec">이 두 기종에서만 켜세요. 해외 로밍을 쓸 수 없게 되며, 꺼도 이미 적용한 내용은 남습니다.</div></div><span style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="toggle"></span><span class="caption">SIM1</span></span><span style="display:flex;flex-direction:column;align-items:center;gap:4px"><span class="toggle off"></span><span class="caption dis">SIM2</span></span></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent">실행</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

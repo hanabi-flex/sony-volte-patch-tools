@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-05-004</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="4" data-done="1,2,3" data-locked>
+ <div class="panel wpanel"><div class="stephead"><span class="title">언루팅</span><span class="sub">5. 순정 이미지 플래싱</span></div>
+  <div class="statusline"><span class="ring"></span><div>순정 init_boot 이미지를 플래싱하는 중...<br>완료되면 자동으로 재부팅됩니다.</div></div>
+  <div class="log dock" style="top:136px"><b>[명령어 실행함]</b> adb reboot fastboot
+<b>[출력]</b>
+
+<b>[명령어 실행함]</b> fastboot devices
+<b>[출력]</b> QV71••••A2 fastboot
+
+<b>[명령어 실행함]</b> fastboot flash init_boot_a "D:\SonyVoLTE\data\work\init_boot_X-FLASH-ALL-C93B.img"
+<b>[출력]</b> OK
+<span class="k">[판정] init_boot_a 기록 완료</span>
+
+<b>[명령어 실행함]</b> fastboot flash init_boot_b "D:\SonyVoLTE\data\work\init_boot_X-FLASH-ALL-C93B.img"</div>
+ </div>
+ <div class="bottom"><span class="btn off">메인</span><span class="grow"></span><span class="btn">중지</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

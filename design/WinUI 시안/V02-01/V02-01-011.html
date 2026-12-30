@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V02-01-011</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="필수 프로그램 제거 중...">
+<div class="panel full"><div>제거 로그</div>
+  <div class="log abs" style="left:16px;right:16px;top:44px;bottom:16px">[1/2] 필수 드라이버 제거
+<b>[명령어 실행함]</b> pnputil /delete-driver oem42.inf /uninstall
+<b>[출력]</b> 종료 코드 0
+<b>[확인]</b> pnputil /enum-drivers → oem42.inf 없음
+<b>[판정]</b> <span class="k">제거 완료</span>
+
+[2/2] ADB (Android Debug Bridge) 제거
+<b>[명령어 실행함]</b> adb kill-server</div>
+ </div>
+ <div class="bottom"><div class="grow"><div class="statusline" style="min-height:0;margin:0"><span class="ring"></span><div>ADB (Android Debug Bridge) 제거 중... (2/2)</div></div><div class="bar" style="margin-top:8px"><span style="width:50%"></span></div></div><span class="btn">취소</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

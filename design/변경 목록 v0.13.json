@@ -1,0 +1,10 @@
+{
+  "version": "v0.13",
+  "note": "V04-01-012는 사용자 확인에 따라 status만 reviewed로 바뀌었다. 시안은 바뀌지 않았고 EFS 업로드 뒤 되돌리기는 설계서에만 적었다.",
+  "modify": [
+    "V04-01-012"
+  ],
+  "add": [],
+  "remove": [],
+  "protected": []
+}

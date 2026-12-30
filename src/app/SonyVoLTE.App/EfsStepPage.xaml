@@ -1,0 +1,728 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.EfsStepPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:local="using:SonyVoLTE.App"
+    xmlns:wizard="using:SonyVoLTE.Core.Wizard">
+    <Page.Resources>
+        <Style
+            x:Key="ParagraphStyle"
+            BasedOn="{StaticResource BodyTextBlockStyle}"
+            TargetType="TextBlock">
+            <Setter Property="LineHeight" Value="20" />
+        </Style>
+        <Style
+            x:Key="NoteStyle"
+            BasedOn="{StaticResource CaptionTextBlockStyle}"
+            TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="LineHeight" Value="16" />
+        </Style>
+        <Style
+            x:Key="SummaryNameStyle"
+            BasedOn="{StaticResource ParagraphStyle}"
+            TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+        </Style>
+        <Style x:Key="PanelStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <!-- 같은 자리의 상태 카드와 칸을 맞춘다. InfoBar의 기본 템플릿은 글과 아이콘을 위쪽에 붙이고 줄 높이를 정할 수 없다. -->
+        <Style x:Key="ConnectInfoStyle" TargetType="InfoBar">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="InfoBar">
+                        <Border
+                            x:Name="Card"
+                            MinHeight="98"
+                            Padding="16,14"
+                            Background="{ThemeResource InfoBarInformationalSeverityBackgroundBrush}"
+                            BorderBrush="{ThemeResource InfoBarBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8">
+                            <Grid ColumnSpacing="14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="28" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon
+                                    x:Name="Icon"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="20"
+                                    Foreground="{ThemeResource SystemFillColorAttentionBrush}"
+                                    Glyph="&#xE88E;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource ParagraphStyle}"
+                                    Text="{TemplateBinding Message}" />
+                            </Grid>
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="SeverityLevels">
+                                    <VisualState x:Name="Informational" />
+                                    <VisualState x:Name="Warning">
+                                        <VisualState.Setters>
+                                            <Setter Target="Card.Background" Value="{ThemeResource InfoBarWarningSeverityBackgroundBrush}" />
+                                            <Setter Target="Icon.Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+                                            <Setter Target="Icon.Glyph" Value="&#xE7BA;" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- 켬과 끔은 옆의 문구나 접근성 이름이 알리므로 토글만 남긴다. -->
+        <Style
+            x:Key="BareToggleStyle"
+            BasedOn="{StaticResource DefaultToggleSwitchStyle}"
+            TargetType="ToggleSwitch">
+            <Setter Property="FocusVisualMargin" Value="-4,6,8,6" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="OffContent" Value="" />
+            <Setter Property="OnContent" Value="" />
+        </Style>
+        <DataTemplate x:Key="UploadRowTemplate" x:DataType="wizard:SimUploadRowViewModel">
+            <controls:SimUploadRow Row="{x:Bind}" />
+        </DataTemplate>
+        <DataTemplate x:Key="ReconnectStepTemplate" x:DataType="wizard:ReconnectStep">
+            <Grid
+                MinHeight="44"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="{x:Bind local:EfsStepPage.Divider(IsLast)}"
+                ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border
+                    Height="24"
+                    VerticalAlignment="Center"
+                    BorderBrush="{ThemeResource StepRingStroke}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Visibility="{x:Bind IsPending}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        IsTextScaleFactorEnabled="False"
+                        Text="{x:Bind Number}" />
+                </Border>
+                <Border
+                    Height="24"
+                    VerticalAlignment="Center"
+                    BorderBrush="{ThemeResource StepDoneStroke}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Visibility="{x:Bind IsDone}">
+                    <FontIcon
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontSize="12"
+                        Foreground="{ThemeResource StepDoneForeground}"
+                        Glyph="&#xE73E;"
+                        IsTextScaleFactorEnabled="False" />
+                </Border>
+                <TextBlock
+                    Grid.Column="1"
+                    Margin="0,8"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="{x:Bind AccessibleName}"
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind Text}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="ResultRowTemplate" x:DataType="wizard:EfsResultRow">
+            <Grid MinHeight="24" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind Name}" />
+                <controls:StatusLabel
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    IsMuted="{x:Bind IsMuted}"
+                    Kind="{x:Bind Kind}"
+                    Text="{x:Bind Value}" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="CheckItemTemplate" x:DataType="wizard:EfsCheckItem">
+            <CheckBox
+                MinWidth="0"
+                MinHeight="28"
+                Padding="8,4,0,4"
+                HorizontalAlignment="Stretch"
+                VerticalContentAlignment="Top"
+                AutomationProperties.Name="{x:Bind Text}"
+                AutomationProperties.PositionInSet="{x:Bind Position}"
+                AutomationProperties.SizeOfSet="{x:Bind Count}"
+                IsChecked="{x:Bind IsChecked, Mode=TwoWay}"
+                Loaded="OnCheckLoaded">
+                <TextBlock Style="{StaticResource ParagraphStyle}"><Run Text="{x:Bind Lead}" /><Run FontFamily="Cascadia Mono, Consolas" Text="{x:Bind Code}" /><Run Text="{x:Bind Rest}" /></TextBlock>
+            </CheckBox>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid>
+        <!-- Windows 10은 창의 위 테두리만큼 1px 낮다. 자리를 다 쓰는 화면이 그만큼 넘치지 않게 패널 여백을 빌린다. -->
+        <ScrollViewer
+            x:Name="BodyScroll"
+            Margin="0,0,0,-1"
+            AutomationProperties.Name="{x:Bind ViewModel.Subtitle, Mode=OneWay}"
+            IsTabStop="False">
+            <Grid x:Name="Body" MinHeight="{x:Bind BodyScroll.ViewportHeight, Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <controls:StepHeader
+                    x:Name="Header"
+                    Title="{x:Bind ViewModel.Title, Mode=OneWay}"
+                    Margin="0,0,0,12"
+                    HorizontalAlignment="Left"
+                    Subtitle="{x:Bind ViewModel.Subtitle, Mode=OneWay}" />
+
+                <Grid
+                    x:Name="IntroPanel"
+                    Grid.Row="1"
+                    RowSpacing="12"
+                    Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('efs.intro.body'), Mode=OneWay}" />
+                    <controls:ProfileCard x:Name="ProfilePanel" Grid.Row="1" Orientation="Horizontal" />
+                </Grid>
+
+                <Grid
+                    x:Name="CarrierPanel"
+                    Grid.Row="1"
+                    TabFocusNavigation="Local"
+                    Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="GuideColumn" Width="*" />
+                        <ColumnDefinition x:Name="CardColumn" Width="0" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition x:Name="MiddleRow" Height="Auto" MinHeight="8" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel x:Name="CarrierGuide">
+                        <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('efs.carrier.body'), Mode=OneWay}" />
+                        <TextBlock
+                            Margin="0,8,0,0"
+                            Style="{StaticResource ParagraphStyle}"
+                            Text="{x:Bind Strings.Get('efs.carrier.omd'), Mode=OneWay}" />
+                        <controls:ExternalLink
+                            Margin="0,4,0,0"
+                            TabIndex="1"
+                            TextKey="common.link.omd"
+                            UrlKey="urls.omdGuide" />
+                        <TextBlock
+                            Margin="0,8,0,0"
+                            Style="{StaticResource ParagraphStyle}"
+                            Text="{x:Bind Strings.Get('efs.carrier.app'), Mode=OneWay}" />
+                        <controls:ExternalLink
+                            Margin="0,4,0,0"
+                            TabIndex="2"
+                            TextKey="efs.link.appguide"
+                            UrlKey="urls.efsAppGuide" />
+                    </StackPanel>
+
+                    <Grid x:Name="SimCards" Grid.Row="1" RowSpacing="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <controls:SimCarrierCard
+                            x:Name="Sim1Card"
+                            Slot="{x:Bind ViewModel.Sim1}"
+                            TabIndex="3" />
+                        <controls:SimCarrierCard
+                            Grid.Row="1"
+                            DescriptionKey="efs.carrier.sim2.desc"
+                            NameKey="common.efs.sim2"
+                            Slot="{x:Bind ViewModel.Sim2}"
+                            TabIndex="4" />
+                    </Grid>
+
+                    <StackPanel
+                        x:Name="CarrierOptions"
+                        Grid.Row="2"
+                        Padding="0,12,0,0"
+                        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                        BorderThickness="0,1,0,0"
+                        Spacing="12">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2">
+                                <TextBlock
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Style="{StaticResource ParagraphStyle}"
+                                    Text="{x:Bind Strings.Get('common.efs.bandset.title'), Mode=OneWay}" />
+                                <TextBlock
+                                    x:Name="BandsetNote"
+                                    Style="{StaticResource NoteStyle}"
+                                    Text="{x:Bind ViewModel.BandsetDescription, Mode=OneWay}" />
+                            </StackPanel>
+                            <ToggleSwitch
+                                x:Name="BandsetToggle"
+                                Grid.Column="1"
+                                Margin="0,-10,-12,0"
+                                VerticalAlignment="Top"
+                                AutomationProperties.Name="{x:Bind Strings.Get('common.efs.bandset.title'), Mode=OneWay}"
+                                IsEnabled="{x:Bind ViewModel.CanUseBandset, Mode=OneWay}"
+                                IsOn="{x:Bind ViewModel.UseGlobalBandset, Mode=TwoWay}"
+                                Style="{StaticResource BareToggleStyle}"
+                                TabIndex="5" />
+                        </Grid>
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2">
+                                <TextBlock
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Style="{StaticResource ParagraphStyle}"
+                                    Text="{x:Bind Strings.Get('common.efs.fixed.title'), Mode=OneWay}" />
+                                <TextBlock
+                                    x:Name="FixedNote"
+                                    Style="{StaticResource NoteStyle}"
+                                    Text="{x:Bind Strings.Get('common.efs.fixed.desc'), Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="0,-10,0,0">
+                                <ToggleSwitch
+                                    x:Name="Fixed1Toggle"
+                                    Margin="0,0,-12,-5"
+                                    AutomationProperties.Name="{x:Bind FixedName(Strings.Locale, 'common.efs.sim1'), Mode=OneWay}"
+                                    IsEnabled="{x:Bind ViewModel.Sim1.IsSelected, Mode=OneWay}"
+                                    IsOn="{x:Bind ViewModel.Sim1.IsFixed, Mode=TwoWay}"
+                                    Style="{StaticResource BareToggleStyle}"
+                                    TabIndex="6" />
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Style="{StaticResource NoteStyle}"
+                                    Text="{x:Bind Strings.Get('common.efs.fixed.sim1'), Mode=OneWay}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="-4,-10,0,0">
+                                <ToggleSwitch
+                                    x:Name="Fixed2Toggle"
+                                    Margin="0,0,-12,-5"
+                                    AutomationProperties.Name="{x:Bind FixedName(Strings.Locale, 'common.efs.sim2'), Mode=OneWay}"
+                                    IsEnabled="{x:Bind ViewModel.Sim2.IsSelected, Mode=OneWay}"
+                                    IsOn="{x:Bind ViewModel.Sim2.IsFixed, Mode=TwoWay}"
+                                    Style="{StaticResource BareToggleStyle}"
+                                    TabIndex="7" />
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Style="{StaticResource NoteStyle}"
+                                    Text="{x:Bind Strings.Get('common.efs.fixed.sim2'), Mode=OneWay}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
+                <Grid
+                    x:Name="ConfirmPanel"
+                    Grid.Row="1"
+                    Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" MinHeight="98" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('efs.confirm.body'), Mode=OneWay}" />
+                    <Border
+                        Grid.Row="1"
+                        Margin="0,12,0,12"
+                        Padding="16,9"
+                        VerticalAlignment="Top"
+                        Style="{StaticResource PanelStyle}">
+                        <Grid RowSpacing="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition
+                                    Width="Auto"
+                                    MinWidth="160"
+                                    MaxWidth="240" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Style="{StaticResource SummaryNameStyle}" Text="{x:Bind Strings.Get('efs.confirm.profile'), Mode=OneWay}" />
+                            <TextBlock
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Style="{StaticResource ParagraphStyle}"
+                                Text="{x:Bind ViewModel.ProfileText, Mode=OneWay}" />
+                            <TextBlock Grid.Row="1" Style="{StaticResource SummaryNameStyle}" Text="{x:Bind Strings.Get('common.efs.sim1'), Mode=OneWay}" />
+                            <TextBlock
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Style="{StaticResource ParagraphStyle}"
+                                Text="{x:Bind ViewModel.Sim1Text, Mode=OneWay}" />
+                            <TextBlock Grid.Row="2" Style="{StaticResource SummaryNameStyle}" Text="{x:Bind Strings.Get('common.efs.sim2'), Mode=OneWay}" />
+                            <TextBlock
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                Style="{StaticResource ParagraphStyle}"
+                                Text="{x:Bind ViewModel.Sim2Text, Mode=OneWay}" />
+                            <TextBlock Grid.Row="3" Style="{StaticResource SummaryNameStyle}" Text="{x:Bind Strings.Get('efs.confirm.bandset'), Mode=OneWay}" />
+                            <TextBlock
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                Style="{StaticResource ParagraphStyle}"
+                                Text="{x:Bind ViewModel.BandsetText, Mode=OneWay}" />
+                            <TextBlock Grid.Row="4" Style="{StaticResource SummaryNameStyle}" Text="{x:Bind Strings.Get('efs.confirm.fixed'), Mode=OneWay}" />
+                            <TextBlock
+                                Grid.Row="4"
+                                Grid.Column="1"
+                                Style="{StaticResource ParagraphStyle}"
+                                Text="{x:Bind ViewModel.FixedText, Mode=OneWay}" />
+                            <TextBlock Grid.Row="5" Style="{StaticResource SummaryNameStyle}" Text="{x:Bind Strings.Get('common.efs.backup.title'), Mode=OneWay}" />
+                            <Grid Grid.Row="5" Grid.Column="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ToggleSwitch
+                                    x:Name="BackupToggle"
+                                    Margin="0,-10,-4,-10"
+                                    VerticalAlignment="Top"
+                                    AutomationProperties.Name="{x:Bind Strings.Get('common.efs.backup.title'), Mode=OneWay}"
+                                    IsOn="{x:Bind ViewModel.UseBackup, Mode=TwoWay}"
+                                    Style="{StaticResource BareToggleStyle}"
+                                    Visibility="Collapsed" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Style="{StaticResource ParagraphStyle}"
+                                    Text="{x:Bind ViewModel.BackupText, Mode=OneWay}" />
+                            </Grid>
+                            <TextBlock Grid.Row="6" Style="{StaticResource SummaryNameStyle}" Text="{x:Bind Strings.Get('efs.confirm.verify'), Mode=OneWay}" />
+                            <controls:StatusLabel
+                                Grid.Row="6"
+                                Grid.Column="1"
+                                Kind="{x:Bind ViewModel.VerifyKind, Mode=OneWay}"
+                                Text="{x:Bind ViewModel.VerifyText, Mode=OneWay}" />
+                        </Grid>
+                    </Border>
+                    <Grid x:Name="CheckSlot" Grid.Row="2">
+                        <InfoBar
+                            x:Name="ConnectInfo"
+                            AutomationProperties.LiveSetting="Polite"
+                            IsClosable="False"
+                            IsOpen="True"
+                            LostFocus="OnConnectInfoLostFocus"
+                            Message="{x:Bind ConnectText(Strings.Locale, ViewModel.FixedAdjusted), Mode=OneWay}"
+                            Severity="{x:Bind ConnectSeverity(ViewModel.FixedAdjusted), Mode=OneWay}"
+                            Style="{StaticResource ConnectInfoStyle}"
+                            UseSystemFocusVisuals="True"
+                            Visibility="Collapsed" />
+                        <controls:DeviceConnectPanel
+                            x:Name="ConnectPanel"
+                            ShowGuide="False"
+                            State="{x:Bind ViewModel.Connection.State, Mode=OneWay}"
+                            StatusBody="{x:Bind ViewModel.Connection.StatusBody, Mode=OneWay}"
+                            StatusCaution="{x:Bind ViewModel.Connection.StatusCaution, Mode=OneWay}"
+                            StatusTitle="{x:Bind ViewModel.Connection.StatusTitle, Mode=OneWay}"
+                            Visibility="Collapsed" />
+                        <controls:StatusCard
+                            x:Name="RootCard"
+                            Title="{x:Bind ViewModel.RootTitle, Mode=OneWay}"
+                            Body="{x:Bind ViewModel.RootBody, Mode=OneWay}"
+                            Kind="{x:Bind ViewModel.RootKind, Mode=OneWay}"
+                            Link="{x:Bind ViewModel.RootLink, Mode=OneWay}"
+                            Visibility="Collapsed" />
+                    </Grid>
+                </Grid>
+
+                <controls:RunLayout
+                    x:Name="RunPanel"
+                    Grid.Row="1"
+                    StatusKind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                    Visibility="Collapsed">
+                    <controls:RunLayout.Header>
+                        <StackPanel Spacing="12">
+                            <controls:StatusLine
+                                x:Name="RunStatus"
+                                MinHeight="{x:Bind RunLineHeight(ViewModel.CurrentScreen), Mode=OneWay}"
+                                AppendedText="{x:Bind ViewModel.RunAppendedText, Mode=OneWay}"
+                                Kind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                                LinkCommand="{x:Bind ViewModel.OpenBackupFolderCommand}"
+                                LinkText="{x:Bind ViewModel.BackupLinkText, Mode=OneWay}"
+                                ReservedTexts="{x:Bind ViewModel.RunTexts, Mode=OneWay}"
+                                Text="{x:Bind ViewModel.RunText, Mode=OneWay}" />
+                            <ItemsRepeater
+                                ItemTemplate="{StaticResource UploadRowTemplate}"
+                                ItemsSource="{x:Bind ViewModel.UploadRows}"
+                                Visibility="{x:Bind ViewModel.ShowsUploadRows, Mode=OneWay}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Spacing="12" />
+                                </ItemsRepeater.Layout>
+                            </ItemsRepeater>
+                        </StackPanel>
+                    </controls:RunLayout.Header>
+                    <controls:RunLayout.Log>
+                        <controls:LogView x:Name="Log" Lines="{x:Bind ViewModel.LogLines}" />
+                    </controls:RunLayout.Log>
+                </controls:RunLayout>
+
+                <Grid
+                    x:Name="ReconnectPanel"
+                    Grid.Row="1"
+                    RowSpacing="12"
+                    Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" MinHeight="98" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('efs.volte.reconnect.body'), Mode=OneWay}" />
+                    <Border
+                        Grid.Row="1"
+                        Padding="16,11"
+                        VerticalAlignment="Top"
+                        Style="{StaticResource PanelStyle}">
+                        <ItemsRepeater ItemTemplate="{StaticResource ReconnectStepTemplate}" ItemsSource="{x:Bind ViewModel.ReconnectSteps, Mode=OneWay}" />
+                    </Border>
+                    <controls:StatusCard
+                        x:Name="ReconnectCard"
+                        Title="{x:Bind Strings.Get('efs.volte.reconnect.title'), Mode=OneWay}"
+                        Grid.Row="2"
+                        Body="{x:Bind ViewModel.ReconnectBody, Mode=OneWay}"
+                        Kind="{x:Bind ViewModel.ReconnectKind, Mode=OneWay}" />
+                </Grid>
+
+                <StackPanel
+                    x:Name="ResultPanel"
+                    Grid.Row="1"
+                    Visibility="Collapsed">
+                    <TextBlock
+                        x:Name="ResultMessage"
+                        MinHeight="40"
+                        FocusVisualMargin="-6"
+                        IsTabStop="True"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind ViewModel.ResultText, Mode=OneWay}"
+                        UseSystemFocusVisuals="True" />
+                    <Border Margin="0,12,0,0" Padding="16,12" Style="{StaticResource PanelStyle}">
+                        <ItemsRepeater ItemTemplate="{StaticResource ResultRowTemplate}" ItemsSource="{x:Bind ViewModel.ResultRows, Mode=OneWay}" />
+                    </Border>
+                    <TextBlock
+                        Margin="0,12,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind ViewModel.ResultGuideText, Mode=OneWay}" />
+                    <controls:ExternalLink
+                        Margin="0,8,0,0"
+                        TextKey="common.link.omd"
+                        UrlKey="urls.omdGuide" />
+                    <TextBlock
+                        Margin="0,8,0,0"
+                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('common.efs.diagreset.failed'), Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.HasDiagResetFailed, Mode=OneWay}" />
+                    <TextBlock
+                        Margin="0,8,0,0"
+                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('efs.result.redetect.failed'), Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.HasRedetectFailed, Mode=OneWay}" />
+                    <controls:StatusLabel
+                        Margin="0,8,0,0"
+                        Kind="Warning"
+                        Text="{x:Bind Strings.Get('efs.result.roaming'), Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.ShowsRoamingNote, Mode=OneWay}" />
+                </StackPanel>
+
+                <StackPanel
+                    x:Name="PixelImsPage"
+                    Grid.Row="1"
+                    Visibility="Collapsed">
+                    <controls:PixelImsPanel ViewModel="{x:Bind ViewModel.PixelIms}" />
+                    <TextBlock
+                        Margin="0,12,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('efs.pixelims.lock'), Mode=OneWay}" />
+                </StackPanel>
+
+                <StackPanel
+                    x:Name="CheckPanel"
+                    Grid.Row="1"
+                    Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind Strings.Get('efs.check.body'), Mode=OneWay}" />
+                    <Border Margin="0,12,0,0" Padding="16,8" Style="{StaticResource PanelStyle}">
+                        <!-- 항목을 미리 다 만들어야 스크롤할 높이가 흔들리지 않는다. -->
+                        <ItemsControl
+                            x:Name="CheckList"
+                            IsTabStop="False"
+                            ItemTemplate="{StaticResource CheckItemTemplate}"
+                            ItemsSource="{x:Bind ViewModel.CheckItems, Mode=OneWay}"
+                            TabFocusNavigation="Local" />
+                    </Border>
+                    <TextBlock
+                        Margin="0,12,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('efs.check.guide'), Mode=OneWay}" />
+                    <controls:ExternalLink
+                        Margin="0,8,0,0"
+                        TextKey="common.link.omd"
+                        UrlKey="urls.omdGuide" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="ScreenStates">
+                <VisualState x:Name="S012">
+                    <VisualState.Setters>
+                        <Setter Target="IntroPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S013">
+                    <VisualState.Setters>
+                        <Setter Target="CarrierPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S014">
+                    <VisualState.Setters>
+                        <Setter Target="ConfirmPanel.Visibility" Value="Visible" />
+                        <Setter Target="BackupToggle.Visibility" Value="Visible" />
+                        <Setter Target="ConnectInfo.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S026">
+                    <VisualState.Setters>
+                        <Setter Target="ConfirmPanel.Visibility" Value="Visible" />
+                        <Setter Target="ConnectPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S015">
+                    <VisualState.Setters>
+                        <Setter Target="ConfirmPanel.Visibility" Value="Visible" />
+                        <Setter Target="RootCard.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S016">
+                    <VisualState.Setters>
+                        <Setter Target="ConfirmPanel.Visibility" Value="Visible" />
+                        <Setter Target="RootCard.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S017">
+                    <VisualState.Setters>
+                        <Setter Target="ConfirmPanel.Visibility" Value="Visible" />
+                        <Setter Target="RootCard.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S028">
+                    <VisualState.Setters>
+                        <Setter Target="RunPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S018">
+                    <VisualState.Setters>
+                        <Setter Target="RunPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S019">
+                    <VisualState.Setters>
+                        <Setter Target="RunPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S020">
+                    <VisualState.Setters>
+                        <Setter Target="RunPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S021">
+                    <VisualState.Setters>
+                        <Setter Target="RunPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S022">
+                    <VisualState.Setters>
+                        <Setter Target="ReconnectPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S023">
+                    <VisualState.Setters>
+                        <Setter Target="RunPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S024">
+                    <VisualState.Setters>
+                        <Setter Target="RunPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S025">
+                    <VisualState.Setters>
+                        <Setter Target="ResultPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S029">
+                    <VisualState.Setters>
+                        <Setter Target="PixelImsPage.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S027">
+                    <VisualState.Setters>
+                        <Setter Target="CheckPanel.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+            <VisualStateGroup x:Name="CarrierLayouts">
+                <VisualState x:Name="Stacked">
+                    <VisualState.Setters>
+                        <Setter Target="SimCards.Margin" Value="0,12,0,0" />
+                        <Setter Target="CarrierOptions.Margin" Value="0,12,0,0" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Wide">
+                    <VisualState.Setters>
+                        <Setter Target="CarrierPanel.(Grid.Row)" Value="0" />
+                        <Setter Target="CarrierPanel.(Grid.RowSpan)" Value="2" />
+                        <Setter Target="GuideColumn.Width" Value="344*" />
+                        <Setter Target="CardColumn.Width" Value="382*" />
+                        <Setter Target="MiddleRow.Height" Value="*" />
+                        <Setter Target="CarrierGuide.Margin" Value="0,48,0,0" />
+                        <Setter Target="SimCards.(Grid.Row)" Value="0" />
+                        <Setter Target="SimCards.(Grid.RowSpan)" Value="3" />
+                        <Setter Target="SimCards.(Grid.Column)" Value="1" />
+                        <Setter Target="SimCards.Margin" Value="16,0,0,0" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+    </Grid>
+</Page>

@@ -1,0 +1,34 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V04-01-009</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="고급 모드">
+ <div class="panel lpanel">
+  <div class="caption sec" style="padding:4px 12px 4px">연결 · 재부팅</div>
+  <div class="li" style="min-height:32px">기기 목록 확인</div>
+  <div class="li" style="min-height:32px">재부팅</div>
+  <div class="caption sec" style="padding:8px 12px 4px">부트로더 · 이미지</div>
+  <div class="li" style="min-height:32px">부트로더 언락 · 락</div>
+  <div class="li on" style="min-height:32px">img 파일 플래싱</div>
+  <div class="caption sec" style="padding:8px 12px 4px">EFS · VoLTE</div>
+  <div class="li" style="min-height:32px">진단 포트 개방</div>
+  <div class="li" style="min-height:32px">EFS 업로드</div>
+  <div class="li" style="min-height:32px">VoLTE 활성화 설정</div>
+  <div class="caption sec" style="padding:8px 12px 4px">파일 변환</div>
+  <div class="li" style="min-height:32px">sin → img 변환</div>
+ </div>
+ <div class="panel dpanel">
+  <div class="stephead" style="margin-bottom:12px"><span class="title">img 파일 플래싱</span><span class="sub">부트로더 · 이미지</span></div>
+  <div class="statusline ok" style="min-height:20px;margin-bottom:4px"><i data-i="ok"></i><div style="color:var(--t1)">플래싱을 완료했습니다.</div></div>
+  <div class="sec" style="padding-left:24px">init_boot_a OK · init_boot_b OK</div>
+  <div class="log abs" style="left:16px;right:16px;top:120px;bottom:16px;word-break:keep-all"><b>[명령어 실행함]</b> fastboot devices
+<b>[출력]</b> QV71••••A2 fastboot
+
+<b>[명령어 실행함]</b> fastboot flash init_boot_a "C:\Firmware\XQ-EC72\magisk_patched-30700_ab12C.img"
+<b>[출력]</b> OK
+<span class="k">[판정] init_boot_a 기록 완료</span>
+
+<b>[명령어 실행함]</b> fastboot flash init_boot_b "C:\Firmware\XQ-EC72\magisk_patched-30700_ab12C.img"
+<b>[출력]</b> OK
+<span class="k">[판정] init_boot_b 기록 완료</span></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent">확인</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

@@ -1,0 +1,30 @@
+{
+  "design": "v0.51",
+  "change": {
+    "common.guide.region": {
+      "en-US": "The bootloader cannot be unlocked on models sold by Japanese carriers or on U.S. models sold factory-unlocked."
+    },
+    "common.pixelims.desc": {
+      "ko-KR": "Xperia 1 III · 5 III · 10 III 세대와 그 이전 기종, PRO-I는 VoLTE 패치 후 Pixel IMS 앱에서 VoLTE를 켜야 합니다.",
+      "en-US": "On models from the Xperia 1 III, 5 III, and 10 III generation or earlier, and on the PRO-I, turn on VoLTE in the Pixel IMS app after the VoLTE patch.",
+      "ja-JP": "Xperia 1 III・5 III・10 III世代とそれ以前の機種、およびPRO-Iでは、VoLTEパッチの適用後にPixel IMSアプリでVoLTEをオンにしてください。"
+    },
+    "efs.result.partial.body": {
+      "ko-KR": "EFS 패치를 일부만 적용했습니다.\n재부팅 후 아래 항목을 확인해 주세요. 완료하지 못한 업로드는 언루팅 전에 단계 목록의 EFS 패치에서 다시 시도해 주세요.",
+      "en-US": "The EFS patch was only partially applied.\nCheck the items below after the reboot. Before unrooting, select EFS patch in the step list and retry the incomplete upload.",
+      "ja-JP": "EFSパッチを一部のみ適用しました。\n再起動後に以下の項目を確認してください。ルート解除の前に、ステップ一覧から「EFSパッチ」を選択し、未完了のアップロードを再試行してください。"
+    },
+    "tools.update.result.guide.keeponly": {
+      "ko-KR": "GordonGate 드라이버와 트림 영역 백업은 N, 데이터 유지를 물으면 Y를 입력해 주세요.",
+      "en-US": "Enter N for both the GordonGate driver prompt and the trim area backup prompt. Enter Y only if asked whether to keep user data.",
+      "ja-JP": "GordonGateドライバーとトリムエリアのバックアップに関する質問には、それぞれNを入力してください。ユーザーデータを保持するかどうかを聞かれた場合にのみ、Yを入力してください。"
+    }
+  },
+  "add": {
+    "tools.update.result.guide.done": {
+      "ko-KR": "실패해도 Done.이 나올 수 있으니, 창을 닫기 전에 출력에 오류가 없는지 확인해 주세요.",
+      "en-US": "“Done.” may appear even if flashing fails. Check the output for errors before closing the window.",
+      "ja-JP": "フラッシュに失敗しても「Done.」と表示されることがあります。ウィンドウを閉じる前に、出力にエラーメッセージがないか確認してください。"
+    }
+  }
+}

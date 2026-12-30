@@ -1,0 +1,12 @@
+{
+  "version": "v0.16",
+  "note": "V03-06-007(루팅된 기기 락 경고)을 추가했다. STYLE_GUIDE는 단일 실행, 다른 모드로 보임, 엔진 실행과 중지 규칙을 더했다. 기존 시안 113개는 바뀌지 않았다.",
+  "modify": [],
+  "add": [
+    "V03-06-007"
+  ],
+  "remove": [],
+  "protected": [
+    "design/STYLE_GUIDE.md"
+  ]
+}

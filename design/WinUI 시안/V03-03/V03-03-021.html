@@ -1,0 +1,14 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-03-021</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="2" data-done="1" data-locked>
+ <div class="panel wpanel"><div class="stephead"><span class="title">루팅</span><span class="sub">7. 루팅</span></div>
+  <div class="statusline"><span class="ring"></span><div>magisk_patched-30700_ab12C.img 파일을 init_boot에 플래싱하고 있습니다...<br>완료되면 자동으로 재부팅됩니다.</div></div>
+  <div class="log dock"><div><b>[명령어 실행함]</b> adb reboot fastboot
+<b>[출력]</b></div><div style="margin-top:6px"><b>[명령어 실행함]</b> fastboot devices
+<b>[출력]</b> QV71••••A2    fastboot</div><div style="margin-top:6px"><b>[명령어 실행함]</b> fastboot flash init_boot_a "./magisk_patched-30700_ab12C.img"
+<b>[출력]</b> OK
+<span class="k">[판정] init_boot_a 기록 완료</span></div><div style="margin-top:6px"><b>[명령어 실행함]</b> fastboot flash init_boot_b "./magisk_patched-30700_ab12C.img"
+<b>[출력]</b></div></div>
+ </div>
+ <div class="bottom"><span class="btn off">메인</span><span class="grow"></span><span class="btn">중지</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

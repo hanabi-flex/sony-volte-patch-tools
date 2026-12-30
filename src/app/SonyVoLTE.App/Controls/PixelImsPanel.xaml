@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="SonyVoLTE.App.Controls.PixelImsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    IsTabStop="False">
+    <UserControl.Resources>
+        <Style x:Key="TextStyle" BasedOn="{StaticResource BodyTextBlockStyle}" TargetType="TextBlock">
+            <Setter Property="LineHeight" Value="20" />
+        </Style>
+        <Style x:Key="TitleStyle" BasedOn="{StaticResource TextStyle}" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="NameStyle" BasedOn="{StaticResource TextStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style x:Key="NoteStyle" BasedOn="{StaticResource CaptionTextBlockStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="LineHeight" Value="16" />
+        </Style>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="15" />
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel>
+        <TextBlock Style="{StaticResource TextStyle}" Text="{x:Bind Strings.Get('common.pixelims.desc'), Mode=OneWay}" />
+        <TextBlock
+            Margin="0,4,0,0"
+            Style="{StaticResource NoteStyle}"
+            Text="{x:Bind Strings.Get('common.pixelims.notneeded'), Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.IsNotNeeded, Mode=OneWay}" />
+        <Grid x:Name="Cards" Margin="0,12,0,0" ColumnSpacing="12" SizeChanged="OnCardsSizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="PhoneColumn" Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <Grid MinHeight="32" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource TitleStyle}" Text="{x:Bind Strings.Get('common.pixelims.pc.title'), Mode=OneWay}" />
+                        <Button
+                            x:Name="SetupButton"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Click="OnSetupClick" />
+                    </Grid>
+                    <Grid Margin="0,12,0,0" RowSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" MinWidth="108" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Style="{StaticResource NameStyle}" Text="{x:Bind Strings.Get('common.pixelims.row.shizuku'), Mode=OneWay}" />
+                        <controls:StatusLabel
+                            x:Name="ShizukuApp"
+                            Grid.Column="1"
+                            AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Style="{StaticResource NameStyle}"
+                            Text="{x:Bind Strings.Get('common.pixelims.row.service'), Mode=OneWay}" />
+                        <controls:StatusLabel
+                            x:Name="ShizukuService"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock
+                            Grid.Row="2"
+                            Style="{StaticResource NameStyle}"
+                            Text="{x:Bind Strings.Get('common.pixelims.row.app'), Mode=OneWay}" />
+                        <controls:StatusLabel
+                            x:Name="PixelImsApp"
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            AutomationProperties.LiveSetting="Polite" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <Border
+                x:Name="PhoneCard"
+                Grid.Column="1"
+                Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <Grid MinHeight="32">
+                        <TextBlock Style="{StaticResource TitleStyle}" Text="{x:Bind Strings.Get('common.pixelims.phone.title'), Mode=OneWay}" />
+                    </Grid>
+                    <controls:GuideList Margin="0,12,0,0" Items="{x:Bind PhoneSteps(Strings.Locale), Mode=OneWay}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+        <Grid
+            x:Name="ErrorLine"
+            Margin="0,12,0,0"
+            AutomationProperties.LiveSetting="Polite"
+            ColumnSpacing="8"
+            Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <controls:StatusIcon Margin="0,2,0,0" VerticalAlignment="Top" Kind="Failed" />
+            <TextBlock
+                x:Name="ErrorLabel"
+                Grid.Column="1"
+                AutomationProperties.LiveSetting="Polite"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Style="{StaticResource TextStyle}" />
+        </Grid>
+        <Grid Margin="0,12,0,0" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource NoteStyle}" Text="{x:Bind Strings.Get('common.pixelims.source'), Mode=OneWay}" />
+            <controls:ExternalLink
+                Grid.Column="1"
+                Appearance="SmallLink"
+                TextKey="common.pixelims.link.shizuku"
+                UrlKey="urls.shizuku" />
+            <controls:ExternalLink
+                Grid.Column="2"
+                Appearance="SmallLink"
+                TextKey="common.pixelims.link.app"
+                UrlKey="urls.pixelIms" />
+        </Grid>
+    </StackPanel>
+</UserControl>

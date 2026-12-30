@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.WizardDonePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    xmlns:local="using:SonyVoLTE.App"
+    xmlns:wizard="using:SonyVoLTE.Core.Wizard">
+    <Page.Resources>
+        <Style
+            x:Key="ParagraphStyle"
+            BasedOn="{StaticResource BodyTextBlockStyle}"
+            TargetType="TextBlock">
+            <Setter Property="LineHeight" Value="20" />
+        </Style>
+    </Page.Resources>
+
+    <Grid RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <controls:StepHeader
+            x:Name="Header"
+            Title="{x:Bind ViewModel.Title, Mode=OneWay}"
+            Subtitle="{x:Bind ViewModel.Subtitle, Mode=OneWay}" />
+        <ScrollViewer
+            x:Name="DoneScroll"
+            Grid.Row="1"
+            AutomationProperties.Name="{x:Bind ViewModel.Title, Mode=OneWay}"
+            IsTabStop="False">
+            <StackPanel>
+                <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind ViewModel.Body, Mode=OneWay}" />
+                <Border
+                    Margin="0,12,0,0"
+                    Padding="16,8"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <ItemsRepeater ElementPrepared="OnRowPrepared" ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}">
+                        <DataTemplate x:DataType="wizard:StepResultRow">
+                            <local:StepResultRowView Row="{x:Bind}" />
+                        </DataTemplate>
+                    </ItemsRepeater>
+                </Border>
+                <StackPanel
+                    Margin="0,8,0,-4"
+                    Spacing="2"
+                    Visibility="{x:Bind ViewModel.ShowsPixelIms}">
+                    <controls:StatusLabel Kind="Warning" Text="{x:Bind Strings.Get('done.result.note.pixelims'), Mode=OneWay}" />
+                    <HyperlinkButton
+                        Margin="24,0,0,0"
+                        Padding="0"
+                        Command="{x:Bind ViewModel.OpenPixelImsCommand}"
+                        Content="{x:Bind Strings.Get('done.result.note.pixelims.link'), Mode=OneWay}" />
+                </StackPanel>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock
+                        Margin="0,12,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('done.result.note.call'), Mode=OneWay}" />
+                    <TextBlock
+                        x:Name="UpdateNote"
+                        Grid.Row="1"
+                        Margin="0,4,0,0"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind Strings.Get('done.result.note.update'), Mode=OneWay}" />
+                    <controls:ExternalLink
+                        x:Name="OmdLink"
+                        Grid.Row="2"
+                        Margin="0,8,0,0"
+                        TextKey="common.link.omd"
+                        UrlKey="urls.omdGuide" />
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

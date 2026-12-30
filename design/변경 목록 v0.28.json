@@ -1,0 +1,8 @@
+{
+  "version": "v0.28",
+  "note": "프로그램 아이콘을 정하고 STYLE_GUIDE에 기준을 더했다. 재부팅 직접 입력의 첫 글자와 명령어 표시, Shizuku 앱이 없을 때와 루팅에서 보낼 파일이 없을 때의 문구를 고쳤다. bg-dexopt-job의 제한 시간을 60분으로 늘렸다. 시안은 바뀌지 않았다.",
+  "modify": [],
+  "add": [],
+  "remove": [],
+  "protected": ["design/STYLE_GUIDE.md"]
+}

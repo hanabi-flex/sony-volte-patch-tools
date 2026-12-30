@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="SonyVoLTE.App.UnrootStepPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls">
+    <Page.Resources>
+        <Style
+            x:Key="ParagraphStyle"
+            BasedOn="{StaticResource BodyTextBlockStyle}"
+            TargetType="TextBlock">
+            <Setter Property="LineHeight" Value="20" />
+        </Style>
+    </Page.Resources>
+
+    <Grid RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <controls:StepHeader
+            x:Name="Header"
+            Title="{x:Bind ViewModel.Title, Mode=OneWay}"
+            Subtitle="{x:Bind ViewModel.Subtitle, Mode=OneWay}" />
+
+        <ScrollViewer
+            x:Name="IntroScroll"
+            Grid.Row="1"
+            AutomationProperties.Name="{x:Bind Strings.Get('common.wizard.sub.intro'), Mode=OneWay}"
+            IsTabStop="False"
+            Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind Strings.Get('unroot.guide.body'), Mode=OneWay}" />
+                <Grid Margin="0,16,0,0" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <FontIcon
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontSize="16"
+                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                        Glyph="&#xE7BA;"
+                        IsTextScaleFactorEnabled="False" />
+                    <TextBlock
+                        Grid.Column="1"
+                        LineHeight="20"
+                        Style="{ThemeResource BodyStrongTextBlockStyle}"
+                        Text="{x:Bind Strings.Get('common.warn.title'), Mode=OneWay}" />
+                </Grid>
+                <TextBlock
+                    Margin="0,4,0,0"
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind Strings.Get('unroot.guide.warning.body'), Mode=OneWay}" />
+                <TextBlock
+                    Margin="0,16,0,0"
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind Strings.Get('unroot.guide.skip.body'), Mode=OneWay}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer
+            x:Name="PartitionScroll"
+            Grid.Row="1"
+            AutomationProperties.Name="{x:Bind Strings.Get('unroot.partition.subtitle'), Mode=OneWay}"
+            IsTabStop="False"
+            Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind Strings.Get('unroot.partition.body'), Mode=OneWay}" />
+                <Grid
+                    x:Name="PartitionCards"
+                    Margin="0,12,0,0"
+                    ColumnSpacing="12"
+                    GettingFocus="OnCardsGettingFocus"
+                    TabFocusNavigation="Once">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <RadioButton
+                        x:Name="InitBootCard"
+                        MinHeight="208"
+                        AutomationProperties.Name="{x:Bind CardName(Strings.Locale, 'initboot'), Mode=OneWay}"
+                        AutomationProperties.PositionInSet="1"
+                        AutomationProperties.SizeOfSet="2"
+                        Checked="OnPartitionChecked"
+                        GroupName="UnrootPartition"
+                        Style="{StaticResource ChoiceCardStyle}">
+                        <StackPanel>
+                            <TextBlock
+                                LineHeight="24"
+                                Style="{ThemeResource SubtitleTextBlockStyle}"
+                                Text="{x:Bind Strings.Get('unroot.partition.initboot.title'), Mode=OneWay}" />
+                            <TextBlock
+                                MinHeight="40"
+                                Margin="0,4,0,0"
+                                Style="{StaticResource ParagraphStyle}"
+                                Text="{x:Bind Strings.Get('unroot.partition.initboot.desc'), Mode=OneWay}" />
+                            <controls:GuideList Margin="0,12,0,0" Items="{x:Bind Models(Strings.Locale, 'initboot', 3), Mode=OneWay}" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton
+                        x:Name="BootCard"
+                        Grid.Column="1"
+                        MinHeight="208"
+                        AutomationProperties.Name="{x:Bind CardName(Strings.Locale, 'boot'), Mode=OneWay}"
+                        AutomationProperties.PositionInSet="2"
+                        AutomationProperties.SizeOfSet="2"
+                        Checked="OnPartitionChecked"
+                        GroupName="UnrootPartition"
+                        Style="{StaticResource ChoiceCardStyle}">
+                        <StackPanel>
+                            <TextBlock
+                                LineHeight="24"
+                                Style="{ThemeResource SubtitleTextBlockStyle}"
+                                Text="{x:Bind Strings.Get('unroot.partition.boot.title'), Mode=OneWay}" />
+                            <TextBlock
+                                MinHeight="40"
+                                Margin="0,4,0,0"
+                                Style="{StaticResource ParagraphStyle}"
+                                Text="{x:Bind Strings.Get('unroot.partition.boot.desc'), Mode=OneWay}" />
+                            <controls:GuideList Margin="0,12,0,0" Items="{x:Bind Models(Strings.Locale, 'boot', 4), Mode=OneWay}" />
+                        </StackPanel>
+                    </RadioButton>
+                </Grid>
+                <TextBlock
+                    Margin="0,12,0,0"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
+                    Text="{x:Bind Strings.Get('unroot.partition.preselected'), Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.IsPartitionPreselected, Mode=OneWay}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer
+            x:Name="ImageScroll"
+            Grid.Row="1"
+            AutomationProperties.Name="{x:Bind Strings.Get('unroot.image.subtitle'), Mode=OneWay}"
+            IsTabStop="False"
+            Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock Style="{StaticResource ParagraphStyle}" Text="{x:Bind ViewModel.ImageBodyText, Mode=OneWay}" />
+                <Grid Margin="0,12,0,0" RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" MinWidth="96" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock
+                        Grid.Row="0"
+                        Margin="0,0,12,0"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        Text="{x:Bind Strings.Get('common.partition.label'), Mode=OneWay}" />
+                    <TextBlock
+                        Grid.Column="1"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind ViewModel.PartitionSlotsText, Mode=OneWay}" />
+                    <TextBlock
+                        Grid.Row="1"
+                        Margin="0,0,12,0"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        Text="{x:Bind Strings.Get('unroot.image.field.firmware'), Mode=OneWay}" />
+                    <TextBlock
+                        x:Name="FirmwareValue"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Style="{StaticResource ParagraphStyle}"
+                        Text="{x:Bind ViewModel.FirmwareText, Mode=OneWay}" />
+                </Grid>
+                <controls:FilePickerRow
+                    x:Name="ImagePicker"
+                    MinHeight="60"
+                    Margin="0,16,0,0"
+                    BrowseCommand="{x:Bind ViewModel.BrowseCommand}"
+                    CheckState="{x:Bind ViewModel.ImageCheckLevel, Mode=OneWay}"
+                    CheckText="{x:Bind ViewModel.ImageCheckText, Mode=OneWay}"
+                    DropCommand="{x:Bind ViewModel.SelectFileCommand}"
+                    Filter=".img;.sin"
+                    Label="{x:Bind Strings.Get('unroot.image.subtitle'), Mode=OneWay}"
+                    Path="{x:Bind ViewModel.ImagePath, Mode=OneWay}" />
+                <TextBlock
+                    Margin="0,16,0,0"
+                    Style="{StaticResource ParagraphStyle}"
+                    Text="{x:Bind ViewModel.ImageHelpText, Mode=OneWay}" />
+                <controls:ExternalLink
+                    Margin="0,8,0,0"
+                    TextKey="common.link.xperifirm"
+                    UrlKey="urls.xperifirmGuide" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer
+            x:Name="ConnectScroll"
+            Grid.Row="1"
+            AutomationProperties.Name="{x:Bind Strings.Get('common.wizard.sub.connect'), Mode=OneWay}"
+            IsTabStop="False"
+            Visibility="Collapsed">
+            <controls:DeviceConnectPanel
+                x:Name="ConnectPanel"
+                MinHeight="{x:Bind ConnectScroll.ViewportHeight, Mode=OneWay}"
+                State="{x:Bind CardState(ViewModel.IsPrechecking, ViewModel.Connection.State), Mode=OneWay}"
+                StatusBody="{x:Bind CardText(Strings.Locale, ViewModel.IsPrechecking, 'body', ViewModel.Connection.StatusBody), Mode=OneWay}"
+                StatusCaution="{x:Bind CardText(Strings.Locale, ViewModel.IsPrechecking, '', ViewModel.Connection.StatusCaution), Mode=OneWay}"
+                StatusTitle="{x:Bind CardText(Strings.Locale, ViewModel.IsPrechecking, 'title', ViewModel.Connection.StatusTitle), Mode=OneWay}" />
+        </ScrollViewer>
+
+        <ScrollViewer
+            x:Name="RunScroll"
+            Grid.Row="1"
+            IsTabStop="False"
+            Visibility="Collapsed">
+            <controls:RunLayout
+                x:Name="RunView"
+                StatusKind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                ViewportHeight="{x:Bind RunScroll.ViewportHeight, Mode=OneWay}">
+                <controls:RunLayout.Header>
+                    <StackPanel Spacing="12">
+                        <controls:StatusLine
+                            MinHeight="60"
+                            AppendedText="{x:Bind ViewModel.RunAddedText, Mode=OneWay}"
+                            Kind="{x:Bind ViewModel.RunStatusKind, Mode=OneWay}"
+                            ReservedTexts="{x:Bind ViewModel.RunTexts, Mode=OneWay}"
+                            Text="{x:Bind ViewModel.RunText, Mode=OneWay}" />
+                        <controls:StatusLine
+                            x:Name="RunNotice"
+                            MinHeight="40"
+                            AutomationProperties.AccessibilityView="{x:Bind NoticeView(ViewModel.HasRunNotice), Mode=OneWay}"
+                            Kind="{x:Bind ViewModel.RunNoticeKind, Mode=OneWay}"
+                            Opacity="{x:Bind NoticeOpacity(ViewModel.HasRunNotice), Mode=OneWay}"
+                            ReservedTexts="{x:Bind ViewModel.RunNoticeTexts, Mode=OneWay}"
+                            Text="{x:Bind ViewModel.RunNoticeText, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.ShowsRunNotice, Mode=OneWay}" />
+                    </StackPanel>
+                </controls:RunLayout.Header>
+                <controls:RunLayout.Log>
+                    <controls:LogView x:Name="Log" Lines="{x:Bind ViewModel.LogLines}" />
+                </controls:RunLayout.Log>
+            </controls:RunLayout>
+        </ScrollViewer>
+
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="ScreenStates">
+                <VisualState x:Name="S001">
+                    <VisualState.Setters>
+                        <Setter Target="IntroScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S007">
+                    <VisualState.Setters>
+                        <Setter Target="PartitionScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S002">
+                    <VisualState.Setters>
+                        <Setter Target="ImageScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S003">
+                    <VisualState.Setters>
+                        <Setter Target="ConnectScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S004">
+                    <VisualState.Setters>
+                        <Setter Target="RunScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S005">
+                    <VisualState.Setters>
+                        <Setter Target="RunScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S006">
+                    <VisualState.Setters>
+                        <Setter Target="RunScroll.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+            <VisualStateGroup x:Name="FirmwareStates">
+                <VisualState x:Name="FirmwareKnown" />
+                <VisualState x:Name="FirmwareUnknown">
+                    <VisualState.Setters>
+                        <Setter Target="FirmwareValue.Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+    </Grid>
+</Page>

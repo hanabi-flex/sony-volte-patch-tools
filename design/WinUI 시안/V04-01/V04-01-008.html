@@ -1,0 +1,35 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V04-01-008</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="고급 모드">
+ <div class="panel lpanel">
+  <div class="caption sec" style="padding:4px 12px 4px">연결 · 재부팅</div>
+  <div class="li" style="min-height:32px">기기 목록 확인</div>
+  <div class="li" style="min-height:32px">재부팅</div>
+  <div class="caption sec" style="padding:8px 12px 4px">부트로더 · 이미지</div>
+  <div class="li" style="min-height:32px">부트로더 언락 · 락</div>
+  <div class="li on" style="min-height:32px">img 파일 플래싱</div>
+  <div class="caption sec" style="padding:8px 12px 4px">EFS · VoLTE</div>
+  <div class="li" style="min-height:32px">진단 포트 개방</div>
+  <div class="li" style="min-height:32px">EFS 업로드</div>
+  <div class="li" style="min-height:32px">VoLTE 활성화 설정</div>
+  <div class="caption sec" style="padding:8px 12px 4px">파일 변환</div>
+  <div class="li" style="min-height:32px">sin → img 변환</div>
+ </div>
+ <div class="panel dpanel">
+  <div class="stephead" style="margin-bottom:4px"><span class="title">img 파일 플래싱</span><span class="sub">부트로더 · 이미지</span></div>
+  <div style="display:flex;margin-bottom:12px"><div style="width:298px;display:flex;gap:12px"><span class="sec">연결된 기기</span><span>Xperia 1 VI · Fastboot</span></div></div>
+  <div style="margin-bottom:12px">선택한 파티션에 img 파일을 순서대로 기록합니다. Fastboot 모드에서 실행합니다.</div>
+  <div class="caption sec" style="margin-bottom:4px">대상 파티션</div>
+  <div class="card" style="padding:8px 16px;margin-bottom:12px;display:grid;grid-template-columns:168px 168px 1fr;row-gap:4px"><span class="check"><span class="box on"></span>init_boot_a</span><span class="check"><span class="box on"></span>init_boot_b</span><span class="check"><span class="box"></span>직접 입력</span><span class="check"><span class="box"></span>boot_a</span><span class="check"><span class="box"></span>boot_b</span><span class="input off">vendor_boot_a</span></div>
+  <div class="caption sec" style="margin-bottom:4px">img 파일</div>
+  <div style="display:flex;gap:8px"><span class="input grow">C:\Firmware\XQ-EC72\magisk_patched-30700_ab12C.img</span><span class="btn" style="width:88px">찾아보기</span></div>
+  <div class="caption sec" style="margin-top:4px">magisk_patched-30700_ab12C.img · 8.0 MB</div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent">실행</span></div>
+ <div class="smoke"></div>
+ <div class="dialog"><div class="dc"><div class="dt">img 파일을 플래싱할까요?</div>
+  <div style="display:flex;margin-bottom:8px"><span class="sec" style="width:104px">대상 기기</span><span>Xperia 1 VI (Fastboot)</span></div>
+  <div style="display:flex;margin-bottom:8px"><span class="sec" style="width:104px">대상 파티션</span><span>init_boot_a, init_boot_b</span></div>
+  <div style="display:flex;margin-bottom:8px"><span class="sec" style="width:104px">파일</span><span>magisk_patched-30700_ab12C.img</span></div>
+  <p style="margin:12px 0 0">실행 직전에 기기와 연결 모드를 다시 확인합니다.</p></div><div class="db"><span class="btn">플래싱</span><span class="btn accent">취소</span></div></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

@@ -1,0 +1,13 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-04-023</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="3" data-done="1,2" data-locked>
+ <div class="panel wpanel"><div class="stephead"><span class="title">EFS 패치</span><span class="sub">5. VoLTE 활성화</span></div>
+  <div class="statusline"><span class="ring"></span><div>VoLTE 활성화 설정을 적용하는 중...<br>완료되면 자동으로 재부팅됩니다.</div></div>
+  <div class="log dock"><b>[명령어 실행함]</b> adb shell su -c setprop persist.dbg.ims_avail_ovr 1
+<b>[출력]</b>
+<b>[명령어 실행함]</b> adb shell su -c setprop persist.dbg.volte_avail_ovr 1
+<b>[출력]</b>
+<b>[명령어 실행함]</b> adb shell su -c setprop persist.dbg.vt_avail_ovr 1</div>
+ </div>
+ <div class="bottom"><span class="btn off">메인</span><span class="grow"></span><span class="btn">중지</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

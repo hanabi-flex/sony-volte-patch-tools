@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-02-013</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="1" data-done="1">
+ <div class="panel wpanel"><div class="stephead"><span class="title">부트로더 언락</span><span class="sub">5. 부트로더 언락</span></div>
+  <div class="statusline ok"><i data-i="ok"></i><div style="color:var(--t1)">부트로더 언락을 완료하였습니다.<br>부팅 시 부트로더 언락 경고 문구가 5초간 표시되는지 확인해 주세요. 기기 초기 설정을 마친 후 개발자 옵션과 USB 디버깅을 다시 활성화해 주세요. 루팅 단계에서 연결을 다시 확인합니다.</div></div>
+  <div class="log dock" style="top:136px"><b>[명령어 실행함]</b> adb reboot bootloader
+<b>[출력]</b>
+
+<b>[명령어 실행함]</b> fastboot devices
+<b>[출력]</b> QV71••••A2 fastboot
+
+<b>[명령어 실행함]</b> fastboot oem unlock 0x****************
+<b>[출력]</b> Unlock Success
+
+<b>[명령어 실행함]</b> fastboot reboot
+<b>[출력]</b></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn accent">다음 단계</span></div>
+</div>
+<script src="../공통/winui.js"></script>
+</body></html>

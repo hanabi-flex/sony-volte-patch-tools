@@ -1,0 +1,17 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>V03-04-020</title><link rel="stylesheet" href="../공통/winui.css"></head><body>
+<div class="win" data-page="VoLTE 패치" data-step="3" data-done="1,2">
+ <div class="panel wpanel"><div class="stephead"><span class="title">EFS 패치</span><span class="sub">4. EFS 업로드</span></div>
+  <div class="statusline ok"><i data-i="ok"></i><div style="color:var(--t1)">EFS 파일 업로드를 완료했습니다.<br>다음 버튼을 클릭하세요.<br>모뎀 데이터 백업은 공유하지 말고, 프로그램 폴더를 지우기 전에 따로 보관하세요. <span class="link">백업 폴더 열기</span></div></div>
+  <div class="abs" style="left:16px;right:16px;top:136px;display:flex;flex-direction:column;gap:12px"><div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>SIM 슬롯 1 · SKT</span><span style="display:inline-flex;align-items:center;gap:6px"><i data-i="ok" class="ok"></i>완료</span></div><div class="bar"><span style="width:100%"></span></div></div><div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>SIM 슬롯 2 · 패치 안 함</span><span class="sec">건너뜀</span></div><div class="bar"></div></div></div>
+  <div class="log abs" style="left:16px;right:16px;top:216px;bottom:16px;display:flex;flex-direction:column;justify-content:flex-end" data-scroll><div><b>[확인]</b> 진단 포트 연결 대기 중... Qualcomm HS-USB Diagnostics 포트 확인
+<b>[확인]</b> 진단 포트 인식됨: COM5
+<b>[명령어 실행함]</b> EfsTools uploadDirectory -i "SKT/sim1" -o / -v --verify
+<b>[출력]</b> Processing '…\sim1\nv\item_files\ims' ...
+<b>[출력]</b> Verifying uploaded files ...
+<b>[출력]</b> Verified 66 files, 0 different
+<b>[출력]</b> 종료 코드 0
+<b>[확인]</b> 모뎀 데이터 백업 위치: data\backup\XQ-EC72_QV71xxxxA2_20261224-143005</div><span class="scrollbar" style="top:48px;height:112px"></span></div>
+ </div>
+ <div class="bottom"><span class="btn">메인</span><span class="grow"></span><span class="btn">다시 업로드</span><span class="btn accent">다음</span></div>
+</div>
+<script src="../공통/winui.js"></script></body></html>

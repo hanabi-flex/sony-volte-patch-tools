@@ -1,0 +1,12 @@
+{
+  "change": {
+    "common.pixelims.phone.step1": {
+      "ko-KR": "Pixel IMS를 열고 Shizuku 권한을 허용하세요. 묻지 않으면 Shizuku 앱의 '탭하여 인증된 앱 관리'에서 Pixel IMS를 켜고, Pixel IMS를 닫았다가 다시 여세요.",
+      "en-US": "Open Pixel IMS and allow the Shizuku permission. If it does not ask, turn on Pixel IMS under \"Tap to manage authorized apps\" in the Shizuku app, then restart Pixel IMS.",
+      "ja-JP": "Pixel IMSを開き、Shizukuの権限を許可してください。許可を求められない場合は、Shizukuアプリの「タップで許可されたアプリを管理」でPixel IMSをオンにし、Pixel IMSを再起動してください。"
+    },
+    "common.pixelims.phone.step2": {
+      "ja-JP": "使用するすべてのSIMの「SIM の設定」画面で、「VoLTE を有効化」をオンにしてください。"
+    }
+  }
+}

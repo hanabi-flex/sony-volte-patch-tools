@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="SonyVoLTE.App.Dialogs.PathWarningDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    AutomationProperties.Name="{x:Bind Strings.Get('home.pathwarn.title'), Mode=OneWay}"
+    CloseButtonClick="OnCloseButtonClick"
+    CloseButtonText="{x:Bind Strings.Get('common.button.ok'), Mode=OneWay}"
+    DefaultButton="Close">
+    <ContentDialog.Title>
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <controls:StatusIcon
+                Margin="0,4,0,0"
+                VerticalAlignment="Top"
+                Kind="Warning"
+                Size="20" />
+            <TextBlock
+                Grid.Column="1"
+                Style="{ThemeResource SubtitleTextBlockStyle}"
+                Text="{x:Bind Strings.Get('home.pathwarn.title'), Mode=OneWay}" />
+        </Grid>
+    </ContentDialog.Title>
+    <StackPanel>
+        <TextBlock Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind Strings.Get('home.pathwarn.body'), Mode=OneWay}" />
+        <Border
+            Margin="0,12"
+            Padding="12,8"
+            Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="4">
+            <StackPanel>
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
+                    Text="{x:Bind Strings.Get('home.pathwarn.path'), Mode=OneWay}" />
+                <TextBlock
+                    IsTextSelectionEnabled="True"
+                    Style="{ThemeResource BodyTextBlockStyle}"
+                    Text="{x:Bind Path}" />
+            </StackPanel>
+        </Border>
+        <TextBlock Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind Strings.Get('home.pathwarn.advice'), Mode=OneWay}" />
+        <CheckBox x:Name="DontShowAgain" Margin="0,8,0,0">
+            <TextBlock Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind Strings.Get('home.pathwarn.dontshow'), Mode=OneWay}" />
+        </CheckBox>
+    </StackPanel>
+</ContentDialog>

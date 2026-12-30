@@ -1,0 +1,248 @@
+{
+ "version": "v0.2",
+ "screens": {
+  "V01-01-001": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-001\",\"page\":\"V01-01\",\"title\":\"홈과 기기 연결 기본 화면\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V01-01-002": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-002\",\"page\":\"V01-01\",\"title\":\"홈과 기기 연결 기기 미연결\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V01-01-003": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-003\",\"page\":\"V01-01\",\"title\":\"홈과 기기 연결 USB 디버깅 승인 대기\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V01-01-004": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-004\",\"page\":\"V01-01\",\"title\":\"홈과 기기 연결 여러 기기 선택\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V02-01-001": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-001\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 점검 결과와 설치 항목 선택\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V02-01-002": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-002\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 필수 프로그램 누락\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V02-01-003": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-003\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 관리자 권한 승인 대기\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V02-01-004": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-004\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 설치 진행\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V02-01-005": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-005\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 설치 후 재부팅 필요\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V02-01-006": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-006\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 설치 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V02-01-007": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-007\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 설치 후 재점검 결과\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-01-001": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-01-001\",\"page\":\"V03-01\",\"title\":\"패치 단계 개요 작업 단계와 선택 항목\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-02-001": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-001\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 모델과 언락 코드 입력\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-02-002": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-002\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 백업과 데이터 초기화 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-02-003": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-003\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 재부팅 후 디버깅 재승인 대기\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-03-001": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-001\",\"page\":\"V03-03\",\"title\":\"루팅 모델과 부팅 이미지 선택\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-03-002": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-002\",\"page\":\"V03-03\",\"title\":\"루팅 Magisk 설치와 이미지 패치 대기\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-03-003": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-003\",\"page\":\"V03-03\",\"title\":\"루팅 패치 이미지 선택과 기록 대상 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-04-001": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-001\",\"page\":\"V03-04\",\"title\":\"EFS와 VoLTE 적용 패치 채널과 SIM별 통신사 선택\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-04-002": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-002\",\"page\":\"V03-04\",\"title\":\"EFS와 VoLTE 적용 실험 태그 선택\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-04-003": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-003\",\"page\":\"V03-04\",\"title\":\"EFS와 VoLTE 적용 다운로드와 파일 검증\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-04-004": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-004\",\"page\":\"V03-04\",\"title\":\"EFS와 VoLTE 적용 오프라인 캐시 선택\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-04-005": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-005\",\"page\":\"V03-04\",\"title\":\"EFS와 VoLTE 적용 패치 조회 또는 다운로드 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-04-006": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-006\",\"page\":\"V03-04\",\"title\":\"EFS와 VoLTE 적용 파일 무결성 검사 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-04-007": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-007\",\"page\":\"V03-04\",\"title\":\"EFS와 VoLTE 적용 진단 포트와 루트 승인 대기\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-04-008": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-008\",\"page\":\"V03-04\",\"title\":\"EFS와 VoLTE 적용 SIM별 적용 전 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-04-009": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-009\",\"page\":\"V03-04\",\"title\":\"EFS와 VoLTE 적용 SIM별 EFS 업로드\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-04-010": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-010\",\"page\":\"V03-04\",\"title\":\"EFS와 VoLTE 적용 SIM 일부 적용\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V03-04-011": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-011\",\"page\":\"V03-04\",\"title\":\"EFS와 VoLTE 적용 재부팅 후 실제 통화 확인\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V04-01-001": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-001\",\"page\":\"V04-01\",\"title\":\"고급 모드 개별 기능 목록\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V04-01-002": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-002\",\"page\":\"V04-01\",\"title\":\"고급 모드 기능별 입력과 사전 점검\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V04-01-003": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-003\",\"page\":\"V04-01\",\"title\":\"고급 모드 개별 작업 실행 전 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V05-01-001": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-001\",\"page\":\"V05-01\",\"title\":\"복구 및 유지보수 순정 이미지 복원과 리락 및 앱 최적화 선택\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V05-01-002": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-002\",\"page\":\"V05-01\",\"title\":\"복구 및 유지보수 작업 입력과 실행 전 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V05-01-003": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-003\",\"page\":\"V05-01\",\"title\":\"복구 및 유지보수 외부 펌웨어 복구 도구 안내\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V06-01-001": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V06-01-001\",\"page\":\"V06-01\",\"title\":\"작업 기록 기록 목록\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V06-01-002": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V06-01-002\",\"page\":\"V06-01\",\"title\":\"작업 기록 기록 없음\",\"group\":\"상황별 시안\",\"view\":\"빈 결과\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V06-01-003": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V06-01-003\",\"page\":\"V06-01\",\"title\":\"작업 기록 단계별 결과와 오류 상세\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V06-01-004": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V06-01-004\",\"page\":\"V06-01\",\"title\":\"작업 기록 지원용 로그 미리보기와 내보내기\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V07-01-001": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V07-01-001\",\"page\":\"V07-01\",\"title\":\"설정과 도구 및 정보 도구 경로와 캐시 및 버전\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V07-01-002": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V07-01-002\",\"page\":\"V07-01\",\"title\":\"설정과 도구 및 정보 CLI와 스킬 설치 안내\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V08-01-001": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V08-01-001\",\"page\":\"V08-01\",\"title\":\"공통 진행과 결과 대상과 입력 사전 점검\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V08-01-002": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V08-01-002\",\"page\":\"V08-01\",\"title\":\"공통 진행과 결과 기기와 파일 및 변경 내용 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V08-01-003": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V08-01-003\",\"page\":\"V08-01\",\"title\":\"공통 진행과 결과 사용자 조작 대기\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V08-01-004": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V08-01-004\",\"page\":\"V08-01\",\"title\":\"공통 진행과 결과 실행 진행과 상세 로그\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V08-01-005": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V08-01-005\",\"page\":\"V08-01\",\"title\":\"공통 진행과 결과 연결 중단 또는 작업 오류\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V08-01-006": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V08-01-006\",\"page\":\"V08-01\",\"title\":\"공통 진행과 결과 일부 적용과 재시도 안내\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  },
+  "V08-01-007": {
+   "image": null,
+   "svg": null,
+   "meta": "{\"id\":\"V08-01-007\",\"page\":\"V08-01\",\"title\":\"공통 진행과 결과 완료 항목과 미확인 항목\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"planned\",\"width\":null,\"height\":null,\"image\":null,\"doc\":\"design/화면 목록.md\"}"
+  }
+ },
+ "protectedFiles": {
+  "design/STYLE_GUIDE.md": "c3e12b5f46334244006fa75443bd48d19221ba1f628b9756983f46b076512b2d"
+ }
+}

@@ -1,0 +1,14 @@
+{
+  "change": {
+    "common.driver.uac": {
+      "ko-KR": "관리자 권한 승인 대기 중...\n기기에 Windows 기본 드라이버를 연결합니다. UAC 창에서 예를 선택해 주세요.\nSmartScreen 경고 창이 먼저 나오면 추가 정보 > 실행을 선택해 주세요.",
+      "en-US": "Waiting for administrator approval...\nThe built-in Windows driver will be bound to the device. Select Yes in the UAC window.\nIf a SmartScreen warning appears first, select More info > Run anyway.",
+      "ja-JP": "管理者権限の承認を待機中...\nデバイスにWindows標準のドライバーを割り当てます。UACウィンドウで「はい」を選択してください。\nSmartScreenの警告画面が先に表示された場合は、詳細情報 > 実行を選択してください。"
+    },
+    "deps.install.uac": {
+      "ko-KR": "관리자 권한 승인 대기 중... SmartScreen 경고 창이 먼저 나오면 추가 정보 > 실행을, UAC 창에서는 예를 선택해 주세요.",
+      "en-US": "Waiting for administrator approval... If a SmartScreen warning appears first, select More info > Run anyway. In the UAC window, select Yes.",
+      "ja-JP": "管理者権限の承認を待機中... SmartScreenの警告画面が先に表示された場合は詳細情報 > 実行を、UACウィンドウでは「はい」を選択してください。"
+    }
+  }
+}

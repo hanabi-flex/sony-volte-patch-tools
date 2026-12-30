@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="SonyVoLTE.App.StepResultRowView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:SonyVoLTE.App.Controls"
+    MinHeight="32"
+    IsTabStop="False">
+    <Grid ColumnSpacing="16">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="States">
+                <VisualState x:Name="Done" />
+                <VisualState x:Name="Partial">
+                    <VisualState.Setters>
+                        <Setter Target="Icon.Kind" Value="Warning" />
+                        <Setter Target="Icon.Visibility" Value="Visible" />
+                        <Setter Target="ValueText.Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Failed">
+                    <VisualState.Setters>
+                        <Setter Target="Icon.Kind" Value="Failed" />
+                        <Setter Target="Icon.Visibility" Value="Visible" />
+                        <Setter Target="ValueText.Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Skipped">
+                    <VisualState.Setters>
+                        <Setter Target="ValueText.Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Todo">
+                    <VisualState.Setters>
+                        <Setter Target="ValueText.Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock
+            x:Name="NameText"
+            VerticalAlignment="Center"
+            LineHeight="20"
+            Style="{ThemeResource BodyTextBlockStyle}" />
+        <Grid
+            Grid.Column="1"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center"
+            ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <controls:StatusIcon
+                x:Name="Icon"
+                Height="20"
+                VerticalAlignment="Top"
+                Size="14"
+                Visibility="Collapsed" />
+            <TextBlock
+                x:Name="ValueText"
+                Grid.Column="1"
+                LineHeight="20"
+                Style="{ThemeResource BodyTextBlockStyle}"
+                TextAlignment="Right" />
+        </Grid>
+    </Grid>
+</UserControl>

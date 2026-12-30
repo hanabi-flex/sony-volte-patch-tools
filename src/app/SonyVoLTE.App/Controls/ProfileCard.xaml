@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="SonyVoLTE.App.Controls.ProfileCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:SonyVoLTE.App.Controls"
+    xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
+    IsTabStop="False"
+    SizeChanged="OnSizeChanged"
+    TabFocusNavigation="Local">
+    <UserControl.Resources>
+        <Style
+            x:Key="FieldNameStyle"
+            BasedOn="{StaticResource CaptionTextBlockStyle}"
+            TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Setter Property="LineHeight" Value="16" />
+        </Style>
+        <Style
+            x:Key="FieldValueStyle"
+            BasedOn="{StaticResource BodyLargeTextBlockStyle}"
+            TargetType="TextBlock">
+            <Setter Property="LineHeight" Value="24" />
+            <Setter Property="TextTrimming" Value="None" />
+        </Style>
+    </UserControl.Resources>
+
+    <Border
+        x:Name="Card"
+        Padding="12,16,12,10"
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="8">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="Layouts">
+                <VisualState x:Name="Vertical" />
+                <VisualState x:Name="Horizontal">
+                    <VisualState.Setters>
+                        <Setter Target="Card.Padding" Value="16,12,16,12" />
+                        <Setter Target="Root.ColumnSpacing" Value="16" />
+                        <Setter Target="SideColumn.Width" Value="264" />
+                        <Setter Target="FieldsPanel.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="FieldsPanel.Margin" Value="0,16,0,0" />
+                        <Setter Target="FieldsPanel.Spacing" Value="12" />
+                        <Setter Target="ActionPanel.(Grid.Row)" Value="2" />
+                        <Setter Target="ActionPanel.(Grid.Column)" Value="1" />
+                        <Setter Target="ActionPanel.(Grid.ColumnSpan)" Value="1" />
+                        <Setter Target="ActionPanel.Margin" Value="0,16,0,0" />
+                        <Setter Target="StatusRow.(Grid.Row)" Value="4" />
+                        <Setter Target="StatusRow.Margin" Value="0,12,0,0" />
+                        <Setter Target="StatusReserve.Visibility" Value="Collapsed" />
+                        <Setter Target="RepoPanel.Visibility" Value="Collapsed" />
+                        <Setter Target="TopRepoLink.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="HorizontalNarrow">
+                    <VisualState.Setters>
+                        <Setter Target="Card.Padding" Value="16,12,16,12" />
+                        <Setter Target="Root.ColumnSpacing" Value="12" />
+                        <Setter Target="SideColumn.Width" Value="Auto" />
+                        <Setter Target="FieldsPanel.Margin" Value="0,16,0,0" />
+                        <Setter Target="FieldsPanel.Spacing" Value="12" />
+                        <Setter Target="ActionPanel.(Grid.Row)" Value="3" />
+                        <Setter Target="ActionPanel.Margin" Value="0,12,0,0" />
+                        <Setter Target="StatusRow.(Grid.Row)" Value="4" />
+                        <Setter Target="StatusRow.Margin" Value="0,12,0,0" />
+                        <Setter Target="StatusReserve.Visibility" Value="Collapsed" />
+                        <Setter Target="RepoPanel.Visibility" Value="Collapsed" />
+                        <Setter Target="TopRepoLink.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <Grid x:Name="Root">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="SideColumn" Width="0" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock
+                AutomationProperties.HeadingLevel="Level3"
+                LineHeight="28"
+                Style="{ThemeResource SubtitleTextBlockStyle}"
+                Text="{x:Bind Strings.Get('common.profile.title'), Mode=OneWay}"
+                TextTrimming="None" />
+            <Grid
+                x:Name="TopRepoLink"
+                Grid.Column="1"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Visibility="Collapsed">
+                <local:ExternalLink
+                    Address="{x:Bind ViewModel.RepositoryAddress, Mode=OneWay}"
+                    AddressToolTip="{x:Bind ViewModel.RepositoryAddress.AbsoluteUri, Mode=OneWay}"
+                    Appearance="SmallLink"
+                    TextKey="common.profile.repo" />
+            </Grid>
+            <TextBlock
+                Grid.Row="1"
+                Grid.ColumnSpan="2"
+                Margin="0,4,0,0"
+                Style="{StaticResource FieldNameStyle}"
+                Text="{x:Bind Strings.Get('common.profile.desc'), Mode=OneWay}" />
+
+            <StackPanel
+                x:Name="FieldsPanel"
+                Grid.Row="2"
+                Grid.ColumnSpan="2"
+                Margin="0,8,0,0"
+                Spacing="8">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FieldNameStyle}" Text="{x:Bind Strings.Get('common.profile.current'), Mode=OneWay}" />
+                    <Grid Background="Transparent" ToolTipService.ToolTip="{x:Bind ViewModel.CurrentDetail, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <local:StatusIcon
+                            Margin="0,4,6,0"
+                            VerticalAlignment="Top"
+                            Kind="Failed"
+                            Visibility="{x:Bind ViewModel.IsCurrentDamaged, Mode=OneWay}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource FieldValueStyle}" Text="{x:Bind ViewModel.CurrentText, Mode=OneWay}" />
+                    </Grid>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FieldNameStyle}" Text="{x:Bind Strings.Get('common.profile.latest'), Mode=OneWay}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <local:StatusIcon
+                            Margin="0,4,8,0"
+                            VerticalAlignment="Top"
+                            Kind="Running"
+                            Visibility="{x:Bind ViewModel.IsQuerying, Mode=OneWay}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource FieldValueStyle}" Text="{x:Bind ViewModel.LatestText, Mode=OneWay}" />
+                    </Grid>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FieldNameStyle}" Text="{x:Bind Strings.Get('common.profile.updated'), Mode=OneWay}" />
+                    <TextBlock Style="{StaticResource FieldValueStyle}" Text="{x:Bind ViewModel.UpdatedText, Mode=OneWay}" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- 문구가 바뀌어도 아래 버튼이 움직이지 않게 세 줄을 잡아 두고, 넘치면 상태 줄만 스크롤한다. -->
+            <Grid
+                x:Name="StatusRow"
+                Grid.Row="3"
+                Grid.ColumnSpan="2"
+                MinHeight="20"
+                Margin="0,4,0,0">
+                <TextBlock
+                    x:Name="StatusReserve"
+                    AutomationProperties.AccessibilityView="Raw"
+                    IsHitTestVisible="False"
+                    LineHeight="20"
+                    Opacity="0"
+                    SizeChanged="OnReserveSizeChanged"
+                    Style="{ThemeResource BodyTextBlockStyle}">
+                    <Run Text="0" /><LineBreak /><Run Text="0" /><LineBreak /><Run Text="0" />
+                </TextBlock>
+                <ScrollViewer
+                    x:Name="StatusScroller"
+                    VerticalAlignment="Top"
+                    IsTabStop="False"
+                    SizeChanged="OnStatusSizeChanged"
+                    VerticalScrollBarVisibility="Auto">
+                    <Grid
+                        x:Name="StatusBox"
+                        ColumnSpacing="8"
+                        SizeChanged="OnStatusSizeChanged">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <local:StatusIcon x:Name="StatusGlyph" Margin="0,2,0,0" VerticalAlignment="Top" />
+                        <StackPanel x:Name="StatusTexts" Grid.Column="1">
+                            <TextBlock
+                                x:Name="StatusLabel"
+                                AutomationProperties.LiveSetting="Polite"
+                                LineHeight="20"
+                                Style="{ThemeResource BodyTextBlockStyle}" />
+                            <TextBlock
+                                x:Name="StatusDetailLabel"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource FieldNameStyle}" />
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+
+            <StackPanel
+                x:Name="ActionPanel"
+                Grid.Row="4"
+                Grid.ColumnSpan="2"
+                Margin="0,8,0,0">
+                <TextBlock Style="{StaticResource FieldNameStyle}" Text="{x:Bind Strings.Get('common.profile.channel'), Mode=OneWay}" />
+                <toolkit:Segmented
+                    x:Name="ChannelSelector"
+                    Margin="0,4,0,0"
+                    AutomationProperties.Name="{x:Bind Strings.Get('common.profile.channel'), Mode=OneWay}"
+                    IsEnabled="{x:Bind ViewModel.CanSelectChannel, Mode=OneWay}"
+                    SelectionChanged="OnChannelSelected"
+                    Style="{StaticResource ChoiceStyle}">
+                    <toolkit:SegmentedItem Content="{x:Bind Strings.Get('common.profile.channel.stable'), Mode=OneWay}" />
+                    <toolkit:SegmentedItem Content="{x:Bind Strings.Get('common.profile.channel.lab'), Mode=OneWay}" />
+                </toolkit:Segmented>
+                <Button
+                    MinHeight="36"
+                    Margin="0,8,0,0"
+                    HorizontalAlignment="Stretch"
+                    x:Name="CheckButton"
+                    AllowFocusWhenDisabled="True"
+                    AutomationProperties.Name="{x:Bind Strings.Get('common.profile.check'), Mode=OneWay}"
+                    Command="{x:Bind ViewModel.CheckCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="16" Glyph="&#xE72C;" IsTextScaleFactorEnabled="False" />
+                        <TextBlock Text="{x:Bind Strings.Get('common.profile.check'), Mode=OneWay}" />
+                    </StackPanel>
+                </Button>
+                <Grid MinHeight="36" Margin="0,8,0,0">
+                    <Button
+                        x:Name="UpdateButton"
+                        Style="{StaticResource AccentButtonStyle}"
+                        MinHeight="36"
+                        HorizontalAlignment="Stretch"
+                        AutomationProperties.Name="{x:Bind Strings.Get('common.profile.update'), Mode=OneWay}"
+                        Command="{x:Bind ViewModel.UpdateCommand}"
+                        Visibility="{x:Bind Unless(ViewModel.IsUpdating), Mode=OneWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="16" Glyph="&#xE896;" IsTextScaleFactorEnabled="False" />
+                            <TextBlock Text="{x:Bind Strings.Get('common.profile.update'), Mode=OneWay}" />
+                        </StackPanel>
+                    </Button>
+                    <Grid ColumnSpacing="4" Visibility="{x:Bind ViewModel.IsUpdating, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="6">
+                            <TextBlock
+                                x:Name="StageLabel"
+                                AutomationProperties.LiveSetting="Polite"
+                                LineHeight="20"
+                                Style="{ThemeResource BodyTextBlockStyle}" />
+                            <ProgressBar
+                                AutomationProperties.Name="{x:Bind ViewModel.StageText, Mode=OneWay}"
+                                Maximum="1"
+                                Value="{x:Bind ViewModel.Progress, Mode=OneWay}" />
+                        </StackPanel>
+                        <local:IconButton
+                            x:Name="CancelButton"
+                            AllowFocusWhenDisabled="True"
+                            Grid.Column="1"
+                            Command="{x:Bind ViewModel.CancelUpdateCommand}"
+                            Glyph="&#xE711;"
+                            Label="{x:Bind Strings.Get('common.profile.updating.cancel'), Mode=OneWay}" />
+                    </Grid>
+                </Grid>
+            </StackPanel>
+
+            <StackPanel
+                x:Name="RepoPanel"
+                Grid.Row="5"
+                Grid.ColumnSpan="2"
+                Margin="0,8,0,0">
+                <TextBlock Style="{StaticResource FieldNameStyle}" Text="{x:Bind Strings.Get('common.profile.repo'), Mode=OneWay}" />
+                <local:ExternalLink
+                    Address="{x:Bind ViewModel.RepositoryAddress, Mode=OneWay}"
+                    AddressToolTip="{x:Bind ViewModel.RepositoryAddress.AbsoluteUri, Mode=OneWay}"
+                    Appearance="SmallLink"
+                    Text="{x:Bind ViewModel.Repository, Mode=OneWay}" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>
