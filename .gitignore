@@ -16,6 +16,7 @@ TestResults/
 
 # 정리 도구가 만드는 드라이버 백업과 기록
 /src/cleanup/정리 백업*/
+/src/cleanup/Cleanup backup*/
 
 # 개인 설정
 .vs/

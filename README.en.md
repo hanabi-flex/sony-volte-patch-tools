@@ -37,6 +37,7 @@ So far, we have verified the process only on the Xperia 1 VIII: rooting, EFS pat
 
 - [Download page](https://cafe.naver.com/x1smart/618260) (Sony user community on Naver Cafe, in Korean)
 - [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases): program files for each released version. Versions with `-dev` in the version number are for testing.
+- [Changelog](CHANGELOG.en.md): changes in each version
 - [User guide](docs/guide/usage.en.md): preparation, installation, VoLTE patch steps and troubleshooting
 - [Asking for help](docs/guide/usage.en.md#asking-for-help): where to ask and which file to attach
 - [CLI user guide](docs/guide/cli.en.md)

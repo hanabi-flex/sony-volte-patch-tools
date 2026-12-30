@@ -63,6 +63,8 @@ def write_repository(repository: Path) -> None:
         "NOTICE.txt": "Copyright (C) 2026 hanabi-flex",
         "THIRD-PARTY-NOTICES.txt": "Notices: licenses\\A-LICENSE.txt",
         "licenses/A-LICENSE.txt": "a",
+        "src/cleanup/cleanup-legacy.ps1": "cleanup",
+        "src/cleanup/이전 도구 정리.bat": "start",
         "src/app/Directory.Build.props": f"<Project>\n<Version>{VERSION}</Version>\n</Project>\n",
         "src/defaults.json": json.dumps({"settings": SETTINGS}),
         "src/engine/pyproject.toml": '[project]\nversion = "1.0.dev1"  # 1.0-dev1\n',
@@ -181,7 +183,10 @@ class ReleaseTest(unittest.TestCase):
 
         archive = self.output / f"SonyVoLTE-{VERSION}.zip"
         listed = self.output / f"{archive.name}.sha256.txt"
-        self.assertEqual({path.name for path in self.output.iterdir()}, {archive.name, listed.name})
+        cleanup = f"SonyVoLTE-{VERSION}-cleanup.zip"
+        self.assertEqual(
+            {path.name for path in self.output.iterdir()}, {archive.name, listed.name, cleanup, f"{cleanup}.sha256.txt"}
+        )
         content = archive.read_bytes()
         checksum = hashlib.sha256(content).hexdigest()
         self.assertEqual(listed.read_bytes(), f"{checksum}  {archive.name}\n".encode())
@@ -197,10 +202,37 @@ class ReleaseTest(unittest.TestCase):
         with zipfile.ZipFile(archive) as package:
             self.assertEqual({name: package.read(name) for name in package.namelist()}, expected)
 
+    def test_cleanup_package(self):
+        write(self.repository / ".gitignore", "/build/\n/src/cleanup/정리 백업*/\n")
+        self.commit()
+        write(self.repository / "src/cleanup/정리 백업 20261231-000000/정리 기록.txt", USER)
+        text = self.make()
+        archive = self.output / f"SonyVoLTE-{VERSION}-cleanup.zip"
+        checksum = prepare.digest(archive)
+        self.assertIn(checksum, text)
+        self.assertEqual((self.output / f"{archive.name}.sha256.txt").read_bytes(), f"{checksum}  {archive.name}\n".encode())
+        with zipfile.ZipFile(archive) as package:
+            self.assertEqual(
+                {name: package.read(name) for name in package.namelist()},
+                {
+                    "SonyVoLTE-Cleanup/LICENSE": b"license",
+                    "SonyVoLTE-Cleanup/cleanup-legacy.ps1": b"cleanup",
+                    "SonyVoLTE-Cleanup/이전 도구 정리.bat": b"start",
+                },
+            )
+
+    def test_cleanup_problems(self):
+        write(self.repository / "src/cleanup/cleanup-legacy.ps1", f"C:\\Users\\{USER}\\x")
+        self.commit()
+        self.assert_refused("이 PC의 정보(사용자 이름)가 들어 있습니다: cleanup-legacy.ps1")
+        (self.repository / "src/cleanup/cleanup-legacy.ps1").unlink()
+        self.commit()
+        self.assert_refused("파일이 없습니다: src/cleanup/cleanup-legacy.ps1")
+
     def test_read_only_files(self):
         os.chmod(self.app / "LICENSE", stat.S_IREAD)
         self.make()
-        self.assertEqual(len(list(self.output.iterdir())), 2)
+        self.assertEqual(len(list(self.output.iterdir())), 4)
 
     def test_uncommitted_changes(self):
         write(self.repository / "LICENSE", "new")

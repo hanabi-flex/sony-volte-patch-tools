@@ -185,7 +185,7 @@ try {
     Assert ($phrases.Count -gt 50) '안내문에서 앱의 문구를 읽음'
     foreach ($phrase in $phrases) { Assert ($words.Contains($phrase)) "안내문의 문구가 앱에 있음: $phrase" }
     foreach ($match in [regex]::Matches($patchGuide, 'href="#([^"]+)"')) { Assert ($patchGuide.Contains("id=`"$($match.Groups[1].Value)`"")) "안내문의 링크: $($match.Value)" }
-    Assert ([IO.File]::ReadAllText($legacyPath).Contains('"드라이버: $($drivers.Count)개 (')) '정리 도구가 드라이버의 수를 알리는 형식'
+    Assert ([IO.File]::ReadAllText($legacyPath).Contains('"드라이버: $($drivers.Count)개"')) '정리 도구가 드라이버의 수를 알리는 형식'
 
     # ── 시험 도구
 

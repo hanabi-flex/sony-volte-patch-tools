@@ -45,7 +45,7 @@ function Get-DataFile([string]$Folder, [string]$Pattern) {
     Get-ChildItem -LiteralPath $Folder -File | Where-Object { $_.Name -cmatch $Pattern } | Sort-Object Name
 }
 
-# PowerShell이 붙인 머리글에는 실행하고 승인한 계정의 이름이 있어 본문만 넣는다.
+# 이전 판의 정리 도구가 남긴 기록에는 PowerShell의 머리글이 있다. 머리글에는 실행하고 승인한 계정의 이름이 있어 본문만 넣는다.
 function Select-RecordBody([string]$Text) { [regex]::Replace($Text, '\A\s*\*{20,}\r?\n(?s:.*?)\r?\n\*{20,}\r?\n', '') }
 
 # 폴더와 이름을 정해 둔 글 파일만 넣는다. data\backup과 data\work는 파일의 이름과 크기만 적고, data\output은 보지 않는다.
@@ -61,9 +61,8 @@ function Add-AppFile {
         Add-File "stock/$((++$number)).json" $file.FullName
     }
     $number = 0
-    foreach ($folder in Get-ChildItem -LiteralPath $Root -Directory -Filter '정리 백업 *' | Sort-Object Name) {
-        $record = Join-Path $folder.FullName '정리 기록.txt'
-        if (Test-Path -LiteralPath $record) { Add-File "cleanup/$((++$number)).txt" $record { param($text) Select-RecordBody $text } }
+    foreach ($folder in Get-ChildItem -LiteralPath $Root -Directory | Where-Object { $_.Name -match '^(정리 백업|Cleanup backup) ' } | Sort-Object Name) {
+        foreach ($record in Get-DataFile $folder.FullName '^(정리 기록|Cleanup log)\.txt$') { Add-File "cleanup/$((++$number)).txt" $record.FullName { param($text) Select-RecordBody $text } }
     }
     if (!(Test-Path -LiteralPath $Data)) { $null = $Notes.Add('앱의 data 폴더가 없습니다. 앱을 실행한 적이 없거나 다른 폴더에서 실행했습니다.') }
     $bundle = Join-Path $Root 'bundle.json'

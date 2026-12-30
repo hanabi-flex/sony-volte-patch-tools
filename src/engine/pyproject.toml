@@ -1,6 +1,6 @@
 [project]
 name = "sonyvolte"
-version = "1.0.dev1"  # sonyvolte.__version__(1.0-dev1)의 Python 표기
+version = "1.0.dev2"  # sonyvolte.__version__(1.0-dev2)의 Python 표기
 description = "SONY VoLTE Patch Tools의 작업 엔진과 CLI"
 requires-python = ">=3.12"
 dependencies = []

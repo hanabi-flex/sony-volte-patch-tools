@@ -302,7 +302,7 @@ function Test-Pc {
         foreach ($line in & (Join-Path $Root 'cleanup-legacy.ps1') -List *>&1) {
             $line = "$line".Trim()
             if ($line) { Write-Line "  $line" }
-            if ($line -match '^드라이버: [1-9]') { $script:HasLegacyDriver = $true }
+            if ($line -match '^(드라이버|Drivers): [1-9]') { $script:HasLegacyDriver = $true }
         }
     }
     catch { $script:Problems++; Write-Line "  찾지 못함: $($_.Exception.Message)" Yellow }

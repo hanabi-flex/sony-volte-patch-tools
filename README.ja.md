@@ -37,6 +37,7 @@ Sony Xperiaにパッチを適用し、韓国の通信事業者(SKT、KT、LG U+)
 
 - [ダウンロードページ](https://cafe.naver.com/x1smart/618260)(Sonyユーザーコミュニティ、韓国語)
 - [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases): リリースしたバージョンごとのプログラムファイル。バージョンに`-dev`が付いているものはテスト用です。
+- [変更履歴](CHANGELOG.ja.md): バージョンごとの変更点
 - [使用ガイド](docs/guide/usage.ja.md): 準備、インストール、VoLTEパッチの方法、困ったときの対処方法
 - [サポートの依頼](docs/guide/usage.ja.md#サポートを依頼する): 問い合わせ先と添付するファイル
 - [CLIの使用ガイド](docs/guide/cli.ja.md)

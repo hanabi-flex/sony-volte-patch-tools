@@ -37,6 +37,7 @@ Sony Xperia에서 SKT, KT, LG U+의 VoLTE를 사용할 수 있도록 패치하�
 
 - [다운로드 페이지](https://cafe.naver.com/x1smart/618260)(소니 사용자모임 카페)
 - [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases): 배포한 버전별 프로그램 파일. 버전에 `-dev`가 붙은 것은 시험용입니다.
+- [변경 사항](CHANGELOG.md): 버전별로 달라진 점
 - [사용 안내](docs/guide/usage.md): 준비, 설치, VoLTE 패치 방법과 문제 해결
 - [도움 요청](docs/guide/usage.md#도움-요청하기): 문의할 곳과 첨부할 파일
 - [CLI 사용 안내](docs/guide/cli.md)

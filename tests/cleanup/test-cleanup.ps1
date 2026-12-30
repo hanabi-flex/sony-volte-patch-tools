@@ -1,16 +1,18 @@
 ﻿<# cleanup-legacy.ps1의 시험. 실제 드라이버, 프로그램과 시스템 PATH는 바꾸지 않는다. Windows PowerShell 5.1로 실행한다. #>
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\..\src\cleanup\cleanup-legacy.ps1') -LoadOnly
+$Korean = $true
 
 $root = Join-Path ([IO.Path]::GetTempPath()) ('cleanup-test-' + [guid]::NewGuid().ToString('N'))
 $key = 'HKCU:\Software\SonyVoLTECleanupTest'
-$script:calls = @(); $script:mode = ''; $script:count = 0; $script:bad = 0
+$script:calls = @(); $script:mode = ''; $script:lock = $null; $script:count = 0; $script:bad = 0
 function Assert($Condition, [string]$Name) {
     $script:count++
     if (!$Condition) { $script:bad++; Write-Host "FAIL $Name" -ForegroundColor Red }
 }
 function Invoke-Tool([string]$File, [string[]]$Arguments) {
     $script:calls += , (@([IO.Path]::GetFileName($File)) + $Arguments)
+    if ($script:mode -eq 'locks-log' -and !$script:lock) { $script:lock = [IO.File]::Open($LogFile, 'Open', 'Read', 'Read') }
     if ($Arguments[0] -eq '/export-driver') {
         if ($script:mode -eq 'export-fails') { return 5 }
         Set-Content -LiteralPath (Join-Path $Arguments[2] 'x.inf') 'x'
@@ -18,6 +20,7 @@ function Invoke-Tool([string]$File, [string[]]$Arguments) {
     if ($Arguments[0] -eq '/delete-driver') {
         if ($script:mode -eq 'delete-fails') { return 5 }
         Remove-Item -LiteralPath (Join-Path $InfFolder $Arguments[1])
+        if ($script:mode -eq 'tool-throws') { throw '실행하지 못함' }
         return 3010
     }
     if ($script:mode -eq 'program-fails') { return 1603 }
@@ -54,6 +57,17 @@ try {
         Set-Content -LiteralPath (Join-Path $InfFolder 'usb.inf') 'driver 1'
         $script:calls = @()
     }
+    # 장치 기록: oem2는 지금 연결한 장치, oem3은 전에 연결한 장치가 쓴다.
+    New-Item "$key\Class\{a}\0001", "$key\Class\{a}\0002", "$key\Enum\USB\VID_1\1", "$key\Enum\USB\VID_1\2", "$key\Enum\USB\VID_1\3" -Force | Out-Null
+    $DeviceKey = "$key\Enum"; $ClassKey = "$key\Class"
+    Set-ItemProperty "$key\Class\{a}\0001" InfPath 'oem2.inf'; Set-ItemProperty "$key\Class\{a}\0002" InfPath 'OEM3.inf'
+    foreach ($n in 1, 2) { Set-ItemProperty "$key\Enum\USB\VID_1\$n" Driver "{a}\000$n" }
+    Set-ItemProperty "$key\Enum\USB\VID_1\2" DeviceDesc '@oem3.inf,%name%;Other phone;(1.0,x)'
+    New-Item "$key\Enum\USB\VID_2\1" -Force | Out-Null
+    Set-ItemProperty "$key\Enum\USB\VID_2\1" Driver '{a}\0002'; Set-ItemProperty "$key\Enum\USB\VID_2\1" FriendlyName 'Cable; 2'
+    New-Item "$key\Enum\USB\VID_2\Id9" -Force | Out-Null
+    Set-ItemProperty "$key\Enum\USB\VID_2\Id9" Driver '{a}\0002'; Set-ItemProperty "$key\Enum\USB\VID_2\Id9" FriendlyName '@oem3.inf,%name%;'
+
     Reset-Inf
     foreach ($n in 1..3) { $LegacyInf[(Get-Sha256 (Join-Path $InfFolder "oem$n.inf"))] = "legacy$n.inf" }
 
@@ -61,6 +75,7 @@ try {
     $found = @(Find-LegacyDriver)
     Assert (($found.Name -join ',') -eq 'oem1.inf,oem2.inf,oem3.inf') '이전 도구의 드라이버만 찾음'
     Assert ($found[1].Device -eq 'Used device' -and !$found[0].Device) '사용 중인 드라이버를 구분'
+    Assert ($found[2].Known -eq 'Cable; 2, Id9, Other phone' -and !$found[2].Device -and !$found[0].Known) '연결하지 않은 장치의 드라이버를 구분'
     $targets = @($found | Where-Object { !$_.Device })
 
     $result = Remove-LegacyDriver $targets $backup
@@ -74,6 +89,9 @@ try {
     Reset-Inf; $script:mode = 'delete-fails'
     $result = Remove-LegacyDriver $targets $backup
     Assert ($result.Removed -eq 0 -and $result.Failed.Count -eq 2) '지우지 못한 드라이버를 알림'
+    Reset-Inf; $script:mode = 'tool-throws'
+    $result = Remove-LegacyDriver $targets $backup
+    Assert ($result.Failed.Count -eq 2 -and $script:calls.Count -eq 4) '도구를 실행하지 못해도 나머지를 계속함'
     Reset-Inf; $script:mode = ''; Set-Content "$InfFolder\oem1.inf" 'another driver'
     $result = Remove-LegacyDriver $targets $backup
     Assert ($result.Removed -eq 1 -and (Test-Path "$InfFolder\oem1.inf")) '번호를 다른 드라이버가 쓰면 지우지 않음'
@@ -118,10 +136,10 @@ try {
     Remove-Item $AdbFolder -Recurse
 
     # PATH: 해당 항목만 빼고 형식과 나머지 순서를 지킨다.
-    New-Item $key -Force | Out-Null; $EnvironmentKey = $key
+    $EnvironmentKey = $key
     $value = "%SystemRoot%\system32;$AdbFolder;C:\adb2;`"$AdbFolder\`";D:\x y"
     Set-ItemProperty -LiteralPath $key -Name Path -Value $value -Type ExpandString
-    Remove-AdbFromPath $backup
+    Assert ((Remove-AdbFromPath $backup) -eq "$backup\시스템 PATH.txt") '이전 PATH를 적은 파일을 알림'
     Assert ((Get-SystemPath) -eq '%SystemRoot%\system32;C:\adb2;D:\x y') 'PATH에서 ADB만 뺌'
     Assert ((Get-Item $key).GetValueKind('Path') -eq 'ExpandString') 'PATH의 형식 유지'
     Assert ((Get-Content "$backup\시스템 PATH.txt" -Encoding UTF8) -eq $value) '이전 PATH 백업'
@@ -138,7 +156,7 @@ try {
     $bundle = P 'Python 3.12.4 (64-bit)' '"C:\Package Cache\py.exe" /uninstall /quiet' 'x'
     $picked = @(Select-Program ($parts + $bundle) '^Python 3\.12\.4 \(64-bit\)$' '^Python 3\.12\.4 .+ \(64-bit\)$')
     $script:calls = @(); $result = Remove-Program $picked
-    Assert ($script:calls.Count -eq 1 -and ($script:calls[0] -join '|') -eq 'py.exe|/uninstall|/quiet' -and !$result.Failed) '묶음 설치 프로그램으로 제거'
+    Assert ($script:calls.Count -eq 1 -and ($script:calls[0] -join '|') -eq 'py.exe|/uninstall|/quiet|/norestart' -and !$result.Failed) '묶음 설치 프로그램으로 제거'
     $script:calls = @(); Remove-Program @($parts[0]) | Out-Null
     Assert (($script:calls[0] -join '|') -eq ('msiexec.exe|/x|' + $guid + '1}|/qn|/norestart')) '구성 요소는 msiexec로 제거'
     $script:mode = 'program-fails'
@@ -159,25 +177,90 @@ try {
         $script:asked = @(); $script:answers = $Answers
         Start-Cleanup -BackupRoot $root *>&1 | Out-String
     }
-    $text = Invoke-Flow 'n', '', 'x', 'N'
-    Assert (!$script:calls -and $script:asked.Count -eq 4 -and (Test-Path "$AdbFolder\adb.exe") -and !(Test-Path "$root\정리 백업*")) '모두 거절하면 바꾸지 않음'
-    $text = Invoke-Flow 'y', 'n', 'n', 'n'
+    $text = Invoke-Flow 'n', '', '', 'x', 'N'
+    Assert (!$script:calls -and $script:asked.Count -eq 5 -and (Test-Path "$AdbFolder\adb.exe") -and !(Test-Path "$root\정리 백업*")) '모두 거절하면 바꾸지 않음'
+    Assert ($text -match 'legacy3\.inf - Cable; 2, Id9, Other phone' -and $script:asked[1] -match '연결하지 않은 기기') '연결하지 않은 기기의 이름을 보이고 따로 물음'
+    $text = Invoke-Flow 'y', 'n', 'n', 'n', 'n'
+    Assert ($script:calls.Count -eq 2 -and (Test-Path "$InfFolder\oem3.inf")) '연결하지 않은 기기의 드라이버를 남길 수 있음'
+    Start-Sleep -Seconds 1
+    $text = Invoke-Flow 'y', 'y', 'n', 'n', 'n'
     Assert (@($script:calls | Where-Object { $_[0] -ne 'pnputil.exe' }).Count -eq 0 -and $script:calls.Count -eq 4 -and (Test-Path "$AdbFolder\adb.exe") -and (Get-SystemPath) -like '*adb') '드라이버만 제거'
     Start-Sleep -Seconds 1
-    $text = Invoke-Flow 'Y', 'Y', 'Y', 'ㅛ'
+    $text = Invoke-Flow 'Y', 'Y', 'Y', 'Y', 'ㅛ'
     Assert ((($script:calls | ForEach-Object { $_[0] } | Where-Object { $_ -ne 'pnputil.exe' }) -join ',') -eq 'dotnet.exe,py.exe' -and (Get-SystemPath) -eq 'C:\x' -and !(Test-Path $AdbFolder)) '모두 제거'
-    Assert ($text -match '선택한 항목을 모두 제거' -and $text -match '다시 시작해야') '결과와 재부팅 안내'
+    Assert ($text -match '선택한 항목을 모두 제거' -and $text -match '다시 시작해야' -and $text -replace '\r?\n' -match '바꾸기 전의 시스템 PATH: .+\\시스템 PATH\.txt') '결과, 이전 PATH와 재부팅 안내'
+    $record = Get-ChildItem "$root\정리 백업*\정리 기록.txt" | Sort-Object LastWriteTime | Select-Object -Last 1
+    $log = [IO.File]::ReadAllText($record.FullName)
+    Assert ($log -match 'oem1\.inf' -and $log -match '모두 제거했습니다' -and $log -match '<정리 도구 폴더>\\정리 백업' -and $log -notmatch [regex]::Escape($root) -and $log -notmatch [regex]::Escape($env:USERPROFILE) -and $log -notmatch [regex]::Escape($env:COMPUTERNAME)) '기록에 사용자 폴더와 컴퓨터 이름이 없음'
     New-Item -ItemType Directory $AdbFolder | Out-Null
     Start-Sleep -Seconds 1
     $script:mode = 'program-missing'
-    $text = Invoke-Flow 'N', 'N', 'Y', 'Y'
+    $text = Invoke-Flow 'N', 'N', 'N', 'Y', 'Y'
     Assert ((($script:calls | ForEach-Object { $_[0] } | Select-Object -Last 2) -join ',') -eq 'dotnet.exe,py.exe' -and $text -match '제거하지 못한 항목' -and $text -match '제거 프로그램을 실행하지 못했습니다') '제거 프로그램이 없어도 나머지를 계속함'
     Start-Sleep -Seconds 1
     $script:running = @([pscustomobject]@{ Name = 'python.exe'; ProcessId = 1 }); $script:mode = 'delete-fails'
-    $text = Invoke-Flow 'Y', 'N', 'N'
-    Assert ($script:asked.Count -eq 3 -and $text -match '실행 중이라 제거하지 않습니다' -and $text -match '제거하지 못한 항목') '사용 중인 Python과 실패를 알림'
+    $text = Invoke-Flow 'Y', 'N', 'N', 'N'
+    Assert ($script:asked.Count -eq 4 -and $text -match '실행 중이라 제거하지 않습니다' -and $text -match '제거하지 못한 항목') '사용 중인 Python과 실패를 알림'
     $script:calls = @(); $text = Start-Cleanup -List -BackupRoot $root *>&1 | Out-String
     Assert (!$script:calls -and $text -match '바꾼 것은 없습니다') '목록만 보기'
+    Assert ($text -match '(?m)^드라이버: 3개') '시험 도구가 읽는 줄의 모양'
+
+    # 사용자가 넣은 다른 버전의 ADB는 이전 도구와 같은 파일이 섞여 있어도 폴더와 PATH를 남긴다.
+    $script:running = @(); $script:mode = ''
+    $LegacyAdb['mke2fs.conf'] = $hashes['mke2fs.conf']; Set-Content "$AdbFolder\mke2fs.conf" 'same'; $LegacyAdb['mke2fs.conf'] = Get-Sha256 "$AdbFolder\mke2fs.conf"
+    $adbHash = $LegacyAdb['adb.exe']; $LegacyAdb['adb.exe'] = 'other'
+    Start-Sleep -Seconds 1
+    $text = Invoke-Flow 'Y', 'Y', 'Y', 'Y'
+    Assert ($script:asked.Count -eq 4 -and !($script:asked -match 'ADB') -and $text -match '다른 버전의 ADB가 있어') '다른 버전의 ADB는 묻지 않음'
+    Assert ((Get-SystemPath) -eq "C:\x;$AdbFolder" -and (Test-Path "$AdbFolder\mke2fs.conf") -and (Test-Path "$AdbFolder\adb.exe")) '다른 버전의 ADB와 PATH를 남김'
+    $LegacyAdb['adb.exe'] = $adbHash; $LegacyAdb['mke2fs.conf'] = $hashes['mke2fs.conf']
+
+    # 화면 언어가 한국어가 아니면 모두 영어로 보이고 영어로 묻는다.
+    $Korean = $false
+    Start-Sleep -Seconds 1
+    $text = Invoke-Flow 'Y', 'Y', 'Y', 'Y', 'Y'
+    Assert ("$text $($script:asked)" -notmatch '[가-힣]' -and $text -match 'All selected items were removed' -and $script:asked.Count -eq 5) "영어로 보임: $text"
+    Assert (@(Get-ChildItem "$root\Cleanup backup*\*" | Where-Object { $_.Name -in 'Cleanup log.txt', 'System PATH.txt' }).Count -eq 2) '백업 폴더와 파일의 이름도 영어'
+    Reset-Inf; Assert ((Start-Cleanup -List -BackupRoot $root *>&1 | Out-String) -match '(?m)^Drivers: 3') '시험 도구가 읽는 줄의 모양(영어)'
+    $Korean = $true
+
+    # 기록 파일이 잠겨 있거나 ADB 폴더를 다른 프로그램이 쓰고 있어도 나머지를 끝내고 되돌리는 방법을 알린다.
+    New-Item -ItemType Directory $AdbFolder -Force | Out-Null; Remove-Item "$AdbFolder\*"
+    $holder = Start-Process -FilePath "$root\fake.exe" -WorkingDirectory $AdbFolder -WindowStyle Hidden -PassThru; $script:processes += $holder
+    $script:mode = 'locks-log'; Start-Sleep -Seconds 1
+    $text = Invoke-Flow 'Y', 'Y', 'Y', 'Y', 'Y'
+    if ($script:lock) { $script:lock.Dispose() }
+    Assert ($script:lock -and $text -match '드라이버 2개를 제거했습니다' -and $text -match 'pnputil /add-driver') '기록하지 못해도 계속함'
+    Assert ((Test-Path $AdbFolder) -and $text -match '제거하지 못한 항목' -and (Get-SystemPath) -eq 'C:\x' -and $script:calls[-1][0] -eq 'py.exe') 'ADB 폴더를 지우지 못해도 계속함'
+    $holder.Kill(); $holder.WaitForExit(); $script:mode = ''
+
+    # 배치 파일: 관리자 권한으로 다시 실행한 것은 자신을 다시 부르지 않고, 폴더 이름에 특수 문자가 있어도 실행된다.
+    $folder = Join-Path $root "a & b^ (1) 100% [x] 한글's"
+    New-Item -ItemType Directory -Path $folder | Out-Null
+    $bat = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\..\src\cleanup\이전 도구 정리.bat'))
+    Assert ($bat -notmatch '[^\x00-\x7f]' -and $bat -notmatch '(?<!\r)\n') '배치 파일은 ASCII와 CRLF'
+    # 권한 확인은 항상 실패하게 하고, 관리자 권한 창은 띄우지 않는다.
+    $bat = $bat.Replace('"%SystemRoot%\System32\fltmc.exe"', 'cmd /c exit 1').Replace(' -Verb RunAs', ' -NoNewWindow -Wait')
+    [IO.File]::WriteAllText("$folder\정리.bat", $bat)
+    [IO.File]::WriteAllText("$folder\cleanup-legacy.ps1", 'param([switch]$List) Add-Content -LiteralPath "$PSScriptRoot\ran.txt" "List=$List $([bool](Get-Command Get-FileHash -ErrorAction SilentlyContinue))"')
+    $modules = $env:PSModulePath
+    try {
+        $env:PSModulePath = $root
+        foreach ($argument in '', '/list') {
+            $start = New-Object Diagnostics.ProcessStartInfo "$env:SystemRoot\System32\cmd.exe", "/s /c `"`"$folder\정리.bat`" $argument`""
+            $start.UseShellExecute = $false; $start.RedirectStandardInput = $true; $start.RedirectStandardOutput = $true
+            $process = [Diagnostics.Process]::Start($start); $process.StandardInput.Close(); $script:processes += $process
+            $null = $process.StandardOutput.ReadToEndAsync(); Assert ($process.WaitForExit(30000)) "배치 파일이 끝남: $argument"
+        }
+    }
+    finally { $env:PSModulePath = $modules }
+    $ran = if (Test-Path -LiteralPath "$folder\ran.txt") { @(Get-Content -LiteralPath "$folder\ran.txt") -join ',' }
+    Assert ($ran -eq 'List=False True,List=True True') "배치 파일이 한 번씩 실행함: $ran"
+    # 관리자 권한 창에서 거절하면 창을 바로 닫지 않고 오류를 보인다.
+    [IO.File]::WriteAllText("$root\거절.bat", $bat.Replace('$env:SystemRoot\System32\cmd.exe', '$env:SystemRoot\none.exe'))
+    Set-Content "$root\cleanup-legacy.ps1" ''
+    $output = cmd /d /c "echo. | `"$root\거절.bat`" 2>&1" | Out-String
+    Assert ($output -match 'Start-Process' -and $output -match '\. \. \.') "거절하면 창을 닫지 않음: $output"
 }
 finally {
     foreach ($process in $script:processes) { if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() } }

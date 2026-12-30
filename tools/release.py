@@ -4,7 +4,8 @@
     build/python/3.12.16/python.exe -B -X utf8 tools/release.py build/release/1.0-dev1
 
 배포할 커밋에서 새로 만든 build/app이 있어야 한다. 순서는 docs/구현 안내.md의 '버전과 배포'에 있다. 받은 폴더에
-SonyVoLTE-<버전>.zip과 SHA-256을 적은 파일을 만든다. ZIP에는 SonyVoLTE 폴더 하나만 있고 그 안에 앱만 든다.
+SonyVoLTE-<버전>.zip, 이전 도구 정리를 담은 SonyVoLTE-<버전>-cleanup.zip과 각각의 SHA-256을 적은 파일을 만든다. 앱의 ZIP에는
+SonyVoLTE 폴더 하나만 있고 그 안에 앱만 든다.
 build/app은 고치지 않으며, 앱 폴더의 data(설정, 작업 기록, 모뎀 백업)와 PDB는 넣지 않는다. 문제가 하나라도 있으면 모두
 적고 ZIP을 만들지 않는다. C# 소스와 앱의 DLL이 맞는지는 알 수 없으므로 앱은 반드시 새로 게시한다.
 """
@@ -29,6 +30,9 @@ import prepare  # noqa: E402
 from sonyvolte import apk, drivers, tools, winapi  # noqa: E402
 
 TOP = "SonyVoLTE"
+# 이전 도구 정리는 앱과 따로 받게 한다. src/cleanup에는 이 PC에서 정리한 백업이 남아 있을 수 있어 파일을 하나씩 정한다.
+CLEANUP = "SonyVoLTE-Cleanup"
+CLEANUP_FILES = ("src/cleanup/이전 도구 정리.bat", "src/cleanup/cleanup-legacy.ps1", "LICENSE")
 # 앱에 적힌 저장소 주소와 저작권의 공개 계정. PC의 사용자 이름이 이 안에 들어 있어도 문제로 보지 않는다.
 ACCOUNT = "hanabi-flex"
 
@@ -116,25 +120,42 @@ def make(app: Path, output: Path) -> None:
         prepare.copy_app(app, staged)
         stop_if(uncommitted + find_problems(staged))
         version = source_versions()[0]
-        archive = output / f"{TOP}-{version}.zip"
-        # 확인을 마치기 전에 끝나면 ZIP으로 보이지 않게 한다.
-        partial = output / f"{archive.name}.partial"
-        prepare.pack(staged, partial)
-        stop_if(find_archive_problems(partial, staged))
-        remove(staged)
-        checksum = prepare.digest(partial)
-        (output / f"{archive.name}.sha256.txt").write_text(f"{checksum}  {archive.name}\n", "utf-8", newline="\n")
-        partial.rename(archive)
+        archives = [pack(staged, output / f"{TOP}-{version}.zip"), make_cleanup(output, version)]
     except BaseException:
         remove(output)
         raise
 
-    size = archive.stat().st_size
-    print(f"압축 파일: {archive}")
     print(f"커밋: {commit}")
     print(f"버전: {version}")
-    print(f"크기: {size:,}바이트({size / 1024 / 1024:.1f} MB)")
-    print(f"SHA-256: {checksum}")
+    for archive in archives:
+        size = archive.stat().st_size
+        print(f"압축 파일: {archive}")
+        print(f"크기: {size:,}바이트({size / 1024 / 1024:.1f} MB)")
+        print(f"SHA-256: {prepare.digest(archive)}")
+
+
+def make_cleanup(output: Path, version: str) -> Path:
+    staged = output / CLEANUP
+    staged.mkdir()
+    for name in CLEANUP_FILES:
+        source = prepare.REPOSITORY / name
+        stop_if([] if source.is_file() else [f"파일이 없습니다: {name}"])
+        shutil.copyfile(source, staged / source.name)
+    stop_if([f"이 PC의 정보({', '.join(labels)})가 들어 있습니다: {name}" for name, labels in prepare.find_leaks(staged, ACCOUNT)])
+    return pack(staged, output / f"{TOP}-{version}-cleanup.zip")
+
+
+def pack(staged: Path, archive: Path) -> Path:
+    """확인한 폴더를 압축하고 SHA-256 파일을 만든 뒤 폴더를 지운다."""
+    # 확인을 마치기 전에 끝나면 ZIP으로 보이지 않게 한다.
+    partial = archive.with_name(f"{archive.name}.partial")
+    prepare.pack(staged, partial)
+    stop_if(find_archive_problems(partial, staged))
+    remove(staged)
+    listed = archive.with_name(f"{archive.name}.sha256.txt")
+    listed.write_text(f"{prepare.digest(partial)}  {archive.name}\n", "utf-8", newline="\n")
+    partial.rename(archive)
+    return archive
 
 
 def remove(folder: Path) -> None:

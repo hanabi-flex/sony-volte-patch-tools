@@ -50,7 +50,7 @@ So far, we have verified the process only on the Xperia 1 VIII: rooting, EFS pat
 
 ## Installation
 
-1. Download the zip file from the [download page](https://cafe.naver.com/x1smart/618260) (Korean) or [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases). Versions with `-dev` in the version number are for testing.
+1. Download the zip file from the [download page](https://cafe.naver.com/x1smart/618260) (Korean) or [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases). Versions with `-dev` in the version number are for testing. The file whose name ends in `-cleanup.zip` is a [tool for cleaning up after the old tool](#if-you-used-the-old-tool), so you do not need it to install this program.
 
    To see the SHA-256 of the file, run the command below in PowerShell. Change the file name to that of the file you downloaded, and check that the result matches the value given where you downloaded it. Uppercase and lowercase letters do not matter.
 
@@ -70,6 +70,30 @@ So far, we have verified the process only on the Xperia 1 VIII: rooting, EFS pat
 > If **Smart App Control** is turned on in Windows 11, it blocks the program from running. This is because the program is not digitally signed, and Smart App Control has no setting to allow individual programs. You can check its status in **Windows Security > App & browser control**. Turning it off also stops it from blocking other unsigned programs, and on some Windows versions you may have to reset the PC to turn it on again. Decide for yourself whether to turn it off.
 
 There is no separate installation process. Settings, task history and modem data backups are saved in the `data` folder inside the program folder.
+
+### If you used the old tool
+
+A PC on which you used the old tool (sony-volte v0.1) may still have the drivers and programs it installed. You can leave them. To remove them, download the file whose name ends in `-cleanup.zip` from [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases). **After removal, the old tool no longer works.** If you decide to remove them, do it before you install the required programs of this program.
+
+1. Check and extract the downloaded file in the same way as in steps 1 to 3 above.
+2. Disconnect the Xperia from the PC. Drivers of connected devices are not removed.
+3. Run `이전 도구 정리.bat`. When the User Account Control (UAC) prompt appears, select **Yes**.
+4. Check the items it found and enter `Y` only for the items you want to remove. If another program or device uses an item, or you are not sure, enter `N`.
+5. When it finishes, restart the PC.
+
+The tool can remove the following:
+
+- Drivers whose contents are identical to the files of the old tool. It asks separately about drivers that no device uses and drivers of devices that are not connected now. You cannot choose drivers one by one.
+- The old tool's ADB in `C:\adb` and its entry in the system PATH. If a different version of ADB is there, it is kept.
+- .NET SDK 5.0.408, Python 3.12.4 and QPST 2.7.496
+
+The Sony flash mode driver may also be removed. If newflasher cannot find the device later, enter `Y` at the first question of newflasher to create the driver installer, then install it.
+
+Before removing drivers, the tool backs them up to a folder whose name starts with `Cleanup backup` (`정리 백업` if the tool is shown in Korean), in the same folder as the batch file. To restore them, replace `<backup folder>` in the command below with the path of that folder and run it in a terminal opened as administrator. ADB and programs are not backed up.
+
+```powershell
+pnputil /add-driver "<backup folder>\Driver\*.inf" /subdirs /install
+```
 
 ## How to use
 

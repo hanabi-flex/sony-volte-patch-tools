@@ -18,7 +18,7 @@ body:
     attributes:
       label: "プログラムのバージョン"
       description: "設定のバージョン情報で確認できます。プログラムが起動しない場合は、ダウンロードしたzipファイルの名前で確認してください。"
-      placeholder: "1.0-dev1"
+      placeholder: "1.0-dev2"
     validations:
       required: true
   - type: dropdown

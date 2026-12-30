@@ -12,9 +12,11 @@ $ErrorActionPreference = 'Stop'
 $AdbFolder = 'C:\adb'
 $InfFolder = Join-Path $env:windir 'INF'
 $EnvironmentKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
+$DeviceKey = 'HKLM:\SYSTEM\CurrentControlSet\Enum'
+$ClassKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class'
 $UninstallKeys = @(
-    'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
-    'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
+    'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'
 )
 
 # 이전 도구의 Driver 폴더에 있는 INF.
@@ -224,8 +226,28 @@ $LegacyAdb = @{
     'sqlite3.exe' = '5c39f4b5e0032d8d95df295ac5436c81e0275cf9b04ee5590223684d1ba339d9'
 }
 
+# 화면 언어가 한국어가 아니면 영어로 보인다. 다른 언어의 Windows 콘솔에는 한글 글꼴이 없을 수 있다.
+$Korean = (Get-UICulture).Name -like 'ko*'
+function Select-Text([string]$Ko, [string]$En) { if ($Korean) { $Ko } else { $En } }
+
+# 화면에 보이고 기록 파일이 있으면 함께 적는다. 기록에는 이 도구의 폴더와 사용자 폴더의 이름을 남기지 않는다.
+$LogFile = ''; $LogRoot = ''
+function Write-Text([string]$Ko, [string]$En, [string]$Color) {
+    $text = Select-Text $Ko $En
+    if ($Color) { Write-Host $text -ForegroundColor $Color } else { Write-Host $text }
+    if (!$LogFile) { return }
+    $line = $text.Replace($LogRoot, (Select-Text '<정리 도구 폴더>' '<cleanup tool folder>')) -replace '(?i)([a-z]:\\Users\\)[^\\"]+', '$1***'
+    # 백신이 파일을 잠그는 등 기록하지 못해도 제거를 계속한다.
+    try { Add-Content -LiteralPath $LogFile -Value $line -Encoding UTF8 } catch { }
+}
+
 function Get-Sha256([string]$Path) {
     (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+
+function Test-Administrator {
+    $user = New-Object Security.Principal.WindowsPrincipal ([Security.Principal.WindowsIdentity]::GetCurrent())
+    $user.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 }
 
 # 외부 프로그램을 실행하고 종료 코드를 돌려준다. 시험에서 바꿔 끼운다.
@@ -238,19 +260,42 @@ function Invoke-Tool([string]$File, [string[]]$Arguments) {
 # 지금 연결된 장치가 쓰는 드라이버의 이름(oem*.inf).
 function Get-DriverInUse {
     $devices = @(Get-CimInstance Win32_PnPSignedDriver | Where-Object { $_.InfName })
-    if (!$devices) { throw '연결된 장치의 드라이버를 읽지 못했습니다.' }
+    if (!$devices) { throw (Select-Text '연결된 장치의 드라이버를 읽지 못했습니다.' 'Could not read the drivers of the connected devices.') }
     $inUse = @{}
     foreach ($device in $devices) { $inUse[$device.InfName.ToLowerInvariant()] = [string]$device.DeviceName }
     $inUse
 }
 
+# 연결한 적이 있는 모든 장치가 쓰는 드라이버와 장치 이름. 지금 연결하지 않은 장치는 위의 목록에 없다.
+function Get-KnownDevice {
+    $known = @{}
+    foreach ($key in Get-ChildItem -Path "$DeviceKey\*\*\*" -ErrorAction SilentlyContinue) {
+        $driver = [string]$key.GetValue('Driver')
+        if (!$driver) { continue }
+        $class = Get-Item -LiteralPath "$ClassKey\$driver" -ErrorAction SilentlyContinue
+        $inf = if ($class) { [string]$class.GetValue('InfPath') } else { '' }
+        if (!$inf) { continue }
+        $name = [string]$key.GetValue('FriendlyName')
+        if (!$name) { $name = [string]$key.GetValue('DeviceDesc') }
+        $inf = $inf.ToLowerInvariant()
+        if (!$known.ContainsKey($inf)) { $known[$inf] = @() }
+        # 이름은 '@oem1.inf,%번역 이름%;이름'으로 적혀 있을 수 있고 뒤에 ';(인수)'가 더 붙기도 한다.
+        $name = $name -replace '^@[^;]*;' -replace ';\([^;]*\)$'
+        if (!$name) { $name = $key.PSChildName }
+        $known[$inf] = @($known[$inf]) + $name | Sort-Object -Unique
+    }
+    $known
+}
+
+# Device는 지금 연결된 장치, Known은 전에 연결한 장치의 이름이다.
 function Find-LegacyDriver {
     $inUse = Get-DriverInUse
+    $known = Get-KnownDevice
     foreach ($file in Get-ChildItem -LiteralPath $InfFolder -Filter 'oem*.inf') {
         $original = $LegacyInf[(Get-Sha256 $file.FullName)]
         if ($original) {
             $name = $file.Name.ToLowerInvariant()
-            [pscustomobject]@{ Name = $name; Original = $original; Device = $inUse[$name] }
+            [pscustomobject]@{ Name = $name; Original = $original; Device = $inUse[$name]; Known = $known[$name] -join ', ' }
         }
     }
 }
@@ -274,14 +319,14 @@ function Get-SystemPath {
 }
 
 function Get-InstalledProgram {
-    foreach ($item in Get-ItemProperty $UninstallKeys -ErrorAction SilentlyContinue) {
-        $names = $item.PSObject.Properties.Name
-        if ($names -contains 'DisplayName') {
+    foreach ($key in Get-ChildItem -LiteralPath $UninstallKeys -ErrorAction SilentlyContinue) {
+        $name = [string]$key.GetValue('DisplayName')
+        if ($name) {
             [pscustomobject]@{
-                Name    = [string]$item.DisplayName
-                Version = $(if ($names -contains 'DisplayVersion') { [string]$item.DisplayVersion } else { '' })
-                Quiet   = $(if ($names -contains 'QuietUninstallString') { [string]$item.QuietUninstallString } else { '' })
-                Id      = $item.PSChildName
+                Name    = $name
+                Version = [string]$key.GetValue('DisplayVersion')
+                Quiet   = [string]$key.GetValue('QuietUninstallString')
+                Id      = $key.PSChildName
             }
         }
     }
@@ -302,26 +347,31 @@ function Find-RunningPython {
 
 function Remove-LegacyDriver($Drivers, [string]$Backup) {
     $pnputil = Join-Path $env:windir 'System32\pnputil.exe'
+    $changed = Select-Text '목록을 만든 뒤 바뀌었습니다' 'changed after the list was made'
     $result = @{ Removed = 0; Failed = @(); Reboot = $false }
     foreach ($driver in $Drivers) {
         $path = Join-Path $InfFolder $driver.Name
-        Write-Host "  $($driver.Name) ($($driver.Original))"
-        # 목록을 만든 뒤 같은 번호를 다른 드라이버가 쓰게 됐으면 지우지 않는다.
-        if (!(Test-Path -LiteralPath $path) -or $LegacyInf[(Get-Sha256 $path)] -ne $driver.Original) {
-            $result.Failed += "$($driver.Name): 목록을 만든 뒤 바뀌었습니다"
-            continue
+        Write-Text "  $($driver.Name) ($($driver.Original))" "  $($driver.Name) ($($driver.Original))"
+        try {
+            # 목록을 만든 뒤 같은 번호를 다른 드라이버가 쓰게 됐으면 지우지 않는다.
+            if (!(Test-Path -LiteralPath $path) -or $LegacyInf[(Get-Sha256 $path)] -ne $driver.Original) {
+                $result.Failed += "$($driver.Name): $changed"
+                continue
+            }
+            $folder = Join-Path $Backup $driver.Name.Replace('.inf', '')
+            New-Item -ItemType Directory -Path $folder -Force | Out-Null
+            $code = Invoke-Tool $pnputil @('/export-driver', $driver.Name, $folder)
+            if ($code -ne 0 -or !(Get-ChildItem -LiteralPath $folder -Recurse -Filter '*.inf')) {
+                $result.Failed += "$($driver.Name): " + (Select-Text "백업하지 못해 지우지 않았습니다 (종료 코드 $code)" "not removed because the backup failed (exit code $code)")
+                continue
+            }
+            $code = Invoke-Tool $pnputil @('/delete-driver', $driver.Name, '/uninstall')
+            if ($code -in 3010, 1641) { $result.Reboot = $true }
+            if (Test-Path -LiteralPath $path) { $result.Failed += "$($driver.Name): " + (Select-Text "지우지 못했습니다 (종료 코드 $code)" "could not be removed (exit code $code)") }
+            else { $result.Removed++ }
         }
-        $folder = Join-Path $Backup $driver.Name.Replace('.inf', '')
-        New-Item -ItemType Directory -Path $folder -Force | Out-Null
-        $code = Invoke-Tool $pnputil @('/export-driver', $driver.Name, $folder)
-        if ($code -ne 0 -or !(Get-ChildItem -LiteralPath $folder -Recurse -Filter '*.inf')) {
-            $result.Failed += "$($driver.Name): 백업하지 못해 지우지 않았습니다 (종료 코드 $code)"
-            continue
-        }
-        $code = Invoke-Tool $pnputil @('/delete-driver', $driver.Name, '/uninstall')
-        if ($code -in 3010, 1641) { $result.Reboot = $true }
-        if (Test-Path -LiteralPath $path) { $result.Failed += "$($driver.Name): 지우지 못했습니다 (종료 코드 $code)" }
-        else { $result.Removed++ }
+        # 하나가 실패해도 나머지를 계속하고, 끝에서 백업과 되돌리는 방법을 알린다.
+        catch { $result.Failed += "$($driver.Name): $($_.Exception.Message)" }
     }
     $result
 }
@@ -342,7 +392,7 @@ function Remove-LegacyAdb($Files) {
         try {
             # 목록을 만든 뒤 바뀐 파일은 지우지 않는다.
             if (!(Test-Path -LiteralPath $file -PathType Leaf) -or (Get-Sha256 $file) -ne $LegacyAdb[(Split-Path -Leaf $file)]) {
-                $failed += "${file}: 목록을 만든 뒤 바뀌었습니다"
+                $failed += "${file}: " + (Select-Text '목록을 만든 뒤 바뀌었습니다' 'changed after the list was made')
                 continue
             }
             Remove-Item -LiteralPath $file -Force
@@ -350,115 +400,154 @@ function Remove-LegacyAdb($Files) {
         catch { $failed += "${file}: $($_.Exception.Message)" }
     }
     # 사용자가 넣은 다른 파일이 있으면 폴더를 남긴다.
-    if ((Test-Path -LiteralPath $AdbFolder) -and !(Get-ChildItem -LiteralPath $AdbFolder -Force)) { Remove-Item -LiteralPath $AdbFolder }
+    # 이 폴더에서 연 명령 프롬프트가 있으면 지울 수 없다.
+    try { if ((Test-Path -LiteralPath $AdbFolder) -and !(Get-ChildItem -LiteralPath $AdbFolder -Force)) { Remove-Item -LiteralPath $AdbFolder } }
+    catch { $failed += "${AdbFolder}: $($_.Exception.Message)" }
     $failed
 }
 
-# 실행 중인 프로그램에는 알리지 않는다. 바뀐 PATH는 PC를 다시 시작한 뒤 쓰인다.
+# 실행 중인 프로그램에는 알리지 않는다. 바뀐 PATH는 PC를 다시 시작한 뒤 쓰인다. 바꿨으면 이전 값을 적은 파일을 돌려준다.
 function Remove-AdbFromPath([string]$Backup) {
     $before = Get-SystemPath
     $after = Split-SystemPath $before
     if ($after -eq $before) { return }
-    if (!$after) { throw '시스템 PATH를 읽지 못해 바꾸지 않았습니다.' }
-    Set-Content -LiteralPath (Join-Path $Backup '시스템 PATH.txt') -Value $before -Encoding UTF8
+    if (!$after) { throw (Select-Text '시스템 PATH를 읽지 못해 바꾸지 않았습니다.' 'The system PATH could not be read, so it was not changed.') }
+    $saved = Join-Path $Backup (Select-Text '시스템 PATH.txt' 'System PATH.txt')
+    Set-Content -LiteralPath $saved -Value $before -Encoding UTF8
     $kind = (Get-Item -LiteralPath $EnvironmentKey).GetValueKind('Path')
     Set-ItemProperty -LiteralPath $EnvironmentKey -Name Path -Value $after -Type $kind
+    $saved
 }
 
 function Remove-Program($Programs) {
     $result = @{ Failed = @(); Reboot = $false }
     foreach ($program in $Programs) {
-        Write-Host "  $($program.Name)"
+        Write-Text "  $($program.Name)" "  $($program.Name)"
         try {
-            if ($program.Quiet -match '^"([^"]+)"\s*(.*)$') { $code = Invoke-Tool $Matches[1] @($Matches[2] -split '\s+' | Where-Object { $_ }) }
+            # /quiet만 주면 묶음 설치 프로그램이 묻지 않고 PC를 다시 시작할 수 있다.
+            if ($program.Quiet -match '^"([^"]+)"\s*(.*)$') { $code = Invoke-Tool $Matches[1] (@($Matches[2] -split '\s+' | Where-Object { $_ }) + '/norestart') }
             else { $code = Invoke-Tool (Join-Path $env:windir 'System32\msiexec.exe') @('/x', $program.Id, '/qn', '/norestart') }
         }
         catch {
             # Windows의 설치 캐시를 지운 PC에는 제거 프로그램이 없다. 나머지 항목은 계속한다.
-            $result.Failed += "$($program.Name): 제거 프로그램을 실행하지 못했습니다. Windows 설정의 앱 목록에서 제거해 주세요. ($($_.Exception.Message))"
+            $reason = Select-Text '제거 프로그램을 실행하지 못했습니다. Windows 설정의 앱 목록에서 제거해 주세요.' 'the uninstaller could not be started. Remove it from the app list in Windows Settings.'
+            $result.Failed += "$($program.Name): $reason ($($_.Exception.Message))"
             continue
         }
         if ($code -in 3010, 1641) { $result.Reboot = $true }
-        elseif ($code -notin 0, 1605) { $result.Failed += "$($program.Name): 종료 코드 $code" }
+        elseif ($code -notin 0, 1605) { $result.Failed += "$($program.Name): " + (Select-Text "종료 코드 $code" "exit code $code") }
     }
     $result
 }
 
-function Confirm-Yes([string]$Question) {
-    (Read-Host "$Question (Y/N)").Trim() -in 'Y', 'ㅛ'
+function Confirm-Yes([string]$Ko, [string]$En) {
+    (Read-Host "$(Select-Text $Ko $En) (Y/N)").Trim() -in 'Y', 'ㅛ'
 }
 
 function Start-Cleanup([switch]$List, [string]$BackupRoot) {
-    Write-Host "`n이전 도구가 설치한 항목을 찾고 있습니다...`n"
+    Write-Text "`n이전 도구가 설치한 항목을 찾고 있습니다...`n" "`nLooking for items installed by the old tool...`n"
     $drivers = @(Find-LegacyDriver | Sort-Object { [int]($_.Name -replace '\D') })
-    $removable = @($drivers | Where-Object { !$_.Device })
     $kept = @($drivers | Where-Object { $_.Device })
+    $unplugged = @($drivers | Where-Object { !$_.Device -and $_.Known })
+    $unused = @($drivers | Where-Object { !$_.Device -and !$_.Known })
     $adb = @(Find-LegacyAdb)
     $path = Get-SystemPath
     $inPath = (Split-SystemPath $path) -ne $path
+    # 사용자가 다른 버전의 ADB를 같은 폴더에 넣었으면 버전이 달라도 내용이 같은 파일이 있을 수 있다. 폴더와 PATH를 모두 남긴다.
+    $adbExe = Join-Path $AdbFolder 'adb.exe'
+    $ownAdb = (Test-Path -LiteralPath $adbExe) -and $adb -notcontains $adbExe
     $programs = @(Get-InstalledProgram)
     $dotnet = @(Select-Program $programs '^Microsoft \.NET SDK 5\.0\.408 \(x64\)$' '')
     $python = @(Select-Program $programs '^Python 3\.12\.4 \(64-bit\)$' '^Python 3\.12\.4 .+ \(64-bit\)$')
     $qpst = @($programs | Where-Object { $_.Name -eq 'QPST 2.7' -and $_.Version -eq '2.7.496.1' })
     $running = @(if ($python) { Find-RunningPython })
+    $installed = Select-Text '설치됨' 'installed'; $missing = Select-Text '없음' 'not found'
 
-    Write-Host "드라이버: $($drivers.Count)개 (제거할 수 있음 $($removable.Count)개, 지금 사용 중 $($kept.Count)개)"
-    if ($removable) { Write-Host ('  ' + (($removable.Original | Sort-Object -Unique) -join ', ')) }
-    foreach ($driver in $kept) { Write-Host "  사용 중이라 남김: $($driver.Name) ($($driver.Original)) - $($driver.Device)" -ForegroundColor Yellow }
-    Write-Host "ADB: $AdbFolder 의 파일 $($adb.Count)개, 시스템 PATH $(if ($inPath) { '등록됨' } else { '등록 안 됨' })"
-    Write-Host ".NET SDK 5.0.408: $(if ($dotnet) { '설치됨' } else { '없음' })"
-    Write-Host "Python 3.12.4: $(if ($python) { '설치됨' } else { '없음' })"
-    foreach ($process in $running) { Write-Host "  실행 중: $($process.Name) (PID $($process.ProcessId))" -ForegroundColor Yellow }
-    Write-Host "QPST 2.7.496: $(if ($qpst) { '설치됨' } else { '없음' })"
-    if ($List) { Write-Host "`n목록만 확인했습니다. 바꾼 것은 없습니다."; return }
-
-    if (!($removable -or $adb -or $inPath -or $dotnet -or $python -or $qpst)) { Write-Host "`n제거할 항목이 없습니다."; return }
-
-    Write-Host "`n제거할 항목을 하나씩 묻습니다. Y를 입력한 항목만 제거합니다."
-    Write-Host '다른 프로그램이 같은 드라이버나 Python, .NET을 사용하고 있으면 그 프로그램이 동작하지 않을 수 있습니다.'
-    Write-Host "Xperia를 PC에서 분리한 후 진행해 주세요. 연결된 기기의 드라이버는 사용 중으로 보고 남깁니다.`n"
-    $doDrivers = $removable -and (Confirm-Yes "드라이버 $($removable.Count)개를 제거할까요?")
-    $doAdb = ($adb -or $inPath) -and (Confirm-Yes 'ADB를 제거할까요? 실행 중인 ADB 서버도 종료합니다.')
-    $doDotnet = $dotnet -and (Confirm-Yes '.NET SDK 5.0.408을 제거할까요?')
-    $doPython = $false
-    if ($running) { Write-Host 'Python 3.12.4를 사용하는 프로그램이 실행 중이라 제거하지 않습니다. 종료한 후 다시 실행해 주세요.' -ForegroundColor Yellow }
-    elseif ($python) { $doPython = Confirm-Yes 'Python 3.12.4를 제거할까요? 이 Python에 설치한 패키지는 사용할 수 없게 됩니다.' }
-    $doQpst = $qpst -and (Confirm-Yes 'QPST를 제거할까요? 이전 도구의 폴더에 있던 프로그램이며 직접 설치했을 수 있습니다.')
-    if (!($doDrivers -or $doAdb -or $doDotnet -or $doPython -or $doQpst)) { Write-Host "`n선택한 항목이 없어 끝냅니다."; return }
-
-    $backup = Join-Path $BackupRoot ('정리 백업 ' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-    New-Item -ItemType Directory -Path $backup | Out-Null
-    Start-Transcript -LiteralPath (Join-Path $backup '정리 기록.txt') | Out-Null
-    $failed = @(); $reboot = $false
-    try {
-        if ($doDrivers) {
-            Write-Host "`n드라이버를 백업하고 제거합니다."
-            $result = Remove-LegacyDriver $removable (Join-Path $backup 'Driver')
-            $failed += $result.Failed; $reboot = $reboot -or $result.Reboot
-            Write-Host "드라이버 $($result.Removed)개를 제거했습니다."
-        }
-        if ($doAdb) {
-            Write-Host "`nADB를 제거합니다."
-            $failed += @(Remove-LegacyAdb $adb)
-            try { Remove-AdbFromPath $backup } catch { $failed += "시스템 PATH: $($_.Exception.Message)" }
-            if (Test-Path -LiteralPath $AdbFolder) { Write-Host "$AdbFolder 에 다른 파일이 있어 폴더를 남겼습니다." }
-        }
-        foreach ($item in @(if ($doDotnet) { , $dotnet }; if ($doPython) { , $python }; if ($doQpst) { , $qpst })) {
-            Write-Host "`n프로그램을 제거합니다. 몇 분 걸릴 수 있습니다."
-            $result = Remove-Program $item
-            $failed += $result.Failed; $reboot = $reboot -or $result.Reboot
-        }
+    Write-Text "드라이버: $($drivers.Count)개" "Drivers: $($drivers.Count)"
+    if ($unused) {
+        $names = ($unused.Original | Sort-Object -Unique) -join ', '
+        Write-Text "  사용하는 기기가 없음 $($unused.Count)개: $names" "  Not used by any device ($($unused.Count)): $names"
     }
-    finally { Stop-Transcript | Out-Null }
+    if ($unplugged) {
+        Write-Text "  지금 연결하지 않은 기기의 드라이버 $($unplugged.Count)개:" "  Drivers of devices that are not connected now ($($unplugged.Count)):"
+        foreach ($driver in $unplugged) { Write-Text "    $($driver.Original) - $($driver.Known)" "    $($driver.Original) - $($driver.Known)" }
+    }
+    foreach ($driver in $kept) { Write-Text "  사용 중이라 남김: $($driver.Original) - $($driver.Device)" "  Kept because it is in use: $($driver.Original) - $($driver.Device)" Yellow }
+    if ($ownAdb) { Write-Text "ADB: $AdbFolder 에 다른 버전의 ADB가 있어 남깁니다." "ADB: $AdbFolder contains a different version of ADB, so it is kept." Yellow }
+    else {
+        Write-Text "ADB: $AdbFolder 의 파일 $($adb.Count)개, 시스템 PATH $(if ($inPath) { '등록됨' } else { '등록 안 됨' })" `
+            "ADB: files in ${AdbFolder}: $($adb.Count), $(if ($inPath) { 'in the system PATH' } else { 'not in the system PATH' })"
+    }
+    foreach ($item in @(, @('.NET SDK 5.0.408', $dotnet)) + @(, @('Python 3.12.4', $python)) + @(, @('QPST 2.7.496', $qpst))) {
+        $state = if ($item[1]) { $installed } else { $missing }
+        Write-Text "$($item[0]): $state" "$($item[0]): $state"
+    }
+    foreach ($process in $running) { Write-Text "  실행 중: $($process.Name) (PID $($process.ProcessId))" "  Running: $($process.Name) (PID $($process.ProcessId))" Yellow }
+    if ($List) { Write-Text "`n목록만 확인했습니다. 바꾼 것은 없습니다." "`nThis was only a list. Nothing was changed."; return }
+
+    $hasAdb = !$ownAdb -and ($adb -or $inPath)
+    if (!($unused -or $unplugged -or $hasAdb -or $dotnet -or $python -or $qpst)) { Write-Text "`n제거할 항목이 없습니다." "`nThere is nothing to remove."; return }
+
+    Write-Text "`n제거할 항목을 묻습니다. Y를 입력한 항목만 제거합니다. 잘 모르겠으면 N을 입력하세요." "`nYou will be asked about each item. Only items you answer with Y are removed. If you are not sure, enter N."
+    Write-Text '제거하면 이전 도구를 사용할 수 없습니다. 다른 프로그램이 같은 드라이버나 Python, .NET을 사용하고 있으면 그 프로그램이 동작하지 않을 수 있습니다.' `
+        'The old tool will no longer work. Other programs that use the same drivers, Python or .NET may also stop working.'
+    Write-Text "연결된 기기의 드라이버는 남깁니다. Xperia가 연결되어 있으면 이 창을 닫고 분리한 후 다시 실행해 주세요.`n" "Drivers of connected devices are kept. If the Xperia is still connected, close this window, disconnect it and run this tool again.`n"
+    $selected = @()
+    if ($unused -and (Confirm-Yes "사용하는 기기가 없는 드라이버 $($unused.Count)개를 제거할까요?" "Remove the drivers that no device uses? ($($unused.Count))")) { $selected += $unused }
+    if ($unplugged -and (Confirm-Yes "지금 연결하지 않은 기기의 드라이버 $($unplugged.Count)개를 제거할까요? 위의 목록에 계속 사용할 기기가 있으면 N을 입력하세요." `
+                "Remove the drivers of devices that are not connected now? ($($unplugged.Count)) If you still use any device in the list above, enter N.")) { $selected += $unplugged }
+    $doAdb = $hasAdb -and (Confirm-Yes 'ADB를 제거할까요? 실행 중인 ADB 서버도 종료합니다.' 'Remove ADB? A running ADB server will also be stopped.')
+    $doDotnet = $dotnet -and (Confirm-Yes '.NET SDK 5.0.408을 제거할까요?' 'Remove .NET SDK 5.0.408?')
+    $doPython = $false
+    if ($running) { Write-Text 'Python 3.12.4를 사용하는 프로그램이 실행 중이라 제거하지 않습니다. 종료한 후 다시 실행해 주세요.' 'Python 3.12.4 is kept because a program is using it. Close the program and run this tool again.' Yellow }
+    elseif ($python) { $doPython = Confirm-Yes 'Python 3.12.4를 제거할까요? 이 Python에 설치한 패키지는 사용할 수 없게 됩니다.' 'Remove Python 3.12.4? Packages installed in it will no longer be available.' }
+    $doQpst = $qpst -and (Confirm-Yes 'QPST를 제거할까요? 이전 도구의 폴더에 있던 프로그램이며 직접 설치했을 수 있습니다.' 'Remove QPST? It came in the folder of the old tool, but you may have installed it yourself.')
+    if (!($selected -or $doAdb -or $doDotnet -or $doPython -or $doQpst)) { Write-Text "`n선택한 항목이 없어 끝냅니다." "`nNothing was selected."; return }
+
+    $backup = Join-Path $BackupRoot ((Select-Text '정리 백업 ' 'Cleanup backup ') + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    New-Item -ItemType Directory -Path $backup | Out-Null
+    $script:LogRoot = $BackupRoot
+    $script:LogFile = Join-Path $backup (Select-Text '정리 기록.txt' 'Cleanup log.txt')
+    $failed = @(); $reboot = $false; $savedPath = ''
+    if ($selected) {
+        Write-Text "`n드라이버를 백업하고 제거합니다." "`nBacking up and removing drivers."
+        $result = Remove-LegacyDriver $selected (Join-Path $backup 'Driver')
+        $failed += $result.Failed; $reboot = $reboot -or $result.Reboot
+        Write-Text "드라이버 $($result.Removed)개를 제거했습니다." "Drivers removed: $($result.Removed)"
+    }
+    if ($doAdb) {
+        Write-Text "`nADB를 제거합니다." "`nRemoving ADB."
+        $failed += @(Remove-LegacyAdb $adb)
+        # adb.exe가 남았으면 PATH도 그대로 둔다.
+        if (!(Test-Path -LiteralPath $adbExe)) {
+            try { $savedPath = Remove-AdbFromPath $backup } catch { $failed += "PATH: $($_.Exception.Message)" }
+        }
+        if (Get-ChildItem -LiteralPath $AdbFolder -Force -ErrorAction SilentlyContinue) { Write-Text "$AdbFolder 에 다른 파일이 있어 폴더를 남겼습니다." "$AdbFolder was kept because it contains other files." }
+    }
+    foreach ($item in @(if ($doDotnet) { , $dotnet }; if ($doPython) { , $python }; if ($doQpst) { , $qpst })) {
+        Write-Text "`n프로그램을 제거합니다. 몇 분 걸릴 수 있습니다." "`nRemoving a program. This may take a few minutes."
+        $result = Remove-Program $item
+        $failed += $result.Failed; $reboot = $reboot -or $result.Reboot
+    }
 
     if ($failed) {
-        Write-Host "`n제거하지 못한 항목:" -ForegroundColor Red
-        $failed | ForEach-Object { Write-Host "  $_" }
+        Write-Text "`n제거하지 못한 항목:" "`nItems that could not be removed:" Red
+        $failed | ForEach-Object { Write-Text "  $_" "  $_" }
     }
-    else { Write-Host "`n선택한 항목을 모두 제거했습니다." -ForegroundColor Green }
-    Write-Host "백업과 기록: $backup"
-    if ($doDrivers) { Write-Host "드라이버를 되돌리려면 관리자 터미널에서 실행하세요: pnputil /add-driver `"$backup\Driver\*.inf`" /subdirs /install" }
-    Write-Host $(if ($reboot) { 'PC를 다시 시작해야 제거가 끝납니다.' } else { 'PC를 다시 시작한 후 사용하는 것을 권장합니다.' })
+    else { Write-Text "`n선택한 항목을 모두 제거했습니다." "`nAll selected items were removed." Green }
+    Write-Text "백업과 기록: $backup" "Backup and log: $backup"
+    if ($selected) {
+        $command = "pnputil /add-driver `"$backup\Driver\*.inf`" /subdirs /install"
+        Write-Text "드라이버를 되돌리려면 관리자 터미널에서 실행하세요: $command" "To restore the drivers, run this in a terminal opened as administrator: $command"
+    }
+    if ($savedPath) { Write-Text "바꾸기 전의 시스템 PATH: $savedPath" "System PATH before the change: $savedPath" }
+    if ($reboot) { Write-Text 'PC를 다시 시작해야 제거가 끝납니다.' 'Restart the PC to finish the removal.' }
+    else { Write-Text 'PC를 다시 시작한 후 사용하는 것을 권장합니다.' 'We recommend restarting the PC.' }
 }
 
-if (!$LoadOnly) { Start-Cleanup -List:$List -BackupRoot $PSScriptRoot }
+if ($LoadOnly) { return }
+if (!$List -and !(Test-Administrator)) {
+    Write-Text '관리자 권한이 필요합니다. 배치 파일로 실행해 주세요.' 'Administrator rights are required. Run the batch file instead.' Red
+    exit 1
+}
+Start-Cleanup -List:$List -BackupRoot $PSScriptRoot

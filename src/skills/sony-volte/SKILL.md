@@ -2,7 +2,7 @@
 name: sony-volte
 description: SONY VoLTE Patch Tools의 CLI(sonyvolte.exe)로 Xperia의 VoLTE 패치 작업을 한다. 기기와 필수 프로그램 점검, EFS 프로필 업로드, VoLTE 활성화, 루팅과 언루팅용 이미지 변환과 플래싱, 재부팅, APK 설치, 작업 기록 확인과 실패 원인 분석에 쓴다. 사용자가 Xperia나 Sony 기기의 VoLTE, EFS, 부트로더, 루팅, sonyvolte를 말하면 사용한다.
 metadata:
-  version: "1.0-dev1"
+  version: "1.0-dev2"
 ---
 
 # SONY VoLTE Patch Tools CLI
