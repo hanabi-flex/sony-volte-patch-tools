@@ -1,0 +1,44 @@
+name: "⭐ Feature request (English)"
+description: "Suggest a new feature or an improvement."
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # SONY VoLTE Patch Tools feature request
+
+        Before you suggest a new feature:
+
+        - **No duplicates**: search the [existing issues](https://github.com/hanabi-flex/sony-volte-patch-tools/issues?q=is%3Aissue) for the same suggestion first.
+        - **Scope**: improvements to this program (app, CLI and skill) and its guides. EFS profiles are downloaded from [another repository](https://github.com/hellojo011/Xperia_KR_EFS_REPO), so their contents cannot be changed here. Requests to change device identifiers such as the IMEI are not accepted.
+  - type: textarea
+    id: description
+    attributes:
+      label: "Feature description"
+      description: |
+        - Describe the behavior you want in detail
+        - If it applies only to certain models or carriers, say which ones
+        - If possible, attach screenshots, examples or references
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: "Why it is needed"
+      description: |
+        - When would you use it?
+        - What would it improve?
+    validations:
+      required: true
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: "Checklist"
+      options:
+        - label: "I searched both open and closed issues, and this is not a duplicate."
+          required: true
+        - label: "The suggestion is within the scope above."
+          required: true
+        - label: "I gave the issue a clear title."
+          required: true

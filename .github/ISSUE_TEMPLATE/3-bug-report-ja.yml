@@ -1,0 +1,93 @@
+name: "🐞 バグ報告 (日本語)"
+description: "プログラムのバグやパッチ中に発生した問題を報告します。"
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # SONY VoLTE Patch Tools バグ報告
+
+        新しいバグを報告する前に確認してください。
+
+        - **重複した報告はご遠慮ください**: 同じ問題がないか、先に[既存のIssue](https://github.com/hanabi-flex/sony-volte-patch-tools/issues?q=is%3Aissue)を検索してください。
+        - [困ったときは](https://github.com/hanabi-flex/sony-volte-patch-tools/blob/main/docs/guide/usage.ja.md#困ったときは)と[機種ごとの違い](https://github.com/hanabi-flex/sony-volte-patch-tools/blob/main/docs/guide/usage.ja.md#機種ごとの違い)に解決方法がないか確認してください。
+        - **個人情報に注意**: Issueは誰でも閲覧できます。アンロックコード、シリアル番号、IMEI、電話番号を投稿しないでください。プログラムフォルダーの`data`フォルダーにあるファイルもアップロードしないでください。
+  - type: input
+    id: version
+    attributes:
+      label: "プログラムのバージョン"
+      description: "設定のバージョン情報で確認できます。プログラムが起動しない場合は、ダウンロードしたzipファイルの名前で確認してください。"
+      placeholder: "1.0-dev1"
+    validations:
+      required: true
+  - type: dropdown
+    id: task
+    attributes:
+      label: "問題が発生した作業"
+      options:
+        - "プログラムの起動"
+        - "必須プログラムのインストール"
+        - "EFSプロファイルの更新"
+        - "VoLTEパッチ: ブートローダーのアンロック"
+        - "VoLTEパッチ: ルート化"
+        - "VoLTEパッチ: EFSパッチ"
+        - "VoLTEパッチ: ルート解除"
+        - "VoLTEパッチ: ブートローダーのロック"
+        - "パッチ後のVoLTEの使用"
+        - "詳細モード"
+        - "その他のツール"
+        - "作業履歴"
+        - "CLIまたはスキル"
+        - "その他"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: "機種とソフトウェアのバージョン"
+      description: "型番、ビルド番号、Androidバージョンを入力してください。デバイスに関係のない問題の場合は「なし」と入力してください。シリアル番号とIMEIは入力しないでください。"
+      placeholder: "Xperia 1 VII (XQ-FS54), 71.2.A.2.70, Android 17"
+    validations:
+      required: true
+  - type: input
+    id: carrier
+    attributes:
+      label: "SIMごとの通信事業者"
+      placeholder: "SIM 1: SKT, SIM 2: U+"
+  - type: input
+    id: windows
+    attributes:
+      label: "Windowsのバージョン"
+      placeholder: "Windows 11 25H2"
+  - type: textarea
+    id: description
+    attributes:
+      label: "バグの説明"
+      description: |
+        - 問題を詳しく説明し、表示されたエラーメッセージをそのまま記入してください
+        - 可能であれば、再現手順を記入してください (1. ... 2. ...)
+        - 可能であれば、スクリーンショットを添付してください。シリアル番号は隠してください
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: "サポート用ログ"
+      description: |
+        **作業履歴**で該当する作業を選択し、**ログをエクスポート**で保存した`.txt`ファイルをここにドラッグ アンド ドロップしてください。シリアル番号、IMEI、PCのユーザー名はマスキングした状態で保存されますが、添付する前に内容を確認してください。
+  - type: textarea
+    id: extra
+    attributes:
+      label: "その他の情報"
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: "確認事項"
+      options:
+        - label: "オープン中とクローズ済みの両方のIssueを検索し、重複していないことを確認しました。"
+          required: true
+        - label: "本文、ログ、スクリーンショットに、アンロックコード、シリアル番号、IMEI、電話番号は含まれていません。"
+          required: true
+        - label: "内容に合ったタイトルを付けました。"
+          required: true

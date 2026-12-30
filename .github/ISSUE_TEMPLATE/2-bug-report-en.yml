@@ -1,0 +1,93 @@
+name: "🐞 Bug report (English)"
+description: "Report a bug in the program or a problem during patching."
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # SONY VoLTE Patch Tools bug report
+
+        Before you report a new bug:
+
+        - **No duplicates**: search the [existing issues](https://github.com/hanabi-flex/sony-volte-patch-tools/issues?q=is%3Aissue) for the same problem first.
+        - Check whether [Troubleshooting](https://github.com/hanabi-flex/sony-volte-patch-tools/blob/main/docs/guide/usage.en.md#troubleshooting) or [Differences by model](https://github.com/hanabi-flex/sony-volte-patch-tools/blob/main/docs/guide/usage.en.md#differences-by-model) already has a solution.
+        - **Protect your personal information**: anyone can read issues. Do not post your unlock code, serial number, IMEI or phone number. Do not upload files from the `data` folder in the program folder.
+  - type: input
+    id: version
+    attributes:
+      label: "Program version"
+      description: "You can find it in Settings under Version information. If the program does not start, check the name of the zip file you downloaded."
+      placeholder: "1.0-dev1"
+    validations:
+      required: true
+  - type: dropdown
+    id: task
+    attributes:
+      label: "Task where the problem occurred"
+      options:
+        - "Starting the program"
+        - "Install required programs"
+        - "Update EFS profile"
+        - "VoLTE patch: Unlock bootloader"
+        - "VoLTE patch: Root"
+        - "VoLTE patch: EFS patch"
+        - "VoLTE patch: Unroot"
+        - "VoLTE patch: Lock bootloader"
+        - "Using VoLTE after patching"
+        - "Advanced mode"
+        - "Other tools"
+        - "Task history"
+        - "CLI or skill"
+        - "Other"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: "Device model and software version"
+      description: "Enter the model number, build number and Android version. If the problem does not involve a device, enter 'None'. Do not enter the serial number or IMEI."
+      placeholder: "Xperia 1 VII (XQ-FS54), 71.2.A.2.70, Android 17"
+    validations:
+      required: true
+  - type: input
+    id: carrier
+    attributes:
+      label: "Carrier for each SIM"
+      placeholder: "SIM 1: SKT, SIM 2: U+"
+  - type: input
+    id: windows
+    attributes:
+      label: "Windows version"
+      placeholder: "Windows 11 25H2"
+  - type: textarea
+    id: description
+    attributes:
+      label: "Bug description"
+      description: |
+        - Describe the problem in detail and copy any error message exactly as shown
+        - If possible, list the steps to reproduce it (1. ... 2. ...)
+        - If possible, attach screenshots with the serial number hidden
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: "Support log"
+      description: |
+        Select the task in **Task history**, select **Export log**, and drag the saved `.txt` file here. The serial number, IMEI and PC username are masked when the log is saved, but check the contents before you attach the file.
+  - type: textarea
+    id: extra
+    attributes:
+      label: "Additional information"
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: "Checklist"
+      options:
+        - label: "I searched both open and closed issues, and this is not a duplicate."
+          required: true
+        - label: "The text, log and screenshots do not contain an unlock code, serial number, IMEI or phone number."
+          required: true
+        - label: "I gave the issue a clear title."
+          required: true

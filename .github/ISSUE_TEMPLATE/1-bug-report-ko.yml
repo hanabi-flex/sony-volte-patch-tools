@@ -1,0 +1,93 @@
+name: "🐞 버그 신고 (한국어)"
+description: "프로그램의 버그나 패치 중 생긴 문제를 알립니다."
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # SONY VoLTE Patch Tools 버그 신고
+
+        새 버그를 신고하기 전에 확인해 주세요.
+
+        - **중복 신고 금지**: [기존 이슈](https://github.com/hanabi-flex/sony-volte-patch-tools/issues?q=is%3Aissue)에서 같은 문제가 있는지 먼저 찾아 주세요.
+        - [문제가 생겼을 때](https://github.com/hanabi-flex/sony-volte-patch-tools/blob/main/docs/guide/usage.md#문제가-생겼을-때)와 [기종별로 다른 점](https://github.com/hanabi-flex/sony-volte-patch-tools/blob/main/docs/guide/usage.md#기종별로-다른-점)에 해결 방법이 있는지 확인해 주세요.
+        - **개인 정보 주의**: 이슈는 누구나 볼 수 있습니다. 언락 코드, 시리얼 번호, IMEI와 전화번호를 올리지 마세요. 프로그램 폴더의 `data` 폴더에 있는 파일도 올리지 마세요.
+  - type: input
+    id: version
+    attributes:
+      label: "프로그램 버전"
+      description: "설정의 버전 정보에서 볼 수 있습니다. 프로그램이 실행되지 않으면 내려받은 zip 파일의 이름에서 확인해 주세요."
+      placeholder: "1.0-dev1"
+    validations:
+      required: true
+  - type: dropdown
+    id: task
+    attributes:
+      label: "문제가 생긴 작업"
+      options:
+        - "프로그램 실행"
+        - "필수 프로그램 설치"
+        - "EFS 프로필 업데이트"
+        - "VoLTE 패치: 부트로더 언락"
+        - "VoLTE 패치: 루팅"
+        - "VoLTE 패치: EFS 패치"
+        - "VoLTE 패치: 언루팅"
+        - "VoLTE 패치: 부트로더 락"
+        - "패치한 후 VoLTE 사용"
+        - "고급 모드"
+        - "기타 도구"
+        - "작업 기록"
+        - "CLI 또는 스킬"
+        - "기타"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: "기종과 소프트웨어 버전"
+      description: "모델 번호, 빌드 번호와 Android 버전을 적어 주세요. 기기와 관계없는 문제이면 '없음'이라고 적어 주세요. 시리얼 번호와 IMEI는 적지 마세요."
+      placeholder: "Xperia 1 VII (XQ-FS54), 71.2.A.2.70, Android 17"
+    validations:
+      required: true
+  - type: input
+    id: carrier
+    attributes:
+      label: "SIM별 통신사"
+      placeholder: "SIM 1: SKT, SIM 2: U+"
+  - type: input
+    id: windows
+    attributes:
+      label: "Windows 버전"
+      placeholder: "Windows 11 25H2"
+  - type: textarea
+    id: description
+    attributes:
+      label: "버그 설명"
+      description: |
+        - 문제를 자세히 적고, 화면에 나온 오류 문구를 그대로 적어 주세요
+        - 가능하면 재현 단계를 적어 주세요 (1. ... 2. ...)
+        - 가능하면 스크린샷을 첨부해 주세요. 시리얼 번호는 가려 주세요
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: "지원용 로그"
+      description: |
+        **작업 기록**에서 해당 작업을 선택하고 **로그 내보내기**로 저장한 `.txt` 파일을 여기에 끌어다 놓으세요. 시리얼 번호, IMEI와 PC 사용자 이름은 가려서 저장되지만, 첨부하기 전에 내용을 확인해 주세요.
+  - type: textarea
+    id: extra
+    attributes:
+      label: "추가 정보"
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: "확인"
+      options:
+        - label: "열린 이슈와 닫힌 이슈를 모두 찾아봤고 중복이 아닙니다."
+          required: true
+        - label: "글, 로그와 스크린샷에 언락 코드, 시리얼 번호, IMEI와 전화번호가 없습니다."
+          required: true
+        - label: "제목을 알맞게 정했습니다."
+          required: true

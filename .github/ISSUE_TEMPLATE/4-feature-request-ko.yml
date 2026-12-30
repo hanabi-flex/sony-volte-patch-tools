@@ -1,0 +1,44 @@
+name: "⭐ 기능 제안 (한국어)"
+description: "새 기능이나 개선할 점을 제안합니다."
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # SONY VoLTE Patch Tools 기능 제안
+
+        새 기능을 제안하기 전에 확인해 주세요.
+
+        - **중복 제안 금지**: [기존 이슈](https://github.com/hanabi-flex/sony-volte-patch-tools/issues?q=is%3Aissue)에서 같은 제안이 있는지 먼저 찾아 주세요.
+        - **범위**: 이 프로그램(앱, CLI, 스킬)과 사용 안내의 개선을 다룹니다. EFS 프로필은 [다른 저장소](https://github.com/hellojo011/Xperia_KR_EFS_REPO)에서 내려받으므로 프로필의 내용은 여기에서 바꿀 수 없습니다. IMEI 변경처럼 기기 식별 정보를 바꾸는 기능의 제안은 받지 않습니다.
+  - type: textarea
+    id: description
+    attributes:
+      label: "기능 설명"
+      description: |
+        - 바꾸고 싶은 동작을 자세히 적어 주세요
+        - 특정 기종이나 통신사에만 해당하면 함께 적어 주세요
+        - 가능하면 스크린샷, 예시, 참고 자료를 첨부해 주세요
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: "필요한 이유"
+      description: |
+        - 어떤 상황에서 쓰나요?
+        - 어떤 점이 나아지나요?
+    validations:
+      required: true
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: "확인"
+      options:
+        - label: "열린 이슈와 닫힌 이슈를 모두 찾아봤고 중복이 아닙니다."
+          required: true
+        - label: "제안이 위의 범위 안에 있습니다."
+          required: true
+        - label: "제목을 알맞게 정했습니다."
+          required: true
