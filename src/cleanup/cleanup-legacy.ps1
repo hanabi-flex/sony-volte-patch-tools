@@ -260,7 +260,7 @@ function Invoke-Tool([string]$File, [string[]]$Arguments) {
 # 지금 연결된 장치가 쓰는 드라이버의 이름(oem*.inf).
 function Get-DriverInUse {
     $devices = @(Get-CimInstance Win32_PnPSignedDriver | Where-Object { $_.InfName })
-    if (!$devices) { throw (Select-Text '연결된 장치의 드라이버를 읽지 못했습니다.' 'Could not read the drivers of the connected devices.') }
+    if (!$devices) { throw (Select-Text '연결된 장치의 드라이버를 읽지 못했습니다.' 'Could not read driver details for connected devices.') }
     $inUse = @{}
     foreach ($device in $devices) { $inUse[$device.InfName.ToLowerInvariant()] = [string]$device.DeviceName }
     $inUse
@@ -469,7 +469,7 @@ function Start-Cleanup([switch]$List, [string]$BackupRoot) {
         Write-Text "  사용하는 기기가 없음 $($unused.Count)개: $names" "  Not used by any device ($($unused.Count)): $names"
     }
     if ($unplugged) {
-        Write-Text "  지금 연결하지 않은 기기의 드라이버 $($unplugged.Count)개:" "  Drivers of devices that are not connected now ($($unplugged.Count)):"
+        Write-Text "  지금 연결하지 않은 기기의 드라이버 $($unplugged.Count)개:" "  Drivers for disconnected devices ($($unplugged.Count)):"
         foreach ($driver in $unplugged) { Write-Text "    $($driver.Original) - $($driver.Known)" "    $($driver.Original) - $($driver.Known)" }
     }
     foreach ($driver in $kept) { Write-Text "  사용 중이라 남김: $($driver.Original) - $($driver.Device)" "  Kept because it is in use: $($driver.Original) - $($driver.Device)" Yellow }
@@ -483,26 +483,26 @@ function Start-Cleanup([switch]$List, [string]$BackupRoot) {
         Write-Text "$($item[0]): $state" "$($item[0]): $state"
     }
     foreach ($process in $running) { Write-Text "  실행 중: $($process.Name) (PID $($process.ProcessId))" "  Running: $($process.Name) (PID $($process.ProcessId))" Yellow }
-    if ($List) { Write-Text "`n목록만 확인했습니다. 바꾼 것은 없습니다." "`nThis was only a list. Nothing was changed."; return }
+    if ($List) { Write-Text "`n목록만 확인했습니다. 바꾼 것은 없습니다." "`nListed items only. No changes were made."; return }
 
     $hasAdb = !$ownAdb -and ($adb -or $inPath)
     if (!($unused -or $unplugged -or $hasAdb -or $dotnet -or $python -or $qpst)) { Write-Text "`n제거할 항목이 없습니다." "`nThere is nothing to remove."; return }
 
-    Write-Text "`n제거할 항목을 묻습니다. Y를 입력한 항목만 제거합니다. 잘 모르겠으면 N을 입력하세요." "`nYou will be asked about each item. Only items you answer with Y are removed. If you are not sure, enter N."
+    Write-Text "`n제거할 항목을 묻습니다. Y를 입력한 항목만 제거합니다. 잘 모르겠으면 N을 입력하세요." "`nYou will be asked about each item. Only items for which you enter Y are removed. If you are not sure, enter N."
     Write-Text '제거하면 이전 도구를 사용할 수 없습니다. 다른 프로그램이 같은 드라이버나 Python, .NET을 사용하고 있으면 그 프로그램이 동작하지 않을 수 있습니다.' `
-        'The old tool will no longer work. Other programs that use the same drivers, Python or .NET may also stop working.'
+        'Removing these components will stop the old tool from working. Other programs that use the same drivers, Python or .NET may also stop working.'
     Write-Text "연결된 기기의 드라이버는 남깁니다. Xperia가 연결되어 있으면 이 창을 닫고 분리한 후 다시 실행해 주세요.`n" "Drivers of connected devices are kept. If the Xperia is still connected, close this window, disconnect it and run this tool again.`n"
     $selected = @()
-    if ($unused -and (Confirm-Yes "사용하는 기기가 없는 드라이버 $($unused.Count)개를 제거할까요?" "Remove the drivers that no device uses? ($($unused.Count))")) { $selected += $unused }
+    if ($unused -and (Confirm-Yes "사용하는 기기가 없는 드라이버 $($unused.Count)개를 제거할까요?" "Remove the drivers not used by any device? ($($unused.Count))")) { $selected += $unused }
     if ($unplugged -and (Confirm-Yes "지금 연결하지 않은 기기의 드라이버 $($unplugged.Count)개를 제거할까요? 위의 목록에 계속 사용할 기기가 있으면 N을 입력하세요." `
-                "Remove the drivers of devices that are not connected now? ($($unplugged.Count)) If you still use any device in the list above, enter N.")) { $selected += $unplugged }
+                "Remove the drivers for disconnected devices? ($($unplugged.Count)) If you plan to keep using any device listed above, enter N.")) { $selected += $unplugged }
     $doAdb = $hasAdb -and (Confirm-Yes 'ADB를 제거할까요? 실행 중인 ADB 서버도 종료합니다.' 'Remove ADB? A running ADB server will also be stopped.')
     $doDotnet = $dotnet -and (Confirm-Yes '.NET SDK 5.0.408을 제거할까요?' 'Remove .NET SDK 5.0.408?')
     $doPython = $false
     if ($running) { Write-Text 'Python 3.12.4를 사용하는 프로그램이 실행 중이라 제거하지 않습니다. 종료한 후 다시 실행해 주세요.' 'Python 3.12.4 is kept because a program is using it. Close the program and run this tool again.' Yellow }
-    elseif ($python) { $doPython = Confirm-Yes 'Python 3.12.4를 제거할까요? 이 Python에 설치한 패키지는 사용할 수 없게 됩니다.' 'Remove Python 3.12.4? Packages installed in it will no longer be available.' }
+    elseif ($python) { $doPython = Confirm-Yes 'Python 3.12.4를 제거할까요? 이 Python에 설치한 패키지는 사용할 수 없게 됩니다.' 'Remove Python 3.12.4? Packages installed in this Python installation will no longer be available.' }
     $doQpst = $qpst -and (Confirm-Yes 'QPST를 제거할까요? 이전 도구의 폴더에 있던 프로그램이며 직접 설치했을 수 있습니다.' 'Remove QPST? It came in the folder of the old tool, but you may have installed it yourself.')
-    if (!($selected -or $doAdb -or $doDotnet -or $doPython -or $doQpst)) { Write-Text "`n선택한 항목이 없어 끝냅니다." "`nNothing was selected."; return }
+    if (!($selected -or $doAdb -or $doDotnet -or $doPython -or $doQpst)) { Write-Text "`n선택한 항목이 없어 끝냅니다." "`nNothing selected. Exiting."; return }
 
     $backup = Join-Path $BackupRoot ((Select-Text '정리 백업 ' 'Cleanup backup ') + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     New-Item -ItemType Directory -Path $backup | Out-Null
@@ -542,7 +542,7 @@ function Start-Cleanup([switch]$List, [string]$BackupRoot) {
     }
     if ($savedPath) { Write-Text "바꾸기 전의 시스템 PATH: $savedPath" "System PATH before the change: $savedPath" }
     if ($reboot) { Write-Text 'PC를 다시 시작해야 제거가 끝납니다.' 'Restart the PC to finish the removal.' }
-    else { Write-Text 'PC를 다시 시작한 후 사용하는 것을 권장합니다.' 'We recommend restarting the PC.' }
+    else { Write-Text 'PC를 다시 시작한 후 사용하는 것을 권장합니다.' 'We recommend restarting the PC before you continue using it.' }
 }
 
 if ($LoadOnly) { return }

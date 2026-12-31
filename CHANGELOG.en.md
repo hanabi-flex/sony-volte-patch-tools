@@ -4,11 +4,21 @@
 
 Changes in each version, newest first. Versions with `-dev` in the version number are test versions released before the final version.
 
+## [1.0-dev4](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/tag/1.0-dev4) - 2027-01-01
+
+The program works the same as 1.0-dev3.
+
+### Changed
+
+- The agreement and the bootloader unlock introduction now say that you do not need to unlock the bootloader if you use temporary rooting. Because the agreement changed, the program asks you to agree again the first time you run it.
+- The bootloader unlock and rooting introductions now explain more precisely when the device will no longer boot: when you flash a patched boot image without unlocking the bootloader first.
+- Improved the English and Japanese text in the program and guides, and the English text in the cleanup tool.
+
 ## [1.0-dev3](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/tag/1.0-dev3) - 2026-12-31
 
 ### Added
 
-- A `Copy from device` button on the screen where you select the patched file during rooting. It copies the patched `magisk*.img` file from the Download folder on the device, so you do not need to change the USB mode or copy the file yourself. If there are multiple files, it looks for the one patched from the image you converted, and asks you to choose if it cannot tell.
+- A `Copy from device` button on the screen where you select the patched file during rooting. It copies the patched `magisk*.img` file from the Download folder on the device, so you do not need to change the USB connection mode or copy the file yourself. If there are multiple files, it looks for the one patched from the image you converted, and asks you to choose if it cannot tell.
 - The current boot slot is shown on the Reboot screen in Advanced mode.
 - A [translation guide](docs/guide/translate.en.md) that explains how to create a translation file and show the program in another language. Korean, English and Japanese templates can be downloaded directly.
 - CLI: the `files pull-patched` command, which copies the patched file, and the boot slot in `devices list`. See the [CLI guide](docs/guide/cli.en.md) for details.
@@ -20,8 +30,8 @@ Changes in each version, newest first. Versions with `-dev` in the version numbe
 
 ### Fixed
 
-- `adb.exe` kept running after the program was closed. ADB that another program is using is not stopped.
-- Installing or removing ADB under Required programs could also stop the ADB of another program.
+- `adb.exe` kept running after the program was closed. The program leaves ADB running if another program is using it.
+- Installing or removing ADB under Required programs could also stop another program's ADB instance.
 
 ## [1.0-dev2](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/tag/1.0-dev2) - 2026-12-31
 
@@ -41,7 +51,7 @@ The first public test version.
 - **Install required programs**: install and remove the drivers and ADB needed for patching
 - **VoLTE patch**: unlock the bootloader, root, patch EFS, unroot and lock the bootloader, in order
 - **Advanced mode**: run only the tasks you need, such as rebooting, flashing images, uploading EFS and converting sin to img
-- **Other tools**: optimize after an update, install APKs, activate Shizuku, set up Pixel IMS, prepare a manual update, and a guide to restoring the stock firmware
+- **Other tools**: optimize after an update, install APKs, activate Shizuku, set up Pixel IMS, prepare a manual update, and view instructions for restoring the stock firmware
 - **Task history**: check the results of tasks and export logs for support
 - A CLI that runs the same tasks from the command line, and a skill for AI agents
 - Screens and user guides in Korean, English and Japanese

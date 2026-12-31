@@ -10,7 +10,7 @@ The version shown in the image is an example.
 
 > [!WARNING]
 > - To apply the VoLTE patch, you must root the device. Unless you use temporary rooting, you must unlock the bootloader first. Unlocking the bootloader or locking it again erases all data on the Xperia.
-> - According to Sony, unlocking the bootloader may void the warranty of your device and any warranty from your carrier, you will no longer get official software upgrades, and some functions, such as advanced camera features, may be affected. Read [Sony's page on unlocking](https://developer.sony.com/open-source/aosp-on-xperia-open-devices/get-started/unlock-bootloader) before you unlock.
+> - According to Sony, unlocking the bootloader may void your device and carrier warranties. You will no longer receive official software updates, and some features, such as advanced camera functions, may be affected. Read [Sony's page on unlocking](https://developer.sony.com/open-source/aosp-on-xperia-open-devices/get-started/unlock-bootloader) before you unlock.
 > - This program is not perfect. Using it may damage your device or corrupt your data, and the developer is not responsible for any problems that occur.
 
 ## Main features
@@ -88,7 +88,7 @@ dotnet publish ..\EfsTools\EfsTools\EfsTools.csproj -c Release -r win-x64 --self
 Copy-Item ..\EfsTools\License.md $out
 ```
 
-If you do not want to build it, extract the ZIP file from the [EfsTools 0.15 release](https://github.com/hanabi-flex/EfsTools/releases/tag/v0.15), copy the contents of the `EfsTools-0.15` folder to `build\app\util\EfsTools`, and change `port` to `auto` in `EfsTools.dll.config`. Leave out the three `README` files, `THIRD-PARTY-NOTICES.txt` and the `licenses` folder. If they are there, `tools/release.py` does not create the release ZIP file.
+If you do not want to build it, extract the ZIP file from the [EfsTools 0.15 release](https://github.com/hanabi-flex/EfsTools/releases/tag/v0.15), copy the contents of the `EfsTools-0.15` folder to `build\app\util\EfsTools`, and change `port` to `auto` in `EfsTools.dll.config`. Leave out `THIRD-PARTY-NOTICES.txt`, the `licenses` folder and the three files whose names start with `README`. If they are there, `tools/release.py` does not create the release ZIP file.
 
 Download the rest and put them in the folders under `build\app`.
 

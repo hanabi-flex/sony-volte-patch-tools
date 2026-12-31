@@ -27,9 +27,9 @@ SONY VoLTE Patch Tools를 다른 언어로 표시하는 번역 파일을 만들�
 
 | 템플릿 | 파일 |
 | --- | --- |
-| 한국어 | [ko-KR.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev3/ko-KR.json) |
-| 영어 | [en-US.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev3/en-US.json) |
-| 일본어 | [ja-JP.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev3/ja-JP.json) |
+| 한국어 | [ko-KR.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/ko-KR.json) |
+| 영어 | [en-US.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/en-US.json) |
+| 일본어 | [ja-JP.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/ja-JP.json) |
 
 세 파일의 구성은 같습니다. 읽기 편한 언어의 파일을 고르세요.
 
@@ -160,7 +160,7 @@ $locale = 'fr-FR'
 
 | 결과 | 뜻 |
 | --- | --- |
-| 파일의 처음이나 끝, 인코딩이 템플릿과 다름 | 맨 위의 `formatVersion`, `locale`, `displayName`, `strings` 줄과 파일의 처음과 끝에 있는 중괄호를 템플릿과 비교하세요. `formatVersion`은 `1`, `locale`은 파일 이름과 같아야 합니다. 메모장에서 저장했다면 **다른 이름으로 저장**에서 인코딩을 **UTF-8**로 선택해 다시 저장하세요. |
+| 파일의 처음이나 끝, 인코딩이 템플릿과 다름 | 맨 위의 `formatVersion`, `locale`, `displayName`, `strings` 줄과 파일의 처음과 끝에 있는 중괄호를 템플릿과 비교하세요. `formatVersion`은 `1`, `locale`은 파일 이름에서 `.json`을 뺀 것과 같아야 합니다. 메모장에서 저장했다면 **다른 이름으로 저장**에서 인코딩을 **UTF-8**로 선택해 다시 저장하세요. |
 | 형식이 틀림 | 표시된 줄과 그 위아래 줄에서 따옴표, 쉼표, `\`와 줄바꿈을 확인하세요. 한 곳만 틀려도 프로그램이 파일을 읽지 못할 수 있으니 먼저 고치세요. |
 | 없거나 비어 있음 | 영어로 표시되는 문구입니다. |
 | 중괄호나 \n이 다름 | 중괄호로 묶은 이름이나 `\n`의 수가 영어 파일과 다릅니다. |
@@ -187,7 +187,7 @@ $locale = 'fr-FR'
 
 | 증상 | 확인할 것 |
 | --- | --- |
-| 언어 목록에 나오지 않음 | 프로그램을 다시 실행했는지, 파일이 `lang` 폴더에 있는지, 이름이 `fr-FR.json.txt`나 `fr-FR (1).json`이 아닌지 확인하세요. `formatVersion`이 `1`이고 `locale`이 파일 이름과 같으며 `displayName`이 비어 있지 않은지, 파일을 UTF-8로 저장했는지도 확인하세요. 모두 맞으면 [틀린 문구](#틀리거나-빠진-문구-찾기)를 찾으세요. |
+| 언어 목록에 나오지 않음 | 프로그램을 다시 실행했는지, 파일이 `lang` 폴더에 있는지, 이름이 `fr-FR.json.txt`나 `fr-FR (1).json`이 아닌지 확인하세요. `formatVersion`이 `1`이고 `locale`이 파일 이름에서 `.json`을 뺀 것과 같으며 `displayName`이 비어 있지 않은지, 파일을 UTF-8로 저장했는지도 확인하세요. 모두 맞으면 [틀린 문구](#틀리거나-빠진-문구-찾기)를 찾으세요. |
 | 글자가 깨짐 | 메모장의 **다른 이름으로 저장**에서 인코딩을 **UTF-8**로 선택해 다시 저장하세요. |
 | 일부 문구가 영어로 표시됨 | 빠지거나 비어 있는 문구이거나, 중괄호로 묶은 이름이 영어 파일과 다릅니다. |
 | 추가한 언어 대신 다른 언어로 표시됨 | 번역 파일이 없거나 읽을 수 없으면 시스템 언어로 표시합니다. 파일을 고치고 다시 실행하면 선택했던 언어로 돌아갑니다. |

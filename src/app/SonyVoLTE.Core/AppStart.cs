@@ -7,7 +7,7 @@ namespace SonyVoLTE.Core;
 public sealed class AppStart(string folder)
 {
     /// <summary>지금 동의 문구(<c>home.agree.body.*</c>)의 버전. 문구의 뜻을 바꾸면 올려 다시 동의를 받는다.</summary>
-    public const string AgreementVersion = "1";
+    public const string AgreementVersion = "2";
 
     public string Folder { get; private set; } = Path.TrimEndingDirectorySeparator(folder);
 

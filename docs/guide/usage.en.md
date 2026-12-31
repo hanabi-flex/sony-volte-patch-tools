@@ -8,7 +8,7 @@ The screenshots were taken in dark mode, and the devices and versions shown are 
 
 > [!WARNING]
 > - Unlocking the bootloader or locking it again erases all data on the Xperia. Back up your data before you start.
-> - According to Sony, unlocking the bootloader may void the warranty of your device and any warranty from your carrier, you will no longer get official software upgrades, and some functions, such as advanced camera features, may be affected. Read [Sony's page on unlocking](https://developer.sony.com/open-source/aosp-on-xperia-open-devices/get-started/unlock-bootloader) before you unlock.
+> - According to Sony, unlocking the bootloader may void your device and carrier warranties. You will no longer receive official software updates, and some features, such as advanced camera functions, may be affected. Read [Sony's page on unlocking](https://developer.sony.com/open-source/aosp-on-xperia-open-devices/get-started/unlock-bootloader) before you unlock.
 > - If you lock the bootloader while the device is rooted, it may not boot. Always unroot the device before locking.
 > - This program is not perfect. Using it may damage your device or corrupt your data, and the developer is not responsible for any problems that occur.
 
@@ -35,7 +35,7 @@ On the Xperia, tap **Build number** in **Settings > About phone** repeatedly to 
 
 The bootloader cannot be unlocked on models sold by Japanese carriers or on U.S. models sold factory-unlocked. On the Xperia 1 V, 5 V, 10 VI and earlier models, you can try [temporary rooting with a kernel vulnerability](https://cafe.naver.com/x1smart/617759) (Korean).
 
-On a temporarily rooted device, the bootloader is still locked, and root access is removed when the device reboots. Therefore, skip steps 1 and 2 of the VoLTE patch and do **only step 3 (EFS patch)**. You do not need to unroot the device or lock the bootloader, so select **Skip** at step 4. Step 5 is skipped too and the patch finishes. In step 3, the program applies the VoLTE activation settings and then reboots the device. It is fine that root access is removed at that point. If the device reboots before that, or if you want to run the EFS patch again, repeat the temporary rooting first. **Do not flash a boot image to a device whose bootloader is not unlocked.**
+On a temporarily rooted device, the bootloader is still locked, and root access is removed when the device reboots. Therefore, skip steps 1 and 2 of the VoLTE patch and do **only step 3 (EFS patch)**. You do not need to unroot the device or lock the bootloader, so select **Skip** at step 4. Step 5 is skipped too and the patch finishes. In step 3, the program applies the VoLTE activation settings and then reboots the device. It is fine that root access is removed at that point. If the device reboots before that, or if you want to run the EFS patch again, repeat the temporary rooting first. **Do not flash a boot image to a device with a locked bootloader.**
 
 ## Differences by model
 
@@ -43,14 +43,14 @@ On a temporarily rooted device, the bootloader is still locked, and root access 
 | --- | --- |
 | Xperia 1 II, 5 II, PRO | These models have a separate modem chip, and we could not confirm that the EFS files are uploaded to the correct modem. Until this is confirmed, we do not recommend the EFS patch |
 | Models from the Xperia 1 III, 5 III and 10 III generation or earlier, and the PRO-I | After the EFS patch, [turn on VoLTE in the Pixel IMS app](#set-up-pixel-ims) |
-| Xperia 1 IV, 5 IV | Before the EFS patch, [flash the SoftBank modem](#prepare-the-softbank-modem-for-the-xperia-1-iv-and-5-iv), and use the fixed patch when patching |
+| Xperia 1 IV, 5 IV | [Flash the SoftBank modem](#prepare-the-softbank-modem-for-the-xperia-1-iv-and-5-iv) first. Turn on **Fixed patch (1 IV and 5 IV)** during the EFS patch |
 | Xperia 1 VIII | If VoLTE does not turn on with U+, turn roaming on and then off again |
 
 So far, we have verified the process only on the Xperia 1 VIII: rooting, EFS patching, unrooting and then VoLTE calls on both SIMs. **We have not yet verified unlocking or locking the bootloader with this program on a real device of any model.** For other models, the program follows methods known in the community, and verification is still in progress.
 
 ## Installation
 
-1. Download the zip file from the [download page](https://cafe.naver.com/x1smart/618260) (Korean) or [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases). Versions with `-dev` in the version number are for testing. The file whose name ends in `-cleanup.zip` is a [tool for cleaning up after the old tool](#if-you-used-the-old-tool), so you do not need it to install this program. You do not need the `.json` files either. They are templates for [creating a translation file](translate.en.md).
+1. Download the zip file from the [download page](https://cafe.naver.com/x1smart/618260) (Korean) or [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases). Versions with `-dev` in the version number are for testing. The file whose name ends in `-cleanup.zip` is a [cleanup tool for sony-volte v0.1](#if-you-used-the-old-tool), so you do not need it to install this program. You do not need the `.json` files either. They are templates for [creating a translation file](translate.en.md).
 
    To see the SHA-256 of the file, run the command below in PowerShell. Change the file name to that of the file you downloaded, and check that the result matches the value given where you downloaded it. Uppercase and lowercase letters do not matter.
 
@@ -76,7 +76,7 @@ There is no separate installation process. Settings, task history and modem data
 
 ### If you used the old tool
 
-A PC on which you used the old tool (sony-volte v0.1) may still have the drivers and programs it installed. You can leave them. To remove them, download the file whose name ends in `-cleanup.zip` from [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases). **After removal, the old tool no longer works.** If you decide to remove them, do it before you install the required programs of this program.
+A PC on which you used the old tool (sony-volte v0.1) may still have the drivers and programs it installed. You can leave them. To remove them, download the file whose name ends in `-cleanup.zip` from [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases) and run the cleanup tool. **The old tool will no longer work after removal.** We recommend doing this before installing the required programs for SONY VoLTE Patch Tools.
 
 1. Check and extract the downloaded file in the same way as in steps 1 to 3 above.
 2. Disconnect the Xperia from the PC. Drivers of connected devices are not removed.
@@ -84,13 +84,13 @@ A PC on which you used the old tool (sony-volte v0.1) may still have the drivers
 4. Check the items it found and enter `Y` only for the items you want to remove. If another program or device uses an item, or you are not sure, enter `N`.
 5. When it finishes, restart the PC.
 
-The tool can remove the following:
+The cleanup tool can remove the following:
 
-- Drivers whose contents are identical to the files of the old tool. It asks separately about drivers that no device uses and drivers of devices that are not connected now. You cannot choose drivers one by one.
+- Drivers whose files are identical to those bundled with the old tool. The cleanup tool asks separately about drivers not used by any device and drivers for disconnected devices. You cannot choose drivers one by one.
 - The old tool's ADB in `C:\adb` and its entry in the system PATH. If a different version of ADB is there, it is kept.
 - .NET SDK 5.0.408, Python 3.12.4 and QPST 2.7.496
 
-The Sony flash mode driver may also be removed. If newflasher cannot find the device later, enter `Y` at the first question of newflasher to create the driver installer, then install it.
+The Sony flash mode driver may also be removed. If newflasher cannot find the device later, enter `Y` at the first newflasher prompt to create the driver installer, then run the installer.
 
 Before removing drivers, the tool backs them up to a folder whose name starts with `Cleanup backup` (`정리 백업` if the tool is shown in Korean), in the same folder as the batch file. To restore them, replace `<backup folder>` in the command below with the path of that folder and run it in a terminal opened as administrator. ADB and programs are not backed up.
 
@@ -129,9 +129,9 @@ Get an unlock code from the Sony unlock code site and enter it to unlock the boo
 2. Select the `init_boot*.sin` or `boot*.sin` file from the stock firmware that matches the current build number of the Xperia. The program converts it to an img file, copies it to the Xperia and installs Magisk.
 3. Patch the image in the Magisk app on the Xperia. For details, see the [guide to patching an image with Magisk](https://cafe.naver.com/x1smart/618261) (Korean).
 4. When patching is complete, select **Copy from device**. The program finds the patched `magisk*.img` file in the `Download` folder of the Xperia, copies it to the PC and selects it. You do not need to change the USB connection mode, and the files on the Xperia are not deleted.
-   - If there are multiple files, the program copies the most recent one patched from the image converted in step 2. If all of them were patched from other images, nothing is copied. Patch the converted image in the Magisk app, then copy it again.
-   - If the program cannot determine which file to use, a list appears. Select the file patched for the firmware version currently on the Xperia, then select **Copy**. If you just patched the image, it is the file with the most recent modified time.
-   - If **Check the copied file** appears, check the file name and modified time to make sure that it is the file you just patched.
+   - If there are multiple files, the program copies the most recent one patched from the image converted in step 2. If all of them were patched from other images, nothing is copied. Patch the converted image in the Magisk app, then select **Copy from device** again.
+   - If the program cannot determine which file to use, a list appears. Select the file patched for the firmware version currently on the Xperia, then select **Copy**. If you just patched the image, look for the most recently modified file.
+   - If **Check the copied file** appears, check the file name and when the file was last modified to make sure that it is the file you just patched.
    - To select the file yourself, copy the `magisk*.img` file to the PC, then select it with **Browse**.
 5. Select **Next** to flash the patched image and reboot.
 
@@ -162,13 +162,13 @@ If VoLTE does not work, check your OMD registration and run the EFS patch again 
 
 #### Step 4: Unroot
 
-This step flashes the stock image to remove root. Your data is not erased. To keep the device rooted, skip this step. In that case, do not lock the bootloader either.
+This step flashes the stock image to remove root. Your data is not erased. To keep the device rooted, skip this step. If you skip it, the program also skips locking the bootloader.
 
 #### Step 5: Lock bootloader
 
 This step locks the bootloader again. **This erases all data on the Xperia once more.** To keep the bootloader unlocked, skip this step.
 
-Before locking, the program checks whether the device booted with the stock image, and does not lock the bootloader if the device is not stock. On some models this cannot be checked, so do not lock the bootloader unless you are sure that unrooting is complete.
+Before locking, the program checks whether the device booted with the stock image, and does not lock the bootloader if the boot image is not stock. On some models this cannot be checked, so do not lock the bootloader unless you are sure that unrooting is complete.
 
 Locking the bootloader with this program has not been verified on a real device yet. The EFS patch remains after the bootloader is locked. Make sure that VoLTE works before you lock it.
 
@@ -193,7 +193,7 @@ Locking the bootloader erases the data, so you must do this setup again afterwar
 
 On these two models, you must flash the modem (`modem`, `dsp`) from the SoftBank firmware for the same model before the EFS patch.
 
-Flashing this modem and using the fixed patch have not been verified on these two models yet.
+Flashing this modem and using the fixed patch have not yet been verified on either model.
 
 1. Update the Xperia to the latest firmware. This is because XperiFirm only offers the latest firmware for each Android version. If the device is already rooted, you must root it again after the update.
 2. In XperiFirm, download the SoftBank firmware that has the **same Android version as the one installed on your Xperia**. The SoftBank model number is `A201SO` for the 1 IV and `A204SO` for the 5 IV.

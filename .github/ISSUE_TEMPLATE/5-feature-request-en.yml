@@ -11,13 +11,13 @@ body:
         Before you suggest a new feature:
 
         - **No duplicates**: search the [existing issues](https://github.com/hanabi-flex/sony-volte-patch-tools/issues?q=is%3Aissue) for the same suggestion first.
-        - **Scope**: improvements to this program (app, CLI and skill) and its guides. EFS profiles are downloaded from [another repository](https://github.com/hellojo011/Xperia_KR_EFS_REPO), so their contents cannot be changed here. Requests to change device identifiers such as the IMEI are not accepted.
+        - **Scope**: improvements to this program (app, CLI and skill) and its guides. EFS profiles are downloaded from [another repository](https://github.com/hellojo011/Xperia_KR_EFS_REPO), so their contents cannot be changed here. We do not accept requests for features that change device identifiers such as the IMEI.
   - type: textarea
     id: description
     attributes:
       label: "Feature description"
       description: |
-        - Describe the behavior you want in detail
+        - Describe in detail what you want to change
         - If it applies only to certain models or carriers, say which ones
         - If possible, attach screenshots, examples or references
     validations:

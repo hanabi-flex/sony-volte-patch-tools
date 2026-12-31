@@ -36,7 +36,7 @@ For tasks that change the device or PC, the agent shows you the execution plan f
 
 ## Precautions
 
-- Before you approve the execution plan, check the target device, the carrier and the SIM slot yourself. Also check whether the task will erase any data.
+- Before approving the agent's plan, check the target device, carrier and SIM slot yourself, and check whether any data will be erased.
 - Do not set the agent to run all commands without asking.
 - What the agent reads may be sent to its AI service. The device list and device information show the full serial number.
 - Do not enter the unlock code in the AI chat.

@@ -7,7 +7,7 @@ This guide explains how to create and add a translation file that shows SONY VoL
 A translation file is a single JSON file that contains the text of the program. You can edit it in Notepad, and you do not need to build the program again.
 
 > [!WARNING]
-> Take care not to change the meaning of text about erasing data, devices that no longer boot, or locking the bootloader. A wrong translation may cause users to damage their device or lose their data. When you use a translation file made by someone else, check that this text is correct as well.
+> Take care not to change the meaning of text about erasing data, devices that no longer boot, or locking the bootloader. An incorrect translation could damage a user's device or corrupt their data. When you use a translation file made by someone else, check that this text is correct as well.
 
 ## Contents
 
@@ -15,7 +15,7 @@ A translation file is a single JSON file that contains the text of the program. 
 - [Add a translation file](#add-a-translation-file)
 - [How to translate](#how-to-translate)
 - [Check the translation file](#check-the-translation-file)
-- [What looks different by language](#what-looks-different-by-language)
+- [How language affects display](#how-language-affects-display)
 - [When you move to a new version](#when-you-move-to-a-new-version)
 - [Troubleshooting](#troubleshooting)
 
@@ -27,9 +27,9 @@ If you do not have the program, download a file below. Selecting a link saves th
 
 | Template | File |
 | --- | --- |
-| Korean | [ko-KR.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev3/ko-KR.json) |
-| English | [en-US.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev3/en-US.json) |
-| Japanese | [ja-JP.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev3/ja-JP.json) |
+| Korean | [ko-KR.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/ko-KR.json) |
+| English | [en-US.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/en-US.json) |
+| Japanese | [ja-JP.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/ja-JP.json) |
 
 The three files have the same structure. Choose the language that is easiest for you to read.
 
@@ -39,7 +39,7 @@ This example adds French (`fr-FR`).
 
 1. Copy the template and rename the copy to `fr-FR.json`. The name is a [language code](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/available-language-packs-for-windows) followed by `.json`. Join the language and region with `-`, as in `de-DE` or `zh-CN`. Do not use `_`.
 
-   In File Explorer, turn on **File name extensions** under **View** and check that the name did not become `fr-FR.json.txt`.
+   In File Explorer, turn on **File name extensions** under **View** and make sure the file is named `fr-FR.json`, not `fr-FR.json.txt`.
 
 2. Open the file in Notepad and change `locale` and `displayName` at the top.
 
@@ -62,7 +62,7 @@ This example adds French (`fr-FR`).
    | `displayName` | The name shown in the language list of the program. It cannot be empty. The list is narrow, so keep the name short. |
    | `strings` | The text to translate |
 
-3. Translate the text in `strings` and save the file. You do not have to translate everything. Text whose line is deleted or left empty is shown in English.
+3. Translate the text in `strings` and save the file. You do not have to translate everything. If you delete an entry or leave its value empty, the program displays the English text.
 4. Put the file in the `lang` folder in the program folder.
 5. Close the program and run it again, then select the language you added from the language list in the lower-left corner of the main screen.
 
@@ -76,10 +76,10 @@ Each line has the form `"name": "text"`. **Translate only the text on the right,
 
 | Item | Rule |
 | --- | --- |
-| Names in braces, such as `{version}` | A version, device name or other value is inserted here. Do not translate or delete these names. You can change their order in a sentence, but if a name appears once in the template, use it only once. If the names differ from the English file, that text is shown in English. |
+| Names in braces (placeholders), such as `{version}` | A version, device name or other value is inserted here. Do not translate or delete these names. You can change their order in a sentence, but if a name appears once in the template, use it only once. If the names differ from those in the English file, that text is shown in English. |
 | `\n` | A line break. Use the same number as in the template. It also separates the status on the first line from the instructions on the second line, so do not move it. Do not press Enter in the middle of the text to break a line. |
 | `"`, `\` | To use these in the text, enter `\"` and `\\`. Example: `C:\\SonyVoLTE` |
-| Comma at the end of a line | Required at the end of every line except the last text. Do not put one after the last text. |
+| Comma at the end of a line | End every entry with a comma except the last one. |
 | Comments | You cannot use `//` or `/* */`. |
 | Text you do not want to translate | If you delete the line or leave the text empty (`""`), it is shown in English. |
 | Words that must stay on one line | Some text contains non-breaking spaces (U+00A0). You can use normal spaces instead. |
@@ -99,7 +99,7 @@ There is a lot of text, so start with what you see most often. The first part of
 
 ## Check the translation file
 
-The program leaves a translation file it cannot read out of the language list and does not tell you. You do not need to upload your file to an online JSON checker. You can check it on your PC as described below.
+The program silently omits unreadable translation files from the language list. You do not need to upload your file to an online JSON checker. You can check it on your PC as described below.
 
 First, open PowerShell and go to the program folder. Change the path to where you keep the program.
 
@@ -148,11 +148,11 @@ $locale = 'fr-FR'
         $mine = $files[$locale][$key]
         $same = @('en-US', 'ko-KR', 'ja-JP' | Where-Object { $files[$_][$key] -ceq $mine })
         if (-not "$mine".Trim()) { $problems += "Missing or empty: $key" }
-        elseif ((& $marks $mine) -cne (& $marks $files['en-US'][$key])) { $problems += "Different braces or \n: $key" }
+        elseif ((& $marks $mine) -cne (& $marks $files['en-US'][$key])) { $problems += "Placeholder or \n mismatch: $key" }
         elseif ($same.Count -in 1, 2) { "Same as $($same -join ', '): $key" }
     }
     $problems
-    "Finished. To check: $($problems.Count)"
+    "Check complete. Items to review: $($problems.Count)"
 }
 ```
 
@@ -160,17 +160,17 @@ What you need to check is listed together at the end.
 
 | Result | Meaning |
 | --- | --- |
-| The start, end or encoding of the file differs from the template | Compare the `formatVersion`, `locale`, `displayName` and `strings` lines at the top and the braces at the start and end of the file with the template. `formatVersion` must be `1`, and `locale` must be the same as the file name. If you saved the file in Notepad, open **Save as**, select **UTF-8** as the encoding and save it again. |
+| The start, end or encoding of the file differs from the template | Compare the `formatVersion`, `locale`, `displayName` and `strings` lines at the top and the braces at the start and end of the file with the template. `formatVersion` must be `1`, and `locale` must match the file name without `.json`. If you saved the file in Notepad, open **Save as**, select **UTF-8** as the encoding and save it again. |
 | Invalid format | Check the quotation marks, commas, `\` and line breaks on the line shown and on the lines above and below it. A single mistake can make the whole file unreadable, so fix these first. |
 | Missing or empty | This text is shown in English. |
-| Different braces or \n | The names in braces or the number of `\n` differ from the English file. |
+| Placeholder or \n mismatch | The placeholders or the number of `\n` differ from those in the English file. |
 | Same as en-US | The text is the same as in the English file, so it may not be translated yet. `ko-KR` is the Korean file and `ja-JP` is the Japanese file. If the text is fine as it is, leave it. Text that is the same in all three files, such as `CLI`, is not listed. |
 
-This works only for files that have one text per line, like the template.
+This works only for files that have one string per line, like the template.
 
 Finally, open the screens of the program and check that no text is cut off or reads unnaturally.
 
-## What looks different by language
+## How language affects display
 
 - Dates use the Windows format for the language code.
 - Characters that are not in the font of the program are shown in a Windows font. The font of the program does not have Arabic, Hebrew, Thai or Hindi characters, or some Simplified Chinese characters.
@@ -187,7 +187,7 @@ New text is shown in English until you translate it. Find it [as described above
 
 | Symptom | What to check |
 | --- | --- |
-| The language does not appear in the list | Check that you ran the program again, that the file is in the `lang` folder, and that its name is not `fr-FR.json.txt` or `fr-FR (1).json`. Also check that `formatVersion` is `1`, `locale` is the same as the file name, and `displayName` is not empty, and that the file is saved as UTF-8. If all of this is correct, [look for incorrect text](#find-incorrect-or-missing-text). |
+| The language does not appear in the list | Check that you ran the program again, that the file is in the `lang` folder, and that its name is not `fr-FR.json.txt` or `fr-FR (1).json`. Also check that `formatVersion` is `1`, `locale` matches the file name without `.json`, and `displayName` is not empty, and that the file is saved as UTF-8. If all of this is correct, [look for incorrect text](#find-incorrect-or-missing-text). |
 | Characters are garbled | In Notepad, open **Save as**, select **UTF-8** as the encoding and save the file again. |
-| Some text is shown in English | The text is missing or empty, or its names in braces differ from the English file. |
+| Some text is shown in English | The text is missing or empty, or its placeholders differ from those in the English file. |
 | Another language is shown instead of the one you added | If the translation file is missing or cannot be read, the program uses the system language. Fix the file and run the program again to return to the language you selected. |

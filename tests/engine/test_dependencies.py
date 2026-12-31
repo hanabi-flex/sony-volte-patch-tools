@@ -146,9 +146,9 @@ class VersionTest(ToolTest):
         self.install_all()
         self.install_adb().with_name("fastboot.exe").unlink()
         write_executable(self.app / "cli" / "sonyvolte.exe")
-        with mock.patch("sonyvolte.winapi.file_version", return_value="1.0-dev3+abc"):
+        with mock.patch("sonyvolte.winapi.file_version", return_value="1.0-dev4+abc"):
             data = self.run_json("version")["data"]
-        self.assertEqual((data["app"], data["compatible"]), ("1.0-dev3", True))
+        self.assertEqual((data["app"], data["compatible"]), ("1.0-dev4", True))
         tools = {tool["id"]: tool for tool in data["tools"]}
         self.assertEqual((tools["adb"]["state"], tools["adb"]["reason"]), ("invalid", "fastboot-missing"))
         self.assertEqual((tools["magisk"]["state"], tools["magisk"]["version"]), ("ok", "30.7 (30700)"))

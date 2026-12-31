@@ -116,14 +116,14 @@ In the output of `sonyvolte devices list --json`, `slot` is the boot slot of the
 
 ### Copy the file patched with Magisk
 
-Run this after you patch the image in the Magisk app on the Xperia. The command finds the `magisk*.img` file in the `Download` folder of the Xperia and saves it to the folder given with `--to`. For `--stock`, specify the stock image from before patching.
+Run this after you patch the image in the Magisk app on the Xperia. The command finds the `magisk*.img` file in the `Download` folder of the Xperia and saves it to the folder specified with `--to`. For `--stock`, specify the original, unpatched stock image.
 
 ```powershell
 sonyvolte files pull-patched --stock "D:\FW\init_boot.img" --to "D:\FW"
 ```
 
 - You do not need to change the USB connection mode, and the files on the Xperia are not deleted. If the folder on the PC already has a file with the same name, it is overwritten without asking.
-- If there are multiple files, the command copies the most recent one patched from the image given with `--stock`. If all of them were patched from other images, nothing is copied. If the source image cannot be checked for only one file, that file is copied.
+- If there are multiple files, the command copies the most recent one patched from the image specified with `--stock`. If all of them were patched from other images, nothing is copied. If no file matches and there is exactly one file whose source image cannot be identified, the command copies that file.
 - If the right file could not be determined, the command lists the files and ends with exit code 5 without saving anything. From the list, find the file patched for the firmware version currently on the Xperia, and specify it with `--name`.
 
   ```powershell
@@ -141,7 +141,7 @@ sonyvolte image inspect --file "D:\FW\magisk_patched-30700_ab12C.img" --stock "D
 This example is for an Xperia that is already rooted and uses SKT in SIM slot 1 and KT in SIM slot 2.
 
 > [!IMPORTANT]
-> On the Xperia 1 IV and 5 IV, you must flash the SoftBank modem before uploading EFS, and add the fixed patch option `--fixed 1,2` to the commands in steps 3 and 4. If you use only one SIM, enter only the slot you use, such as `--fixed 1`. Once the fixed patch is applied, international roaming will no longer work. To learn how to prepare, see the [User guide](usage.en.md#prepare-the-softbank-modem-for-the-xperia-1-iv-and-5-iv). This method has not been verified on these two models yet.
+> On the Xperia 1 IV and 5 IV, you must flash the SoftBank modem before uploading EFS, and add the fixed patch option `--fixed 1,2` to the commands in steps 3 and 4. If you use only one SIM, enter only the slot you use, such as `--fixed 1`. Once the fixed patch is applied, international roaming will no longer work. This method has not yet been verified on either model. To learn how to prepare, see the [User guide](usage.en.md#prepare-the-softbank-modem-for-the-xperia-1-iv-and-5-iv).
 >
 > On the Xperia 1 II, 5 II and PRO, we could not confirm that the EFS files are uploaded to the correct modem. Until this is confirmed, we do not recommend uploading EFS.
 
@@ -206,14 +206,14 @@ This example is for an Xperia that is already rooted and uses SKT in SIM slot 1 
    sonyvolte boot check --wait 180
    ```
 
-3. To lock the bootloader from the CLI, use the command below while the device is running Android. Before locking, it checks again whether the device booted with the stock image, and does not lock the bootloader if the image is not stock or this cannot be checked.
+3. To lock the bootloader from the CLI, use the command below while the device is running Android. Before locking the bootloader, the CLI checks again whether the device booted with the stock image, and does not lock the bootloader if the image is not stock or this cannot be checked.
 
    ```powershell
    sonyvolte run lock --reboot-first --reboot-after
    ```
 
 > [!WARNING]
-> On some models, it is not possible to check whether the device booted with the stock image. If you add `--allow-unverified`, locking proceeds even if this could not be checked. Locking the bootloader while the device is not stock may prevent it from booting, so use this option only when you are sure that unrooting is complete. If the device is found not to be stock, it is not locked even with this option.
+> On some models, it is not possible to check whether the device booted with the stock image. If you add `--allow-unverified`, locking proceeds even if this could not be checked. Locking the bootloader while the boot image is not stock may prevent the device from booting, so use this option only when you are sure that unrooting is complete. If the boot image is confirmed to be non-stock, the CLI does not lock the bootloader even with this option.
 
 ## Troubleshooting
 
@@ -255,4 +255,4 @@ sonyvolte history export HISTORY_ID --output "$HOME\sonyvolte-log.txt"
 
 The file is saved in your user folder (`$HOME`, for example `C:\Users\<username>`). If a file with the same name exists, it is overwritten.
 
-The unlock code is not saved, and the serial number, IMEI and PC username are masked when the log is saved. Check the contents before you attach the file to a support request. If you post a screenshot or copied text from PowerShell, hide the serial number yourself. For where to ask, see [Asking for help](usage.en.md#asking-for-help) in the user guide.
+The unlock code is not saved, and the serial number, IMEI and PC username are masked when the log is saved. Check the contents before you attach the file to a support request. If you post a screenshot or copied text from PowerShell, hide the serial number yourself. For support options, see [Asking for help](usage.en.md#asking-for-help) in the user guide.
