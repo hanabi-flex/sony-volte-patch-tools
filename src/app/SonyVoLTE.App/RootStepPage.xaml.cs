@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using SonyVoLTE.App.Controls;
 using SonyVoLTE.Core;
+using SonyVoLTE.Core.Controls;
 using SonyVoLTE.Core.Engine;
 using SonyVoLTE.Core.Wizard;
 
@@ -50,11 +51,19 @@ public sealed partial class RootStepPage : Page, IWizardStepPage
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         ViewModel.PropertyChanged += OnViewModelChanged;
+        ViewModel.StartDeclined += OnStartDeclined;
         ShowScreen();
         ShowCard();
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs e) => ViewModel.PropertyChanged -= OnViewModelChanged;
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        ViewModel.PropertyChanged -= OnViewModelChanged;
+        ViewModel.StartDeclined -= OnStartDeclined;
+    }
+
+    /// <summary>가져오기를 시작하지 못하고 파일이 없는 채로 돌아왔으면 하단에 줄 버튼이 없다. 처음 들어온 때의 자리에 둔다.</summary>
+    private void OnStartDeclined() => DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, EnterScreen);
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -116,10 +125,14 @@ public sealed partial class RootStepPage : Page, IWizardStepPage
             case RootScreen.S006 when !ViewModel.NextCommand.CanExecute(null):
                 SinPicker.FocusBrowse();
                 break;
+            case RootScreen.S016 when ViewModel.PatchedPath is null && ViewModel.PatchedCheck == FileCheckState.None:
+            case RootScreen.S029:
+                PatchedPicker.FocusAction();
+                break;
             case RootScreen.S016 when !ViewModel.NextCommand.CanExecute(null) && ViewModel.IsFileEditable:
                 PatchedPicker.FocusBrowse();
                 break;
-            case RootScreen.S007 or RootScreen.S017:
+            case RootScreen.S007 or RootScreen.S017 or RootScreen.S026:
                 Card.FocusByCode();
                 break;
             case RootScreen.S010:

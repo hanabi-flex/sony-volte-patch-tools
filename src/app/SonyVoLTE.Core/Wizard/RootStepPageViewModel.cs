@@ -7,7 +7,7 @@ using SonyVoLTE.Core.Engine;
 
 namespace SonyVoLTE.Core.Wizard;
 
-/// <summary>루팅의 화면. 이름 뒤의 숫자는 <c>V03-03</c>의 화면 번호다. <c>V03-03-014</c>는 대화상자라 없다.</summary>
+/// <summary>루팅의 화면. 이름 뒤의 숫자는 <c>V03-03</c>의 화면 번호다. <c>V03-03-014</c>와 <c>V03-03-027</c>은 대화상자라 없다.</summary>
 public enum RootScreen
 {
     S004,
@@ -31,6 +31,9 @@ public enum RootScreen
     S023,
     S024,
     S025,
+    S026,
+    S028,
+    S029,
 }
 
 /// <summary>루팅에 쓰는 파티션.</summary>
@@ -82,7 +85,8 @@ public sealed partial class RootStepPageViewModel : WizardStepViewModel
         RootScreen.S006 or RootScreen.S007 or RootScreen.S008 or RootScreen.S024 => "root.convert.subtitle",
         RootScreen.S009 or RootScreen.S010 or RootScreen.S011 or RootScreen.S012 => "common.wizard.sub.connect",
         RootScreen.S013 or RootScreen.S015 or RootScreen.S025 => "root.transfer.subtitle",
-        RootScreen.S016 or RootScreen.S017 or RootScreen.S018 or RootScreen.S019 => "root.patched.subtitle",
+        RootScreen.S016 or RootScreen.S017 or RootScreen.S018 or RootScreen.S019
+            or RootScreen.S026 or RootScreen.S028 or RootScreen.S029 => "root.patched.subtitle",
         _ => "root.flash.subtitle",
     });
 
@@ -107,8 +111,8 @@ public sealed partial class RootStepPageViewModel : WizardStepViewModel
 
     public RootFailure LastFailure { get; private set; }
 
-    /// <summary>고른 파일을 바꿀 수 있다.</summary>
-    public bool IsFileEditable => RunningKind == EngineTaskKind.None && !IsLeaving;
+    /// <summary>고른 파일을 바꿀 수 있다. 가져올 기기나 파일을 묻는 동안은 실행 중인 명령이 없어도 바꾸지 못한다.</summary>
+    public bool IsFileEditable => RunningKind == EngineTaskKind.None && !IsLeaving && CurrentScreen != RootScreen.S026;
 
     /// <summary>3단계와 6단계의 상태 카드. 없으면 null.</summary>
     public StatusCardState? Card => CurrentScreen switch
@@ -127,6 +131,9 @@ public sealed partial class RootStepPageViewModel : WizardStepViewModel
         RootScreen.S018 => ConnectionCard(StatusCardKind.Done) with { Body = $"{Connection.StatusBody}\n{TargetText}" },
         RootScreen.S019 => ConnectionCard(
             Connection.State == DeviceConnectState.OtherMode ? StatusCardKind.Warning : StatusCardKind.Failed),
+        RootScreen.S026 => FetchingCard,
+        RootScreen.S028 => FetchedCard,
+        RootScreen.S029 => FetchFailedCard,
         _ => null,
     };
 
@@ -167,7 +174,7 @@ public sealed partial class RootStepPageViewModel : WizardStepViewModel
     protected override string LeaveOutcome => CurrentScreen switch
     {
         _ when HasWritten && _hasWrittenSlot => "partial",
-        RootScreen.S012 or RootScreen.S019 or RootScreen.S023 or RootScreen.S024 or RootScreen.S025 => "failed",
+        RootScreen.S012 or RootScreen.S019 or RootScreen.S023 or RootScreen.S024 or RootScreen.S025 or RootScreen.S029 => "failed",
         _ => base.LeaveOutcome,
     };
 
@@ -187,6 +194,7 @@ public sealed partial class RootStepPageViewModel : WizardStepViewModel
         Primary = CurrentScreen switch
         {
             RootScreen.S010 or RootScreen.S017 => new BottomBarButton(Strings.Get("common.device.cancel"), CancelConnectCommand),
+            RootScreen.S026 => new BottomBarButton(Strings.Get("root.fetch.cancel"), CancelFetchCommand),
             RootScreen.S012 or RootScreen.S019 when Connection.State == DeviceConnectState.OtherMode =>
                 new BottomBarButton(Strings.Get("common.device.reboot"), RebootToAndroidCommand, IsAccent: true),
             RootScreen.S012 or RootScreen.S019 or RootScreen.S023 or RootScreen.S024 or RootScreen.S025 =>
@@ -227,6 +235,7 @@ public sealed partial class RootStepPageViewModel : WizardStepViewModel
         }
 
         LogLines = screen is RootScreen.S013 or RootScreen.S015 or RootScreen.S025 ? _transferLog : _flashLog;
+        AnnouncesCard = true;
         CurrentScreen = screen;
         ShowBar();
         NotifyCommands();
@@ -241,11 +250,13 @@ public sealed partial class RootStepPageViewModel : WizardStepViewModel
         RetryCommand.NotifyCanExecuteChanged();
         RebootToAndroidCommand.NotifyCanExecuteChanged();
         CancelConnectCommand.NotifyCanExecuteChanged();
+        CancelFetchCommand.NotifyCanExecuteChanged();
         StopCommand.NotifyCanExecuteChanged();
         BrowseSinCommand.NotifyCanExecuteChanged();
         SetSinFileCommand.NotifyCanExecuteChanged();
         BrowsePatchedCommand.NotifyCanExecuteChanged();
         SetPatchedFileCommand.NotifyCanExecuteChanged();
+        FetchPatchedCommand.NotifyCanExecuteChanged();
     }
 
     private bool CanSkip() =>
@@ -320,9 +331,9 @@ public sealed partial class RootStepPageViewModel : WizardStepViewModel
     {
         RootScreen.S005 => SelectedPartition is not null,
         RootScreen.S006 => IsSinReady,
-        RootScreen.S016 => IsPatchedReady,
+        RootScreen.S016 or RootScreen.S029 => IsPatchedReady,
         RootScreen.S004 or RootScreen.S008 or RootScreen.S009 or RootScreen.S011 or RootScreen.S015
-            or RootScreen.S018 or RootScreen.S020 or RootScreen.S022 => true,
+            or RootScreen.S018 or RootScreen.S020 or RootScreen.S022 or RootScreen.S028 => true,
         _ => false,
     };
 
@@ -348,7 +359,7 @@ public sealed partial class RootStepPageViewModel : WizardStepViewModel
             case RootScreen.S008:
                 ShowConnectStart();
                 break;
-            case RootScreen.S009 or RootScreen.S016:
+            case RootScreen.S009 or RootScreen.S016 or RootScreen.S028 or RootScreen.S029:
                 await ConnectAsync(Connection.FindAsync);
                 break;
             case RootScreen.S011:

@@ -44,6 +44,10 @@ DEPS = {
         },
     }
 }
+TOP_LEVEL = (
+    "앱 폴더의 맨 위에 앱의 것이 아닌 파일이나 폴더가 있습니다: {}. "
+    "docs/구현 안내.md의 '버전과 배포' 3번에 적은 방법으로 치우고 다시 게시하세요"
+)
 SETTINGS = {"bundled.magiskVersion": "30.7", "urls.guide": "https://example.com", "apps.shizuku.sha256": "00", "tools.adb": ""}
 
 
@@ -84,6 +88,7 @@ def write_app(repository: Path, app: Path) -> None:
         (shutil.copytree if source.is_dir() else shutil.copyfile)(source, app / name)
     for name in {*prepare.REQUIRED, *release.BUNDLED, "data/settings.json", "data/backup/efs.img", "SonyVoLTE.pdb"}:
         write(app / name, name)
+    write(app / "bin/coreclr.dll", "dll")
     for name in release.BUILT_VERSIONS:
         write(app / name, VERSION)
     engine = repository / "src/engine"
@@ -184,8 +189,10 @@ class ReleaseTest(unittest.TestCase):
         archive = self.output / f"SonyVoLTE-{VERSION}.zip"
         listed = self.output / f"{archive.name}.sha256.txt"
         cleanup = f"SonyVoLTE-{VERSION}-cleanup.zip"
+        templates = {"ko-KR.json", "en-US.json", "ja-JP.json"}
         self.assertEqual(
-            {path.name for path in self.output.iterdir()}, {archive.name, listed.name, cleanup, f"{cleanup}.sha256.txt"}
+            {path.name for path in self.output.iterdir()},
+            {archive.name, listed.name, cleanup, f"{cleanup}.sha256.txt", *templates},
         )
         content = archive.read_bytes()
         checksum = hashlib.sha256(content).hexdigest()
@@ -201,6 +208,10 @@ class ReleaseTest(unittest.TestCase):
         }
         with zipfile.ZipFile(archive) as package:
             self.assertEqual({name: package.read(name) for name in package.namelist()}, expected)
+            for name in templates:
+                self.assertEqual((self.output / name).read_bytes(), package.read(f"SonyVoLTE/lang/{name}"))
+                self.assertEqual((self.output / name).read_bytes(), (self.repository / "src/lang" / name).read_bytes())
+                self.assertIn(name, text)
 
     def test_cleanup_package(self):
         write(self.repository / ".gitignore", "/build/\n/src/cleanup/정리 백업*/\n")
@@ -232,7 +243,7 @@ class ReleaseTest(unittest.TestCase):
     def test_read_only_files(self):
         os.chmod(self.app / "LICENSE", stat.S_IREAD)
         self.make()
-        self.assertEqual(len(list(self.output.iterdir())), 4)
+        self.assertEqual(len(list(self.output.iterdir())), 7)
 
     def test_uncommitted_changes(self):
         write(self.repository / "LICENSE", "new")
@@ -241,13 +252,13 @@ class ReleaseTest(unittest.TestCase):
         self.assert_refused("커밋하지 않은 변경이 있습니다: LICENSE", '커밋하지 않은 변경이 있습니다: "새 파일.txt"')
 
     def test_versions(self):
-        write(self.app / "SonyVoLTE.Core.dll", "1.0.0+93d190e")
+        write(self.app / "bin/SonyVoLTE.Core.dll", "1.0.0+93d190e")
         write(self.app / "cli/sonyvolte.exe", "1.0-dev2")
         write(self.repository / "src/engine/pyproject.toml", 'version = "1.0-dev1"\n')
         self.commit()
         start = f"버전이 src/app/Directory.Build.props의 {VERSION}과 다릅니다: "
         self.assert_refused(
-            start + "SonyVoLTE.Core.dll 1.0.0+93d190e",
+            start + "bin/SonyVoLTE.Core.dll 1.0.0+93d190e",
             start + "cli/sonyvolte.exe 1.0-dev2",
             start + "src/engine/pyproject.toml 1.0-dev1",
         )
@@ -326,11 +337,11 @@ class ReleaseTest(unittest.TestCase):
 
     def test_missing_required_files(self):
         """앱을 덜 만들었어도 멈추지 않고 모두 적는다."""
-        (self.app / "SonyVoLTE.pri").unlink()
+        (self.app / "bin/SonyVoLTE.pri").unlink()
         (self.app / "cli/runtime/engine.zip").unlink()
         shutil.rmtree(self.app / "util/EfsTools")
         self.assert_refused(
-            "파일이 없습니다: SonyVoLTE.pri",
+            "파일이 없습니다: bin/SonyVoLTE.pri",
             "파일이 없습니다: cli/runtime/engine.zip",
             *(f"파일이 없습니다: {EFSTOOLS}{name}" for name in (*release.EFSTOOLS_OTHERS, "EfsTools.dll")),
         )
@@ -352,11 +363,21 @@ class ReleaseTest(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_files_outside_the_app(self):
-        """CLI를 바꾸다 남은 폴더나 앱 폴더에 따로 둔 파일."""
-        names = ("cli-old/sonyvolte.exe", "modem.img", "메모.txt", "Assets/photo.png")
+        """CLI를 바꾸다 남은 폴더나 앱 폴더에 따로 둔 파일. 실행할 SonyVoLTE.exe는 맨 위에만 있어야 한다."""
+        names = ("bin/SonyVoLTE.exe", "bin/메모.txt", "bin/Assets/photo.png")
+        for name in (*names, "cli-old/sonyvolte.exe", "modem.img"):
+            write(self.app / name, "")
+        self.assert_refused(TOP_LEVEL.format("cli-old, modem.img"), *(f"앱의 파일이 아닙니다: {name}" for name in names))
+
+    def test_files_from_the_flat_layout(self):
+        """DLL이 맨 위에 있던 예전 폴더에 게시했다."""
+        names = ("Assets/app.ico", "SonyVoLTE.deps.json", "SonyVoLTE.dll", "af-ZA/Microsoft.ui.xaml.dll.mui", "coreclr.dll")
         for name in names:
             write(self.app / name, "")
-        self.assert_refused(*(f"앱의 파일이 아닙니다: {name}" for name in names))
+        self.assert_refused(TOP_LEVEL.format("Assets, SonyVoLTE.deps.json, SonyVoLTE.dll, af-ZA, coreclr.dll"))
+        write(self.app / "hostfxr.dll", "")
+        write(self.app / "marshal.dll", "")
+        self.assert_refused(TOP_LEVEL.format("Assets, SonyVoLTE.deps.json, SonyVoLTE.dll, af-ZA, coreclr.dll 외 2개"))
 
     def test_missing_license(self):
         self.write_both("THIRD-PARTY-NOTICES.txt", "licenses\\B-LICENSE.txt")

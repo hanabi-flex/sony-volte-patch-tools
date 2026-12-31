@@ -5,15 +5,16 @@ from __future__ import annotations
 import contextlib
 import os
 import shutil
+import socket
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from . import dependencies, drivers, elevation, files, jobs, tools, winapi
 from .commandline import JSON
 from .context import Context
-from .contract import EngineError, Exit, Outcome
+from .contract import Exit, Outcome
 from .control import Cancelled
 from .dependencies import ADB, DRIVER, Item, RecordFile
 from .elevation import Helper, HelperError, HelperLost, InstallerMissing, Refused
@@ -37,7 +38,8 @@ TIMEOUT = "timeout"
 # 다시 시작해야 설치나 제거가 끝난다.
 _REBOOT_CODES = (3010, 1641)
 
-# 서버를 끝내는 명령이 멈춰도 폴더를 옮겨 보면 결과를 안다.
+_DEFAULT_ADB_PORT = 5037
+# 서버가 답하지 않아도 폴더를 옮겨 보면 결과를 안다.
 _KILL_SERVER_TIMEOUT = 10.0
 # 끝난 서버가 파일을 놓기까지.
 _RELEASE_TIMEOUT = 5.0
@@ -301,10 +303,38 @@ def _remove_adb(job: Job, helper: Helper, records: RecordFile) -> Change:
 
 
 def _kill_server(job: Job, folder: Path) -> None:
-    adb = folder / "adb.exe"
-    if tools.exists(adb):
-        with contextlib.suppress(ToolTimeout, EngineError):
-            job.run_tool(adb, ["kill-server"], "adb kill-server", _KILL_SERVER_TIMEOUT)
+    """
+    이 폴더의 adb.exe가 실행 중인 서버만 끝낸다. adb kill-server는 포트의 서버가 누구 것인지 가리지 않으므로, 연결한
+    상대를 확인하고 같은 요청을 직접 보낸다.
+    """
+    servers = []
+    with contextlib.suppress(OSError):
+        servers = list(_find_servers(folder))
+    for pid, port in servers:
+        # 서버는 답한 뒤 바로 끝나므로 연결이 끊기는 오류가 난다. 그래도 다음 서버로 넘어간다.
+        with contextlib.suppress(OSError):
+            with socket.create_connection(("127.0.0.1", port), _KILL_SERVER_TIMEOUT) as server:
+                ends = server.getpeername(), server.getsockname()
+                if any((entry.local, entry.remote, entry.pid) == (*ends, pid) for entry in winapi.tcp_table()):
+                    job.command("adb kill-server")
+                    server.sendall(b"0009host:kill")
+                    while server.recv(64):
+                        pass
+
+
+def _find_servers(folder: Path) -> Iterator[tuple[int, int]]:
+    """이 폴더의 adb.exe로 실행한 서버의 PID와 포트. 폴더가 링크이면 링크만 바꾸거나 지우므로 찾지 않는다."""
+    adb = os.path.normcase(os.path.join(os.path.realpath(folder.parent), folder.name, "adb.exe"))
+    sockets = winapi.tcp_table()
+    for pid, _, name in winapi.processes():
+        path = winapi.process_path(pid) if name.lower() == "adb.exe" else None
+        if path is None or os.path.normcase(os.path.realpath(path)) != adb:
+            continue
+        ports = {entry.local[1] for entry in sockets if entry.pid == pid and entry.state == winapi.TCP_LISTEN}
+        if len(ports) > 1:
+            # adb forward의 포트도 서버가 수신한다. 그 포트로 보내면 기기의 앱이 받는다.
+            ports &= {_DEFAULT_ADB_PORT}
+        yield from ((pid, port) for port in ports)
 
 
 def _move(source: Path, target: Path, timeout: float) -> bool:

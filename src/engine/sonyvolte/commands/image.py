@@ -7,12 +7,14 @@ from ..table import write_table
 
 
 def inspect(context: Context) -> Outcome:
-    path = context.options["--file"]
+    path, stock_path = context.options["--file"], context.options.get("--stock")
+    stock = images.read_stock(stock_path, context.control) if stock_path else None
     image, details = images.inspect(path, context.control)
     return Outcome(
         data={
             "isBootImage": image.is_boot_image,
             "magisk": details.has_magisk,
+            "stockMatch": stock.is_origin(details.stock_sha1) if stock else None,
             "hasKernel": details.has_kernel,
             "avbHashMatch": details.matches_avb_hash,
             "avbSigned": details.is_avb_signed,
@@ -35,3 +37,5 @@ def show(context: Context, outcome: Outcome) -> None:
     write_table(context.output, rows)
     if not data["isBootImage"]:
         context.output.notice(text("adv.flash.file.notboot"))
+    if data["stockMatch"] is False:
+        context.output.notice(text("root.patched.check.mismatch"))

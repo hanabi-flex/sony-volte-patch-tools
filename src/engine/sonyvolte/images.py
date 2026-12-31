@@ -25,6 +25,18 @@ class Image:
     is_boot_image: bool
 
 
+@dataclass(frozen=True)
+class Stock:
+    """비교할 순정 이미지."""
+
+    size: int
+    sha1: str
+
+    def is_origin(self, sha1: str | None) -> bool | None:
+        """sha1이 이 이미지의 것인지. 읽지 못한 값이면 None이다."""
+        return None if sha1 is None else sha1 == self.sha1
+
+
 def read(path: Path, control: Control) -> Image:
     # 연결이 끊긴 네트워크 드라이브의 파일은 여는 데서 오래 멈출 수 있다.
     return control.run_blocking(lambda: _read(path, lambda stream: _measure(stream, control)))
@@ -38,6 +50,31 @@ def inspect(path: Path, control: Control) -> tuple[Image, bootimage.Details]:
         return image, bootimage.read_details(stream, image.size) if image.is_boot_image else bootimage.Details()
 
     return control.run_blocking(lambda: _read(path, work))
+
+
+def read_stock(path: Path, control: Control) -> Stock:
+    """--stock의 파일. 어떤 까닭으로든 읽을 수 없으면 입력 오류다."""
+
+    def measure() -> Stock:
+        digest, size = hashlib.sha1(usedforsecurity=False), 0
+        with open(path, "rb") as stream:
+            while chunk := stream.read(_CHUNK):
+                control.check()
+                digest.update(chunk)
+                size += len(chunk)
+        return Stock(size, digest.hexdigest())
+
+    try:
+        return control.run_blocking(measure)
+    except OSError:
+        raise EngineError("file-missing", {"name": path.name}, Exit.INPUT_ERROR) from None
+
+
+def read_stock_sha1(path: Path, control: Control) -> str | None:
+    """작업 폴더의 부팅 이미지에 Magisk가 남긴 원본의 SHA-1. 취소되면 바로 지울 수 있게 파일을 닫은 뒤에 푼다."""
+    with open(path, "rb") as stream:
+        ramdisk = bootimage.read_ramdisk(stream, path.stat().st_size)
+    return control.run_blocking(lambda: bootimage.find_stock_sha1(ramdisk)) if ramdisk else None
 
 
 @contextmanager

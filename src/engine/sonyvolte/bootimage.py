@@ -50,6 +50,10 @@ _TIMEOUT = 10.0
 # Magisk가 램디스크에 넣는 항목. magiskboot가 이미 패치한 이미지인지 볼 때 찾는 이름과 실행 파일의 폴더다.
 _MAGISK_ENTRIES = {".backup/.magisk", "init.magisk.rc", "overlay/init.magisk.rc"}
 _MAGISK_PREFIX = "overlay.d/sbin/magisk"
+# Magisk의 설정. 패치하기 전 파일의 SHA-1이 SHA1= 뒤에 있다.
+_MAGISK_CONFIG = ".backup/.magisk"
+_STOCK_SHA1 = re.compile(rb"^SHA1=([^\r\n]*)", re.MULTILINE)
+_SHA1 = re.compile(rb"[0-9A-Fa-f]{40}")
 
 
 class _Unknown(Exception):
@@ -70,6 +74,8 @@ class Details:
     is_avb_signed: bool | None = None
     # AVB에 적힌 순정 내용의 SHA-256.
     avb_digest: str | None = None
+    # Magisk가 남긴 패치하기 전 파일의 SHA-1.
+    stock_sha1: str | None = None
 
 
 def read_details(stream: BinaryIO, size: int) -> Details:
@@ -79,14 +85,29 @@ def read_details(stream: BinaryIO, size: int) -> Details:
     expected = _find_hash(vbmeta) if vbmeta else None
     # 해시는 빨리 계산하므로 오래 걸릴 수 있는 램디스크보다 먼저 본다.
     matches_avb_hash = _attempt(_matches_hash, stream, size, expected, until) if expected else None
+    ramdisk = read_ramdisk(stream, size)
+    archive = _attempt(_unpack, ramdisk, until) if ramdisk else None
     return Details(
-        _attempt(_has_magisk, stream, size, until),
+        _attempt(_has_magisk, archive, until) if archive else None,
         _attempt(_security_patch, vbmeta) if vbmeta else None,
         _attempt(_has_kernel, stream, size),
         matches_avb_hash,
         avb.verify_signature(vbmeta) if vbmeta else None,
         expected.digest.hex() if expected else None,
+        _attempt(_find_stock_sha1, archive, until) if archive else None,
     )
+
+
+def read_ramdisk(stream: BinaryIO, size: int) -> bytes | None:
+    """부팅 이미지에 든 압축한 램디스크."""
+    return _attempt(_read_ramdisk, stream, size)
+
+
+def find_stock_sha1(ramdisk: bytes) -> str | None:
+    """램디스크에 Magisk가 남긴 패치하기 전 파일의 SHA-1. read_details의 stock_sha1과 같다."""
+    until = time.monotonic() + _TIMEOUT
+    archive = _attempt(_unpack, ramdisk, until)
+    return _attempt(_find_stock_sha1, archive, until) if archive else None
 
 
 def read_avb(path: Path) -> tuple[bool | None, str | None]:
@@ -222,12 +243,25 @@ def _has_kernel(stream: BinaryIO, size: int) -> bool:
 # 램디스크
 
 
-def _has_magisk(stream: BinaryIO, size: int, until: float) -> bool:
+def _has_magisk(archive: bytes, until: float) -> bool:
     """램디스크를 끝까지 읽었는데 Magisk의 항목이 없을 때만 거짓이다."""
-    for name in _entry_names(_unpack(_read_ramdisk(stream, size), until), until):
+    for name, _, _ in _entries(archive, until):
         if name in _MAGISK_ENTRIES or name.startswith(_MAGISK_PREFIX):
             return True
     return False
+
+
+def _find_stock_sha1(archive: bytes, until: float) -> str:
+    """값이 하나가 아니면 어느 것이 맞는지 알 수 없으므로 끝까지 읽는다."""
+    found = {
+        value.strip()
+        for name, start, size in _entries(archive, until)
+        if name == _MAGISK_CONFIG
+        for value in _STOCK_SHA1.findall(archive[start : start + size])
+    }
+    if len(found) != 1 or not _SHA1.fullmatch(value := found.pop()):
+        raise _Unknown
+    return value.decode("ascii").lower()
 
 
 def _read_ramdisk(stream: BinaryIO, size: int) -> bytes:
@@ -315,8 +349,8 @@ def _unpack_lz4_block(data: bytes) -> bytearray:
             out += (out[start:] * (length // distance + 1))[:length]
 
 
-def _entry_names(archive: bytes, until: float) -> Iterator[str]:
-    """cpio에 든 항목의 경로. 끝 표시까지 읽지 못하면 _Unknown이다."""
+def _entries(archive: bytes, until: float) -> Iterator[tuple[str, int, int]]:
+    """cpio에 든 항목의 경로와 내용의 위치, 크기. 끝 표시까지 읽지 못하면 _Unknown이다."""
     position, is_ended = 0, False
     while True:
         _check_time(until)
@@ -333,13 +367,14 @@ def _entry_names(archive: bytes, until: float) -> Iterator[str]:
         name_start = position + _CPIO_HEADER_SIZE
         name_end = name_start + name_size
         # 이름과 내용의 뒤를 4바이트 단위로 채운다. 이어 붙인 cpio도 앞의 끝에서 맞추므로 전체의 위치로 센다.
-        position = _align(_align(name_end) + size)
-        if name_size == 0 or name_end > len(archive) or _align(name_end) + size > len(archive):
+        start = _align(name_end)
+        position = _align(start + size)
+        if name_size == 0 or name_end > len(archive) or start + size > len(archive):
             raise _Unknown
         name = archive[name_start : name_end - 1].decode("utf-8", "replace")
         is_ended = name == _CPIO_END
         if not is_ended:
-            yield name.removeprefix("./")
+            yield name.removeprefix("./"), start, size
 
 
 def _align(position: int) -> int:

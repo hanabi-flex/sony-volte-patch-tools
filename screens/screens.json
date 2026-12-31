@@ -835,6 +835,54 @@
       "doc": "design/상세 설계/V03-03 루팅.md"
     },
     {
+      "id": "V03-03-026",
+      "page": "V03-03",
+      "title": "루팅 06-05 패치한 파일 가져오는 중",
+      "group": "상황별 시안",
+      "view": "실행 중",
+      "status": "reviewed",
+      "width": 2048,
+      "height": 1152,
+      "image": "screens/images/V03-03-026.png",
+      "doc": "design/상세 설계/V03-03 루팅.md"
+    },
+    {
+      "id": "V03-03-027",
+      "page": "V03-03",
+      "title": "루팅 06-06 가져올 파일 선택",
+      "group": "상황별 시안",
+      "view": "선택과 안내",
+      "status": "reviewed",
+      "width": 2048,
+      "height": 1152,
+      "image": "screens/images/V03-03-027.png",
+      "doc": "design/상세 설계/V03-03 루팅.md"
+    },
+    {
+      "id": "V03-03-028",
+      "page": "V03-03",
+      "title": "루팅 06-07 패치한 파일 가져옴",
+      "group": "상황별 시안",
+      "view": "결과 확인",
+      "status": "reviewed",
+      "width": 2048,
+      "height": 1152,
+      "image": "screens/images/V03-03-028.png",
+      "doc": "design/상세 설계/V03-03 루팅.md"
+    },
+    {
+      "id": "V03-03-029",
+      "page": "V03-03",
+      "title": "루팅 06-08 패치한 파일을 가져오지 못함",
+      "group": "상황별 시안",
+      "view": "오류와 일부 적용",
+      "status": "reviewed",
+      "width": 2048,
+      "height": 1152,
+      "image": "screens/images/V03-03-029.png",
+      "doc": "design/상세 설계/V03-03 루팅.md"
+    },
+    {
       "id": "V03-04-012",
       "page": "V03-04",
       "title": "EFS 패치 01 안내와 EFS 프로필 정보",

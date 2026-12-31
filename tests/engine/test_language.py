@@ -91,6 +91,15 @@ class LanguageTest(unittest.TestCase):
         self.assertEqual(strings("c", current="3", total="9"), "9 중 3")
         self.assertEqual(strings("not.there"), "not.there")
 
+    def test_blank_text_shows_english(self):
+        self.add("en-US", "English", a="A", b="B", c="Version {version}")
+        self.add("ko-KR", "한국어", a="", b=" \n\u00a0", c="", d="")
+        strings = Strings(LanguageCatalog(self.folder), "ko-KR", ["ko-KR"])
+        self.assertEqual(strings("a"), "A")
+        self.assertEqual(strings("b"), "B")
+        self.assertEqual(strings("c", version="1.2"), "Version 1.2")
+        self.assertEqual(strings("d"), "d")
+
     def test_placeholder_value_is_not_expanded_again(self):
         self.add("en-US", "English", a="{name}: {path}")
         strings = Strings(LanguageCatalog(self.folder), "en-US", [])

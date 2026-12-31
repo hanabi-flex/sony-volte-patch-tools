@@ -199,19 +199,20 @@ public sealed partial class RootStepPageViewModel
     [RelayCommand(CanExecute = nameof(CanEditFile))]
     private async Task SetPatchedFileAsync(string path)
     {
-        PatchedSha256 = null;
-        PatchedPath = path;
+        // V03-03-028의 카드는 가져온 파일을 읽으므로 화면부터 옮긴다.
         ShowPatchedStart();
+        ClearPatched();
+        PatchedPath = path;
         if (!HasExtension(path, ".img"))
         {
-            SetPatchedCheck(FileCheckState.Error, "root.patched.check.type");
+            SetPatchedCheck(FileCheckState.Error, Text("root.patched.check.type"));
             return;
         }
 
-        SetPatchedCheck(FileCheckState.Checking, "common.status.checking");
+        SetPatchedCheck(FileCheckState.Checking, Text("common.status.checking"));
         await RunWorkAsync(async cancellation =>
         {
-            var result = await RunCommandAsync(EngineCommand.Query("image inspect", $"--file={path}"), cancellation);
+            var result = await RunCommandAsync(InspectCommand(path, StockPath), cancellation);
             if (cancellation.IsCancellationRequested)
             {
                 // 검사하지 않은 파일은 남기지 않는다.
@@ -220,12 +221,20 @@ public sealed partial class RootStepPageViewModel
             }
 
             AnnounceAutoSwitch();
-            ShowInspection(result);
+            var (state, check, sha256) = Judge(result, path);
+            PatchedSha256 = sha256;
+            SetPatchedCheck(state, check);
         });
     }
 
-    /// <summary><c>V03-03-016</c>의 검사 표. 처음 맞는 것 하나를 보인다.</summary>
-    private void ShowInspection(EngineResult result)
+    /// <param name="stock">비교할 순정 이미지. 없으면 null.</param>
+    private static EngineCommand InspectCommand(string path, string? stock) => stock is null
+        ? EngineCommand.Query("image inspect", $"--file={path}")
+        : EngineCommand.Query("image inspect", $"--file={path}", $"--stock={stock}");
+
+    /// <summary><c>V03-03-016</c>의 검사 표. 처음 맞는 것 하나를 고른다.</summary>
+    /// <returns>검사 상태, 알릴 문구(없으면 null)와 쓸 수 있는 파일의 SHA-256.</returns>
+    private (FileCheckState State, Message? Check, string? Sha256) Judge(EngineResult result, string path)
     {
         var hasKernel = result.DataFlag("hasKernel");
 
@@ -233,39 +242,40 @@ public sealed partial class RootStepPageViewModel
         var isUntouched = result.DataFlag("avbHashMatch") == true && result.DataFlag("magisk") != true;
         if (!result.IsDone || result.DataText("sha256") is not { } sha256)
         {
-            SetPatchedCheck(
-                FileCheckState.Error,
-                result.Reason == EngineResult.EngineExitReason ? "common.run.engine.body" : "root.convert.check.missing");
+            return Blocked(result.Reason == EngineResult.EngineExitReason ? "common.run.engine.body" : "root.convert.check.missing");
         }
-        else if (result.DataFlag("isBootImage") != true)
+
+        if (result.DataFlag("isBootImage") != true)
         {
-            SetPatchedCheck(FileCheckState.Error, "root.patched.check.header");
+            return Blocked("root.patched.check.header");
         }
-        else if (BootImage.IsOtherPartition(Partition, hasKernel))
+
+        if (BootImage.IsOtherPartition(Partition, hasKernel))
         {
-            SetPatchedCheck(FileCheckState.Error, "common.partition.mismatch.file", ("partition", Partition));
+            return Blocked("common.partition.mismatch.file", ("partition", Partition));
         }
-        else if (string.Equals(sha256, ConvertedImage?.Sha256, StringComparison.OrdinalIgnoreCase)
+
+        if (string.Equals(sha256, ConvertedImage?.Sha256, StringComparison.OrdinalIgnoreCase)
             || (isUntouched && hasKernel == false))
         {
-            SetPatchedCheck(FileCheckState.Error, "root.patched.check.stock");
+            return Blocked("root.patched.check.stock");
         }
-        else if (isUntouched)
-        {
-            PatchedSha256 = sha256;
-            SetPatchedCheck(FileCheckState.Warning, "root.patched.check.maybestock");
-        }
-        else
-        {
-            PatchedSha256 = sha256;
-            var isNamed = FileName(PatchedPath).StartsWith("magisk", StringComparison.OrdinalIgnoreCase);
-            SetPatchedCheck(isNamed ? FileCheckState.Ok : FileCheckState.Warning, isNamed ? null : "root.patched.check.name");
-        }
+
+        var cautionKey = isUntouched ? "root.patched.check.maybestock"
+            : result.DataFlag("stockMatch") == false ? "root.patched.check.mismatch"
+            : !FileName(path).StartsWith("magisk", StringComparison.OrdinalIgnoreCase) ? "root.patched.check.name"
+            : null;
+        return cautionKey is null
+            ? (FileCheckState.Ok, null, sha256)
+            : (FileCheckState.Warning, Text(cautionKey), sha256);
+
+        static (FileCheckState, Message?, string?) Blocked(string key, params (string Name, object Value)[] args) =>
+            (FileCheckState.Error, Text(key, args), null);
     }
 
-    private void SetPatchedCheck(FileCheckState state, string? key, params (string Name, object Value)[] args)
+    private void SetPatchedCheck(FileCheckState state, Message? check)
     {
-        _patchedCheck = key is null ? null : Text(key, args);
+        _patchedCheck = check;
         PatchedCheck = state;
         OnPropertyChanged(nameof(PatchedCheckText));
         NextCommand.NotifyCanExecuteChanged();
@@ -275,6 +285,7 @@ public sealed partial class RootStepPageViewModel
     {
         PatchedPath = null;
         PatchedSha256 = null;
+        FetchedFile = null;
         SetPatchedCheck(FileCheckState.None, null);
     }
 }

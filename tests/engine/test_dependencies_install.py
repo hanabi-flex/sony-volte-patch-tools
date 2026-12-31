@@ -7,10 +7,12 @@ dependencies install과 remove. 진짜 설치 파일, pnputil, adb와 UAC는 실
 
 import _winapi
 import contextlib
+import dataclasses
 import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -53,6 +55,36 @@ open(os.path.join(folder, "finished.txt"), "a").write("x")
 sys.exit(step.get("code", 0))
 """
 
+# adb 서버 대신 실행한다. 포트를 출력하고, 받은 내용을 연결마다 한 줄로 출력한다. 표준 입력이 닫히면 밀린 연결까지
+# 보고 끝난다.
+FAKE_SERVER = """
+import os, socket, sys, threading
+servers = [socket.create_server(("127.0.0.1", 0)) for _ in range(int(sys.argv[1]))]
+def serve(server):
+    while True:
+        client = server.accept()[0]
+        received = b""
+        while chunk := client.recv(100):
+            received += chunk
+            if received == b"0009host:kill":
+                print(received.decode(), flush=True)
+                client.sendall(b"OKAY")
+                os._exit(0)
+        if received == b"end":
+            return
+        print(received.decode(), flush=True)
+threads = [threading.Thread(target=serve, args=(server,), daemon=True) for server in servers]
+for thread in threads:
+    thread.start()
+print(*[server.getsockname()[1] for server in servers], flush=True)
+sys.stdin.read()
+for server, thread in zip(servers, threads):
+    with socket.create_connection(server.getsockname()) as client:
+        client.sendall(b"end")
+    thread.join(5)
+os._exit(3)
+"""
+
 # 보조 프로세스가 엔진을 불러오기 전에 바꿔 두는 것.
 HELPER_PATCH = """
 import sys; sys.path.insert(0, {engine!r})
@@ -78,7 +110,6 @@ class InstallTest(EngineTest):
         self.play()
         self.published = {}
         self.launches = []
-        self.tools.answers["adb kill-server"] = ""
         for patch in (
             mock.patch.object(winapi, "is_admin", lambda: False),
             mock.patch.object(winapi, "run_as_admin", self.launch),
@@ -749,10 +780,41 @@ class AdbTest(InstallTest):
     def work_files(self):
         return list((self.app / "data" / "work").iterdir())
 
+    def install_server(self, folder):
+        """실제 adb 대신 실행할 수 있는 Python을 adb.exe로 둔다."""
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True)
+        shutil.copy(sys.executable, folder / "adb.exe")
+        for name in ("python312.dll", "vcruntime140.dll"):
+            shutil.copy(Path(sys.base_prefix, name), folder)
+        write_executable(folder / "fastboot.exe")
+
+    def start_server(self, folder, ports=1):
+        """빈 포트에 띄운 가짜 서버."""
+        server = subprocess.Popen(
+            [folder / "adb.exe", "-P", "-c", FAKE_SERVER, str(ports)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+            cwd=folder,
+            env=os.environ | {"PYTHONHOME": sys.base_prefix},
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+        self.addCleanup(server.wait)
+        self.addCleanup(server.kill)
+        server.ports = [int(port) for port in server.stdout.readline().split()]
+        return server
+
+    def finish_server(self, server):
+        """종료 코드와 연결마다 받은 내용."""
+        output, _ = server.communicate(timeout=30)
+        return server.returncode, output.splitlines()
+
     def test_install(self):
         self.install_adb()
         (self.target / "old.txt").write_text("old", encoding="utf-8")
-        events, result = self.install("adb")
+        with mock.patch.object(installers, "_kill_server") as kill_server:
+            events, result = self.install("adb")
         self.assertEqual(result["exitCode"], 0)
         command = f'copy platform-tools "{self.target}"'
         self.assertEqual(
@@ -764,7 +826,7 @@ class AdbTest(InstallTest):
         self.assertTrue(inherits_access(self.target))
         self.assertEqual(self.work_files(), [])
         # 바꿀 수 있으면 다른 프로그램도 쓰는 ADB 서버를 끝내지 않는다.
-        self.assertNotIn("adb kill-server", self.tools.calls)
+        kill_server.assert_not_called()
         self.assertFalse((self.app / "data" / "dependencies.json").exists())
         self.assertEqual(self.run_json("plan", "dependencies", "install", "adb")["data"]["commands"], [command])
 
@@ -787,25 +849,70 @@ class AdbTest(InstallTest):
                 with mock.patch.object(dependencies, "require_removable", lambda *_: None):
                     _, result = change("adb")
                 self.assertEqual(self.states(result)["adb"], ("failed", reason))
-                self.assertIn("adb kill-server", self.tools.calls)
                 # 일부만 지우거나 바꾼 폴더를 남기지 않는다.
                 self.assertEqual({path.name for path in self.target.iterdir()}, {"adb.exe", "fastboot.exe"})
         self.assertEqual(self.work_files(), [])
 
     def test_server_that_holds_the_files_is_stopped(self):
-        adb = self.install_adb()
-        held = exclusive(adb)
-        held.__enter__()
+        for change in (self.install, self.remove):
+            self.install_server(self.target)
+            server = self.start_server(self.target)
+            # 끝난 서버가 파일을 놓기를 넉넉히 기다린다.
+            with mock.patch.object(installers, "_RELEASE_TIMEOUT", 10):
+                events, result = change("adb")
+            self.assertEqual(result["exitCode"], 0)
+            self.assertIn("command adb kill-server", self.shape(events))
+            self.assertEqual(self.finish_server(server), (0, ["0009host:kill"]))
+            self.assertEqual((self.target / "source.properties").exists(), change == self.install)
+            self.assertFalse((self.target / "python312.dll").exists())
 
-        def stop():
-            held.__exit__(None, None, None)
-            return ""
+    def test_every_server_that_holds_the_files_is_stopped(self):
+        self.install_server(self.target)
+        servers = [self.start_server(self.target) for _ in range(2)]
+        with mock.patch.object(installers, "_RELEASE_TIMEOUT", 10):
+            self.assertEqual(self.remove("adb")[1]["exitCode"], 0)
+        for server in servers:
+            self.assertEqual(self.finish_server(server), (0, ["0009host:kill"]))
 
-        self.tools.answers["adb kill-server"] = stop
-        events, result = self.install("adb")
+    def test_server_of_another_program_is_kept(self):
+        other = self.app / "other" / "platform-tools"
+        self.install_server(other)
+        self.install_adb()
+        server = self.start_server(other)
+        # 어떤 포트에 있어도 연결하지 않는다.
+        with mock.patch.object(installers, "_DEFAULT_ADB_PORT", server.ports[0]):
+            events, result = self.remove("adb")
         self.assertEqual(result["exitCode"], 0)
-        self.assertIn("command adb kill-server", self.shape(events))
-        self.assertTrue((self.target / "source.properties").exists())
+        self.assertNotIn("command adb kill-server", self.shape(events))
+        self.assertEqual(self.finish_server(server), (3, []))
+
+    def test_server_that_took_the_port_is_kept(self):
+        """포트를 찾은 뒤 연결하기 전에 다른 프로그램의 서버로 바뀌었다."""
+        self.install_server(self.target)
+        server = self.start_server(self.target)
+        read = winapi.tcp_table
+
+        def changed():
+            return [
+                entry if entry.state == winapi.TCP_LISTEN else dataclasses.replace(entry, pid=4) for entry in read()
+            ]
+
+        with mock.patch.object(winapi, "tcp_table", changed):
+            events, result = self.remove("adb")
+        self.assertEqual(self.states(result)["adb"], ("failed", "inuse"))
+        self.assertNotIn("command adb kill-server", self.shape(events))
+        self.assertEqual(self.finish_server(server), (3, [""]))
+
+    def test_server_with_a_forward(self):
+        self.install_server(self.target)
+        server = self.start_server(self.target, ports=2)
+        self.assertEqual(self.states(self.remove("adb")[1])["adb"], ("failed", "inuse"))
+        with (
+            mock.patch.object(installers, "_DEFAULT_ADB_PORT", server.ports[1]),
+            mock.patch.object(installers, "_RELEASE_TIMEOUT", 10),
+        ):
+            self.assertEqual(self.remove("adb")[1]["exitCode"], 0)
+        self.assertEqual(self.finish_server(server), (0, ["0009host:kill"]))
 
     def test_failed_swap_keeps_the_old_tools(self):
         adb = self.install_adb()
@@ -834,13 +941,13 @@ class AdbTest(InstallTest):
         plan = self.run_json("plan", "dependencies", "remove", "adb")["data"]
         self.assertEqual(plan["commands"], ["adb kill-server"])
         self.assertEqual([item["path"] for item in plan["deletes"]], ["data\\tools\\platform-tools"])
-        # 서버가 멈추지 않아도 파일을 지울 수 있으면 제거한 것이다.
-        for answer in ("", failed(), ToolTimeout()):
+        # 서버를 찾지 못해도 파일을 지울 수 있으면 제거한 것이다.
+        for sockets in ([], OSError()):
             self.install_adb()
-            self.tools.answers["adb kill-server"] = answer
-            events, result = self.remove("adb")
+            with mock.patch.object(winapi, "tcp_table", side_effect=[sockets]):
+                events, result = self.remove("adb")
             self.assertEqual(result["exitCode"], 0)
-            self.assertEqual(events[-2]["key"], "deps.reason.remove.ok")
+            self.assertEqual(self.shape(events), ["adb start", "verdict deps.reason.remove.ok", "adb end done"])
             self.assertFalse(self.target.exists())
         self.assertTrue(other.exists())
         self.assertEqual(self.work_files(), [])

@@ -311,6 +311,7 @@ class ImageTest(EngineTest):
                 {
                     "isBootImage": is_boot,
                     "magisk": None,
+                    "stockMatch": None,
                     "hasKernel": None,
                     "avbHashMatch": None,
                     "avbSigned": None,

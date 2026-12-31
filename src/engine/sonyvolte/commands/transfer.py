@@ -74,7 +74,7 @@ def pull(context: Context) -> Outcome:
 def plan_pull(context: Context) -> Outcome:
     source, output = _pull_paths(context)
     return Plan(
-        commands=[_pull_command(source, output)],
+        commands=[pull_command(source, output.name)],
         targets=[device_target(find(context)[1])],
         outputs=[{"path": str(output), "exists": os.path.lexists(output)}],
     ).to_outcome()
@@ -88,8 +88,8 @@ def _pull_paths(context: Context) -> tuple[str, Path]:
     return source, context.options["--to"] / name
 
 
-def _pull_command(source: str, output: Path) -> str:
-    return f'adb pull "{source}" "{output.name}"'
+def pull_command(source: str, name: str) -> str:
+    return f'adb pull "{source}" "{name}"'
 
 
 def _receive(
@@ -111,7 +111,7 @@ def _receive(
                 "pull",
                 "common.step.push",
                 ("pull", source, str(received)),
-                _pull_command(source, output),
+                pull_command(source, output.name),
                 counts_io=True,
             )
             tool.call(task, can_cancel=True)

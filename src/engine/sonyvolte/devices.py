@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 from . import bootimage, models, tools, usbdriver
 from .context import Context
 from .contract import EngineError, Exit
+from .control import TimedOut
 from .process import Completed, ToolTimeout
 from .redact import mask_serial
 
@@ -31,6 +33,8 @@ ADB_LIST = ("devices", "-l")
 # 서버를 새로 띄우는 첫 조회는 몇 초 걸린다.
 _LIST_TIMEOUT = 20.0
 _QUERY_TIMEOUT = 5.0
+# 모든 기기의 current-slot을 합친 시간.
+_SLOT_TIMEOUT = 2.0
 
 _ADB_LINE = re.compile(
     r"(?P<serial>\S.*?)\s+(?P<state>device|unauthorized|authorizing|offline|connecting|recovery|sideload|rescue"
@@ -39,6 +43,12 @@ _ADB_LINE = re.compile(
 _FASTBOOT_LINE = re.compile(r"(?P<serial>\S+)\s+(?P<mode>fastbootd?)(?=\s|$)")
 _TRANSPORT = re.compile(r"\btransport_id:(\d+)")
 _PRODUCT = re.compile(r"^(?:\(bootloader\)\s*)?product:\s*(\S+)\s*$", re.IGNORECASE | re.MULTILINE)
+_CURRENT_SLOT = re.compile(r"^(?:\(bootloader\)\s*)?current-slot:\s*_?([ab])\s*$", re.MULTILINE)
+_SLOT_SUFFIXES = {"_a": "a", "_b": "b"}
+# product를 모르는 Bootloader도 remote 오류로는 답한다.
+_PRODUCT_ANSWERED = re.compile(
+    r"^(?:\(bootloader\)\s*)?product:|remote:|unknown variable", re.IGNORECASE | re.MULTILINE
+)
 _USERSPACE = re.compile(r"^is-userspace:\s*yes\s*$", re.MULTILINE)
 # 이 변수가 없는 Bootloader는 remote 오류로 답한다.
 _ANSWERED = re.compile(r"is-userspace:|remote:|unknown variable", re.IGNORECASE)
@@ -63,6 +73,8 @@ class Device:
     security_patch: str | None = None
     bootloader_locked: bool | None = None
     oem_unlock_allowed: bool | None = None
+    # ADB이면 지금 부팅한 슬롯, Bootloader와 Fastboot이면 다음에 부팅할 슬롯(a, b).
+    slot: str | None = None
 
     @property
     def masked_serial(self) -> str:
@@ -94,6 +106,7 @@ class Device:
             "build": self.build,
             "expectedPartition": model.partition if model else None,
             "modelTraits": models.traits(self.model_code),
+            "slot": self.slot,
         }
 
     def details(self) -> dict:
@@ -116,6 +129,8 @@ class DeviceScanner:
         if not tools.exists(self._adb):
             raise EngineError("tool-missing", {"name": self._adb.name})
         self._fastboot_modes: dict[str, str] = {}
+        # getvar product에 답하지 않은 기기.
+        self._silent: set[str] = set()
 
     def tool_for(self, device: Device) -> Path:
         """그 모드의 기기에 명령을 보내는 도구."""
@@ -177,7 +192,38 @@ class DeviceScanner:
             security_patch=text("ro.build.version.security_patch"),
             bootloader_locked=flag("ro.boot.flash.locked"),
             oem_unlock_allowed=flag("sys.oem_unlock_allowed"),
+            slot=_SLOT_SUFFIXES.get(text("ro.boot.slot_suffix") or ""),
         )
+
+    def read_slots(self, found: list[Device]) -> list[Device]:
+        """
+        describe를 거친 기기에 Bootloader와 Fastboot의 부팅 슬롯을 더한다. 슬롯 때문에 목록이 늦거나 실패하지 않게
+        정한 시간까지만 읽고 나머지는 None으로 둔다.
+        """
+        left = self._context.control.remaining()
+        if left is not None and left < _SLOT_TIMEOUT:
+            return found
+        until = time.monotonic() + _SLOT_TIMEOUT
+        return [
+            replace(device, slot=self._fastboot_slot(device, until)) if self._has_slot(device) else device
+            for device in found
+        ]
+
+    def _has_slot(self, device: Device) -> bool:
+        """슬롯을 물어볼 Bootloader나 Fastboot 기기인지."""
+        is_fastboot = device.mode in (BOOTLOADER, FASTBOOTD) and device.state == DEVICE
+        return is_fastboot and device.is_mode_known and device.serial not in self._silent
+
+    def _fastboot_slot(self, device: Device, until: float) -> str | None:
+        left = until - time.monotonic()
+        if left <= 0:
+            return None
+        try:
+            completed = self._run(self._fastboot, ("-s", device.serial, "getvar", "current-slot"), left)
+        except (EngineError, ToolTimeout, TimedOut):
+            return None
+        found = _CURRENT_SLOT.search(f"{completed.stderr}\n{completed.stdout}")
+        return found[1] if found else None
 
     def _scan_adb(self) -> list[Device]:
         completed = self._run(self._adb, ADB_LIST, _LIST_TIMEOUT)
@@ -238,11 +284,15 @@ class DeviceScanner:
         Bootloader가 알리는 모델 코드. 모델 표에 없는 값은 다른 이름일 수 있어 쓰지 않는다. Fastboot 모드는 내부 이름을
         알리므로 묻지 않는다.
         """
+        self._silent.add(serial)
         try:
             completed = self._run(self._fastboot, ("-s", serial, "getvar", "product"), _QUERY_TIMEOUT)
         except (EngineError, ToolTimeout):
             return None
-        found = _PRODUCT.search(f"{completed.stderr}\n{completed.stdout}")
+        answer = f"{completed.stderr}\n{completed.stdout}"
+        if _PRODUCT_ANSWERED.search(answer):
+            self._silent.discard(serial)
+        found = _PRODUCT.search(answer)
         return found[1] if found and models.find(found[1]) else None
 
     def _run(self, executable: Path, arguments: tuple[str, ...], timeout: float) -> Completed:

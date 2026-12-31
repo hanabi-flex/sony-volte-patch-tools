@@ -56,4 +56,64 @@
     <None Remove="Dev\**" />
   </ItemGroup>
 
+  <!-- 게시한 폴더의 맨 위에는 SonyVoLTE.exe와 사용자가 보는 파일만 두고 .NET과 Windows App SDK는 bin에 넣는다(docs/구현
+       안내.md의 '게시한 폴더의 구성'). SDK 내부의 대상에 기대므로, SDK를 바꿔 이름이나 결과가 달라지면 오류로 끝나게 한다. -->
+  <PropertyGroup>
+    <RuntimeFolder>bin\</RuntimeFolder>
+    <TopLevelFiles>^(\.\\)?((lang|skills|licenses)\\.+|defaults\.json|LICENSE|NOTICE\.txt|THIRD-PARTY-NOTICES\.txt)$</TopLevelFiles>
+  </PropertyGroup>
+
+  <!-- exe의 매니페스트가 Windows App SDK의 DLL을 exe 옆이 아니라 SonyVoLTE.dll의 폴더에서 찾게 한다. SDK는 이 형식을
+       PublishSingleFile일 때만 만들므로 만드는 동안만 켠다. 빌드와 게시가 매니페스트를 함께 쓰므로 빌드할 때도 켠다. -->
+  <Target Name="BeginManifestRedirect" BeforeTargets="CreateWinRTRegistration">
+    <PropertyGroup>
+      <OriginalPublishSingleFile>$(PublishSingleFile)</OriginalPublishSingleFile>
+      <PublishSingleFile>true</PublishSingleFile>
+    </PropertyGroup>
+  </Target>
+  <Target Name="EndManifestRedirect" AfterTargets="CreateWinRTRegistration">
+    <PropertyGroup>
+      <PublishSingleFile>$(OriginalPublishSingleFile)</PublishSingleFile>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="ArrangePublishFolder" AfterTargets="ComputeFilesToPublish" DependsOnTargets="_GetAppHostPaths">
+    <PropertyGroup>
+      <TopLevelAppHost>$(IntermediateOutputPath)publish\$(AssemblyName).exe</TopLevelAppHost>
+    </PropertyGroup>
+    <ItemGroup>
+      <FlatAppHost Include="@(ResolvedFileToPublish)" Condition="'%(RelativePath)' == '$(AssemblyName).exe'" />
+      <ResolvedFileToPublish Remove="@(FlatAppHost)" />
+    </ItemGroup>
+    <Error Condition="!Exists('$(AppHostSourcePath)') or '@(FlatAppHost->Count())' != '1'"
+           Text=".NET SDK가 만든 실행 파일을 찾지 못했습니다. ArrangePublishFolder를 SDK에 맞게 고치세요." />
+
+    <MakeDir Directories="$(IntermediateOutputPath)publish" />
+    <CreateAppHost AppHostSourcePath="$(AppHostSourcePath)"
+                   AppHostDestinationPath="$(TopLevelAppHost)"
+                   AppBinaryName="$(RuntimeFolder)$(AssemblyName).dll"
+                   IntermediateAssembly="@(IntermediateAssembly->'%(FullPath)')"
+                   WindowsGraphicalUserInterface="true"
+                   Retries="$(CopyRetryCount)"
+                   RetryDelayMilliseconds="$(CopyRetryDelayMilliseconds)" />
+    <Error Condition="!$([System.IO.File]::ReadAllText('$(TopLevelAppHost)').Contains('MICROSOFT_WINDOWSAPPRUNTIME_BASE_DIRECTORY'))"
+           Text="실행 파일의 매니페스트에 DLL의 위치가 없어 앱이 시작하지 못합니다. BeginManifestRedirect를 Windows App SDK에 맞게 고치세요." />
+
+    <ItemGroup>
+      <ResolvedFileToPublish Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('%(RelativePath)', '$(TopLevelFiles)'))">
+        <RelativePath>$(RuntimeFolder)%(RelativePath)</RelativePath>
+      </ResolvedFileToPublish>
+      <ResolvedFileToPublish Include="$(TopLevelAppHost)" RelativePath="$(AssemblyName).exe" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+    <PropertyGroup>
+      <PublishFolderArranged>true</PublishFolderArranged>
+    </PropertyGroup>
+  </Target>
+
+  <!-- ComputeFilesToPublish가 없어지면 위의 대상은 오류 없이 빠진다. -->
+  <Target Name="CheckPublishFolder" AfterTargets="Publish">
+    <Error Condition="'$(PublishFolderArranged)' != 'true'"
+           Text="게시한 폴더를 정리하지 못했습니다. ArrangePublishFolder를 .NET SDK에 맞게 고치세요." />
+  </Target>
+
 </Project>

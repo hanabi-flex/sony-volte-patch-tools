@@ -25,6 +25,7 @@ public sealed partial class AdvancedPage : Page, ITaskPage
     private readonly Dictionary<AdvancedFeature, FrameworkElement> _views = [];
     private AdvancedScreen? _screen;
     private AdvancedFeature? _feature;
+    private string? _slot;
 
     public AdvancedPage()
     {
@@ -111,6 +112,11 @@ public sealed partial class AdvancedPage : Page, ITaskPage
             ShowNeeds();
         }
 
+        if (e.PropertyName is nameof(ViewModel.ExtraText))
+        {
+            AnnounceSlot();
+        }
+
         if (ViewModel.CurrentScreen != _screen || ViewModel.SelectedFeature != _feature)
         {
             var isFirst = _screen is null;
@@ -189,6 +195,17 @@ public sealed partial class AdvancedPage : Page, ITaskPage
             Grid.SetColumn(text, 1);
             row.Children.Add(text);
             NeedPanel.Children.Add(row);
+        }
+    }
+
+    /// <summary>재부팅을 연 뒤에 부팅 슬롯이 바뀌면 읽는다. 조회할 때마다 오는 같은 값은 읽지 않는다.</summary>
+    private void AnnounceSlot()
+    {
+        var before = _slot;
+        _slot = ViewModel.SelectedFeature is RebootFeature ? ViewModel.ExtraText : null;
+        if (before is not null && _slot is { Length: > 0 } && _slot != before)
+        {
+            Announce(ExtraValue);
         }
     }
 

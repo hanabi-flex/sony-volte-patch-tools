@@ -151,7 +151,8 @@ def save_as(source: Path, output: Path, overwrites: bool, control: Control) -> t
     AlreadyExists다.
     """
     output.parent.mkdir(parents=True, exist_ok=True)
-    temporary = output.with_name(f"{output.name}.{os.getpid()}.tmp")
+    # 파일 이름은 255자까지라 긴 이름은 줄여야 뒤에 붙일 수 있다.
+    temporary = output.with_name(f"{output.name[:200]}.{os.getpid()}.tmp")
     try:
         saved = copy(source, temporary, control)
         if overwrites:

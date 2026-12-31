@@ -18,6 +18,7 @@ namespace SonyVoLTE.App;
 public sealed class DialogService(EngineClient engine, Strings strings) : IDialogs
 {
     private const double DialogWidth = 480;
+    private const double WideDialogWidth = 548;
     private const double MinDialogWidth = 320;
     private const double DialogMargin = 24;
 
@@ -88,6 +89,13 @@ public sealed class DialogService(EngineClient engine, Strings strings) : IDialo
 
     public async Task<bool> ConfirmMagiskInstallAsync(string name) =>
         await ShowAsync(new MagiskInstallDialog(name)) == ContentDialogResult.Primary;
+
+    public async Task<string?> SelectPatchedFileAsync(IReadOnlyList<PatchedFile> files, bool hasExcluded, bool isTimeReliable)
+    {
+        var dialog = new PatchedFileDialog(files, hasExcluded, isTimeReliable);
+        await ShowAsync(dialog);
+        return dialog.SelectedName;
+    }
 
     public async Task<ModemChoice> ShowSoftbankModemAsync() => await ShowAsync(new SoftbankModemDialog()) switch
     {
@@ -164,7 +172,7 @@ public sealed class DialogService(EngineClient engine, Strings strings) : IDialo
             // XAML로 만든 파생 클래스에는 기본 스타일이 붙지 않으므로 직접 지정한다.
             dialog.Style ??= (Style)Application.Current.Resources["DefaultContentDialogStyle"];
 
-            var width = Math.Clamp(root.XamlRoot.Size.Width - (DialogMargin * 2), MinDialogWidth, DialogWidth);
+            var width = Math.Clamp(root.XamlRoot.Size.Width - (DialogMargin * 2), MinDialogWidth, dialog is PatchedFileDialog ? WideDialogWidth : DialogWidth);
             dialog.Resources["ContentDialogMinWidth"] = width;
             dialog.Resources["ContentDialogMaxWidth"] = width;
             // 막은 대화상자를 여는 동안 만들어진다.

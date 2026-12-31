@@ -53,10 +53,11 @@ CommunityToolkit.WinUI.Extensions 8.3.261208
   License: MIT (section 5)
   Notices: licenses\CommunityToolkit-ThirdPartyNotices.txt
 
-Pretendard JP 1.3.9 (Assets\Fonts)
+Pretendard JP 1.3.9 (bin\Assets\Fonts)
   Copyright (c) 2021, Kil Hyung-jin, with Reserved Font Name 'Pretendard', and
   the authors named in the license file
-  License: SIL Open Font License 1.1, Assets\Fonts\PretendardJP-LICENSE.txt
+  License: SIL Open Font License 1.1,
+    bin\Assets\Fonts\PretendardJP-LICENSE.txt
 
 
 ================================================================================

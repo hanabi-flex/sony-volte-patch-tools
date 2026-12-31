@@ -73,7 +73,7 @@ Even without `plan`, the command shows the plan first and asks whether to contin
 | `--json` | Print the result as one line of JSON |
 | `--events` | Print progress and the result as JSON Lines |
 | `--timeout SECONDS` | Set a time limit. `0` means no limit. Cannot be used with commands that start with `run` |
-| `--lang LOCALE` | Set the output language: `ko-KR`, `en-US` or `ja-JP` |
+| `--lang LOCALE` | Set the output language: `ko-KR`, `en-US`, `ja-JP` or the language code of a [translation file you added](translate.en.md) |
 | `--yes` | Run right away without asking, for commands that ask for confirmation. Use this only if you have checked the plan first |
 
 If you use `--json` or `--events` without `--yes` on a command that asks for confirmation, it ends with exit code 3 without asking or running anything. Check the plan, then run the command again with `--yes`.
@@ -111,6 +111,30 @@ In PowerShell, you can check the exit code with `$LASTEXITCODE` right after runn
 The file paths are examples, so replace them with your actual paths. You can find the other commands with `sonyvolte --help`.
 
 To unlock the bootloader from the CLI, you must provide the unlock code in a specific JSON format. We recommend unlocking and locking in the program instead.
+
+In the output of `sonyvolte devices list --json`, `slot` is the boot slot of the device (`a` or `b`), or `null` if it could not be read. If you add `--no-slot`, the slot is not read from devices in Bootloader or Fastboot mode. There is no command to change the slot.
+
+### Copy the file patched with Magisk
+
+Run this after you patch the image in the Magisk app on the Xperia. The command finds the `magisk*.img` file in the `Download` folder of the Xperia and saves it to the folder given with `--to`. For `--stock`, specify the stock image from before patching.
+
+```powershell
+sonyvolte files pull-patched --stock "D:\FW\init_boot.img" --to "D:\FW"
+```
+
+- You do not need to change the USB connection mode, and the files on the Xperia are not deleted. If the folder on the PC already has a file with the same name, it is overwritten without asking.
+- If there are multiple files, the command copies the most recent one patched from the image given with `--stock`. If all of them were patched from other images, nothing is copied. If the source image cannot be checked for only one file, that file is copied.
+- If the right file could not be determined, the command lists the files and ends with exit code 5 without saving anything. From the list, find the file patched for the firmware version currently on the Xperia, and specify it with `--name`.
+
+  ```powershell
+  sonyvolte files pull-patched --name "magisk_patched-30700_ab12C.img" --to "D:\FW"
+  ```
+
+If you use `--stock` together with `--json`, `stockMatch` in the result shows whether the file was patched from that image. It is `true` if the file was patched from that image and `false` if it was patched from another image. If it is `null`, this could not be checked, so make sure that it is the right file before flashing. For a file on the PC, use the command below.
+
+```powershell
+sonyvolte image inspect --file "D:\FW\magisk_patched-30700_ab12C.img" --stock "D:\FW\init_boot.img" --json
+```
 
 ## EFS upload and VoLTE activation
 

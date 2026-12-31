@@ -54,6 +54,9 @@ public sealed record DeviceInfo(
     /// <summary>모르는 기종이면 null이다.</summary>
     public ModelTraits? ModelTraits { get; init; }
 
+    /// <summary>부팅 슬롯(<c>a</c>, <c>b</c>). 모르면 null이다. ADB이면 지금 부팅한 슬롯, Bootloader나 Fastboot이면 다음에 부팅할 슬롯이다.</summary>
+    public string? Slot { get; init; }
+
     /// <summary>모르는 모드이면 어느 작업도 받지 않는다.</summary>
     public bool IsIn(DeviceModes allowed) =>
         (allowed & DeviceModeNames.Parse(Mode)) != DeviceModes.None
@@ -80,6 +83,7 @@ public sealed record DeviceInfo(
             Text(value, "build"))
         {
             ModelTraits = TraitsOf(value),
+            Slot = Text(value, "slot"),
         };
     }
 

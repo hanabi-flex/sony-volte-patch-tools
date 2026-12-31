@@ -13,20 +13,31 @@ public sealed class EngineRun
     private readonly Channel<EngineEvent> _events = Channel.CreateUnbounded<EngineEvent>();
     private readonly TaskCompletionSource<EngineResult> _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly CancellationTokenSource _finished = new();
+    private readonly TaskCompletionSource _ended = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly Func<Task> _waitToReport;
     private readonly List<EngineItem> _items = [];
     private readonly IEngineProcess? _process;
     private Task<bool>? _killing;
     private string? _historyId;
 
-    internal EngineRun(EngineCommand command, IEngineLauncher launcher, TimeSpan cancelLimit, TimeSpan driverCancelLimit)
+    /// <param name="launcher">null이면 엔진을 시작하지 않고 취소한 것으로 끝낸다.</param>
+    /// <param name="waitToReport">결과를 알려도 될 때까지 기다린다.</param>
+    internal EngineRun(
+        EngineCommand command,
+        IEngineLauncher? launcher,
+        TimeSpan cancelLimit,
+        TimeSpan driverCancelLimit,
+        Func<Task> waitToReport)
     {
         Command = command;
         Kind = command.Kind;
         _cancelLimit = cancelLimit;
         _driverCancelLimit = driverCancelLimit;
+        _waitToReport = waitToReport;
+        IsCancelRequested = launcher is null;
         try
         {
-            _process = launcher.Start(command.ToArguments());
+            _process = launcher?.Start(command.ToArguments());
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException
             or System.ComponentModel.Win32Exception)
@@ -61,6 +72,9 @@ public sealed class EngineRun
     /// <summary>취소했지만 끝내지 못한 엔진. 없으면 null.</summary>
     internal IEngineProcess? Leftover { get; private set; }
 
+    /// <summary>엔진이 결과를 냈거나 끝났다. 결과를 알리기 전일 수 있다.</summary>
+    internal Task Ended => _ended.Task;
+
     /// <summary>받은 순서대로의 이벤트. 마지막은 항상 <see cref="ResultEvent"/>다. 한 곳에서만 읽는다.</summary>
     public IAsyncEnumerable<EngineEvent> Events => _events.Reader.ReadAllAsync();
 
@@ -91,7 +105,9 @@ public sealed class EngineRun
         EngineResult result;
         if (_process is null)
         {
-            result = EngineResult.EngineExited(Command.Name, [], cancelRequested: false);
+            result = IsCancelRequested
+                ? EngineResult.Cancelled(Command.Name, [])
+                : EngineResult.EngineExited(Command.Name, [], cancelRequested: false);
         }
         else
         {
@@ -106,6 +122,8 @@ public sealed class EngineRun
 
         Kind = EngineTaskKind.None;
         _finished.Cancel();
+        _ended.SetResult();
+        await _waitToReport();
         _events.Writer.TryWrite(new ResultEvent(result));
         _events.Writer.TryComplete();
         try
@@ -117,6 +135,25 @@ public sealed class EngineRun
             _completion.TrySetResult(result);
         }
     }
+
+    /// <summary>조회를 바로 끝낸다.</summary>
+    internal Task KillAsync()
+    {
+        if (_killing is null && _process is not null)
+        {
+            // 시작하기 전에 적어 두어야 엔진이 바로 끝나도 결과가 취소로 남는다.
+            _killing = NewKill(_process);
+            _killing.Start(TaskScheduler.Default);
+        }
+
+        return _killing ?? Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// 프로세스 목록을 훑느라 화면이 멈추지 않게 다른 스레드에서 끝낸다. 엔진의 출력을 읽는 동안 스레드 풀의 스레드를 붙잡으므로
+    /// 풀에서 차례를 기다리지 않게 한다.
+    /// </summary>
+    internal static Task<bool> NewKill(IEngineProcess process) => new(process.Kill, TaskCreationOptions.LongRunning);
 
     private Task SendAsync(string line) =>
         _process is null || Kind == EngineTaskKind.None ? Task.CompletedTask : _process.SendAsync(line);
@@ -235,7 +272,6 @@ public sealed class EngineRun
             return;
         }
 
-        // 프로세스 목록을 훑느라 화면이 멈추지 않게 다른 스레드에서 끝낸다.
-        _killing = Task.Run(process.Kill);
+        _ = KillAsync();
     }
 }

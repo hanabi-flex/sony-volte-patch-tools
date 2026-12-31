@@ -58,8 +58,8 @@ KINDS = {
 }
 
 REQUIRED = (
-    "SonyVoLTE.exe", "SonyVoLTE.dll", "SonyVoLTE.Core.dll", "SonyVoLTE.pri", "cli/sonyvolte.exe", "cli/runtime/engine.zip",
-    "cli/runtime/python312.dll", "cli/runtime/python312.zip", "필수 프로그램/platform-tools/adb.exe",
+    "SonyVoLTE.exe", "bin/SonyVoLTE.dll", "bin/SonyVoLTE.Core.dll", "bin/SonyVoLTE.pri", "cli/sonyvolte.exe",
+    "cli/runtime/engine.zip", "cli/runtime/python312.dll", "cli/runtime/python312.zip", "필수 프로그램/platform-tools/adb.exe",
     "필수 프로그램/platform-tools/fastboot.exe", "필수 프로그램/platform-tools/AdbWinApi.dll", "필수 프로그램/platform-tools/AdbWinUsbApi.dll",
     "필수 프로그램/platform-tools/NOTICE.txt", "util/EfsTools/License.md",
 )  # fmt: skip
@@ -132,7 +132,7 @@ def find_app_problems(app: Path) -> list[str]:
     if {str(path.relative_to(folder)) for path in folder.rglob("*.inf")} != {driver.path for driver in drivers.DRIVERS}:
         problems.append("앱 폴더의 드라이버가 필수 드라이버 목록과 다릅니다")
     notices = (app / "THIRD-PARTY-NOTICES.txt").read_text("utf-8")
-    for name in sorted(set(re.findall(r"licenses\\[\w.-]+\.txt", notices))):
+    for name in sorted(set(re.findall(r"(?:licenses|bin\\Assets\\Fonts)\\[\w.-]+\.txt", notices))):
         if not (app / name).is_file():
             problems.append(f"고지 문서가 가리키는 파일이 없습니다: {name}")
     expected = json.loads((app / "defaults.json").read_text("utf-8"))["settings"]["bundled.magiskVersion"]

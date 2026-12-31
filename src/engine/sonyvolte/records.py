@@ -25,6 +25,9 @@ OUTCOMES = ("done", "failed", "partial", "action-needed", "cancelled", "failed")
 # 앱이 기록을 닫으며 정하는 결과.
 FINISHED = ("done", "partial", "failed", "cancelled")
 
+# 앞의 값이 바뀌면 뒤의 값은 다른 파일의 것이다.
+_FILE_INPUTS = ("file", "sha256", "stockMatch")
+
 _ERROR_OUTPUT_LINES = 20
 _BUSY_LIMIT = 2.0
 
@@ -62,7 +65,13 @@ class RecordWriter:
         return self._content["steps"][: self._earlier], self._inputs_before, self._uploads_before
 
     def add_inputs(self, inputs: dict) -> None:
-        self._content["inputs"] |= _clean(self._redact, inputs)
+        known, new = self._content["inputs"], _clean(self._redact, inputs)
+        for index, name in enumerate(_FILE_INPUTS):
+            if name in new and new[name] != known.get(name):
+                for later in _FILE_INPUTS[index + 1 :]:
+                    known.pop(later, None)
+                break
+        known |= new
 
     def start_uploads(self, sims: dict[int, str], inputs: dict) -> None:
         """바로 뒤에 첫 기록 단계를 시작한다. 그 단계를 남기지 못하면 drop_step이 되돌린다."""

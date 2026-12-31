@@ -78,6 +78,12 @@ public interface IDialogs
     /// <param name="name">버전을 붙인 앱 이름.</param>
     Task<bool> ConfirmMagiskInstallAsync(string name);
 
+    /// <summary>기기에서 가져올 패치한 파일을 고른다(<c>V03-03-027</c>). 취소하면 null이다.</summary>
+    /// <param name="files">최근 것부터다.</param>
+    /// <param name="hasExcluded">원본이 달라 목록에서 뺀 파일이 있다.</param>
+    /// <param name="isTimeReliable">수정 시각을 믿을 수 있다. 아니면 미리 고르지 않는다.</param>
+    Task<string?> SelectPatchedFileAsync(IReadOnlyList<Wizard.PatchedFile> files, bool hasExcluded, bool isTimeReliable);
+
     /// <summary>소프트뱅크 모뎀을 준비했는지 묻는다(<c>V03-04-030</c>).</summary>
     Task<Wizard.ModemChoice> ShowSoftbankModemAsync();
 

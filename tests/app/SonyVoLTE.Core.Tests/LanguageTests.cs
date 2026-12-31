@@ -108,6 +108,20 @@ public class LanguageTests
     }
 
     [TestMethod]
+    public void Blank_text_shows_english()
+    {
+        Add("en-US", "English", ("a", "A"), ("b", "B"), ("c", "Version {version}"));
+        Add("ko-KR", "한국어", ("a", ""), ("b", " \n\u00a0"), ("c", ""), ("d", ""));
+
+        var strings = Create("ko-KR");
+
+        Assert.AreEqual("A", strings.Get("a"));
+        Assert.AreEqual("B", strings.Get("b"));
+        Assert.AreEqual("Version 1.2", strings.Format("c", "version", "1.2"));
+        Assert.AreEqual("d", strings.Get("d"));
+    }
+
+    [TestMethod]
     public void Placeholder_value_is_not_expanded_again()
     {
         Add("en-US", "English", ("a", "{name}: {path}"));

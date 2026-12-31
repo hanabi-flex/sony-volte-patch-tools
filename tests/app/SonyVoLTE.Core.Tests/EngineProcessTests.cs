@@ -4,8 +4,12 @@ using SonyVoLTE.Core.Engine;
 
 namespace SonyVoLTE.Core.Tests;
 
-/// <summary>실제 프로세스로 확인한다. 엔진 대신 짧은 Python 모듈을 쓰고, 진짜 엔진은 조회 하나만 부른다.</summary>
+/// <summary>
+/// 실제 프로세스로 확인한다. 엔진 대신 짧은 Python 모듈을 쓰고, 진짜 엔진은 조회 하나만 부른다.
+/// 걸린 시간을 재므로 다른 시험과 함께 실행하지 않는다.
+/// </summary>
 [TestClass]
+[DoNotParallelize]
 public class EngineProcessTests
 {
     // PC에 설치된 Python에 기대지 않고 개발용 앱이 쓰는 것을 쓴다.

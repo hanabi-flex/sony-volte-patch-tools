@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from support import EngineTest
+from support import EngineTest, exclusive
 from test_avb import KEY, OTHER_KEY, descriptor, partition, prop, public_key, signed
 
 from sonyvolte import bootimage
@@ -14,15 +14,17 @@ from sonyvolte import bootimage
 DATE = "2026-08-01"
 STOCK = ("init", "system", "first_stage_ramdisk/fstab.example")
 PATCHED = (*STOCK, ".backup", ".backup/.magisk", "overlay.d/sbin/magisk.xz")
+STOCK_SHA1 = hashlib.sha1(b"stock").hexdigest()
 
 
 # 시험할 이미지는 공개된 형식대로 작게 만든다. 실제 펌웨어의 내용은 넣지 않는다.
 
 
-def cpio(*names, end=True):
+def cpio(*names, end=True, contents=None):
+    """contents는 이름마다 넣을 내용이다."""
     out = b""
     for name in (*names, *(["TRAILER!!!"] if end else [])):
-        content = b"" if name == "TRAILER!!!" else name.encode() * 20
+        content = b"" if name == "TRAILER!!!" else (contents or {}).get(name, name.encode() * 20)
         fields = [1, 0, 0, 0, 1, 0, len(content), 0, 0, 0, 0, len(name.encode()) + 1, 0]
         out += b"070701" + b"".join(b"%08X" % field for field in fields) + name.encode() + b"\0"
         out += b"\0" * (-len(out) % 4) + content
@@ -72,6 +74,16 @@ def boot(ramdisk, version=4, kernel=b"", page=4096, patch_level=0):
     for part in (kernel, ramdisk):
         out += b"\0" * (-len(out) % page) + part
     return out + b"\0" * (-len(out) % page)
+
+
+def magisk_config(sha1=STOCK_SHA1):
+    """Magisk가 남기는 .backup/.magisk."""
+    return f"KEEPVERITY=true\nRECOVERYMODE=false\nPREINITDEVICE=sda1\nSHA1={sha1}\n".encode()
+
+
+def patched_boot(sha1=STOCK_SHA1, **options):
+    """sha1인 이미지를 Magisk로 패치한 부팅 이미지."""
+    return boot(lz4(cpio(*PATCHED, contents={".backup/.magisk": magisk_config(sha1)})), **options)
 
 
 def patch_property(name="init_boot", date=DATE):
@@ -180,6 +192,55 @@ class MagiskTest(unittest.TestCase):
             self.assertEqual(bootimage._unpack_lz4_block(lz4_block(data)), data)
         # 형식 문서대로 손으로 쓴 블록: abc, 거리 3에서 6바이트, 끝의 12345.
         self.assertEqual(bootimage._unpack_lz4_block(b"\x32abc\x03\x00\x5012345"), b"abcabcabc12345")
+
+
+class StockSha1Test(unittest.TestCase):
+    def check(self, expected, content):
+        self.assertEqual(read(content).stock_sha1, expected)
+        # files pull-patched가 읽는 방법도 같은 값이다.
+        ramdisk = bootimage.read_ramdisk(io.BytesIO(content), len(content))
+        self.assertEqual(bootimage.find_stock_sha1(ramdisk) if ramdisk else None, expected)
+
+    def with_config(self, config, *more, **options):
+        return cpio(*PATCHED, *more, contents={".backup/.magisk": config}, **options)
+
+    def test_value(self):
+        for pack in (gzip.compress, lz4, bytes):
+            for options in ({}, {"version": 2, "kernel": b"k" * 5000}):
+                with self.subTest(pack=pack, options=options):
+                    self.check(STOCK_SHA1, boot(pack(self.with_config(magisk_config())), **options))
+        for config in (
+            f"SHA1={STOCK_SHA1}",
+            f"A=1\r\nSHA1={STOCK_SHA1.upper()}\r\nB=2",
+            f"SHA1={STOCK_SHA1}\nSHA1={STOCK_SHA1}\n",
+        ):
+            with self.subTest(config):
+                self.check(STOCK_SHA1, boot(self.with_config(config.encode())))
+
+    def test_uncertain(self):
+        """값이 없거나 형식이 다르거나 램디스크를 끝까지 풀지 못하면 모르는 것이다."""
+        for config in (
+            *(b"", b"SHA1=\n", b"KEEPVERITY=true\n", b"XSHA1=" + STOCK_SHA1.encode(), b"\xff\xfe\0"),
+            *(f"SHA1={value}".encode() for value in (STOCK_SHA1[1:], f"{STOCK_SHA1}0", "g" * 40, "0" * 64)),
+            f"SHA1={STOCK_SHA1}\nSHA1={'0' * 40}\n".encode(),
+        ):
+            with self.subTest(config):
+                self.check(None, boot(self.with_config(config)))
+        good = self.with_config(magisk_config())
+        for content in (
+            boot(cpio(*STOCK)),
+            boot(cpio(*STOCK, "other", contents={"other": magisk_config()})),
+            boot(self.with_config(magisk_config(), end=False)),
+            boot(lz4(good)[:-9]),
+            boot(b""),
+            b"x" + boot(good),
+            b"",
+        ):
+            with self.subTest(content[:48]):
+                self.check(None, content)
+        for name, value in (("_TIMEOUT", -1.0), ("_MAX_RAMDISK", 100)):
+            with mock.patch.object(bootimage, name, value):
+                self.check(None, boot(lz4(good)))
 
 
 class SecurityPatchTest(unittest.TestCase):
@@ -371,11 +432,44 @@ class PathBuildTest(unittest.TestCase):
 
 
 class InspectTest(EngineTest):
-    def inspect(self, content, folder="fw"):
+    def inspect(self, content, folder="fw", *options):
         path = self.app / folder / "a.img"
         path.parent.mkdir(exist_ok=True)
         path.write_bytes(content)
-        return self.run_json("image", "inspect", "--file", str(path))["data"]
+        return self.run_json("image", "inspect", "--file", str(path), *options)["data"]
+
+    def test_stock(self):
+        stock = self.app / "stock.img"
+        # 부팅 이미지 부분이 아니라 파일 전체의 SHA-1이다.
+        stock.write_bytes(b"stock")
+        option = f"--stock={stock}"
+        for expected, content in (
+            (True, patched_boot()),
+            (True, patched_boot(STOCK_SHA1.upper())),
+            (False, patched_boot("0" * 40)),
+            (None, patched_boot("none")),
+            (None, boot(cpio(*STOCK))),
+            (None, b"not an image"),
+        ):
+            with self.subTest(content[:48]):
+                self.assertIs(self.inspect(content, "fw", option)["stockMatch"], expected)
+                self.assertIsNone(self.inspect(content)["stockMatch"])
+        _, _ = self.run_text("image", "inspect", "--file", str(self.app / "fw" / "a.img"), option)
+        self.assertNotIn("다른 이미지", self.stderr)
+        self.inspect(patched_boot("0" * 40))
+        _, _ = self.run_text("image", "inspect", "--file", str(self.app / "fw" / "a.img"), option)
+        self.assertIn("다른 이미지를 패치한 파일입니다.", self.stderr)
+
+    def test_unreadable_stock(self):
+        self.inspect(patched_boot())
+        path, held = self.app / "fw" / "a.img", self.app / "held.img"
+        held.write_bytes(b"stock")
+        with exclusive(held):
+            for stock in (self.app / "none.img", self.app, held):
+                with self.subTest(stock.name):
+                    result = self.run_json("image", "inspect", "--file", str(path), "--stock", str(stock))
+                    self.assertEqual((result["exitCode"], result["reason"]), (5, "file-missing"))
+                    self.assertEqual(result["args"], {"name": stock.name})
 
     def test_values(self):
         image = boot(lz4(cpio(*PATCHED)))
@@ -385,6 +479,7 @@ class InspectTest(EngineTest):
             {
                 "isBootImage": True,
                 "magisk": True,
+                "stockMatch": None,
                 "hasKernel": False,
                 "avbHashMatch": True,
                 "avbSigned": True,

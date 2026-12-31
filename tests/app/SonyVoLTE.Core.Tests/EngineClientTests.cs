@@ -7,6 +7,7 @@ namespace SonyVoLTE.Core.Tests;
 public class EngineClientTests
 {
     private static readonly TimeSpan CancelLimit = TimeSpan.FromMilliseconds(300);
+    private static readonly TimeSpan StopLimit = TimeSpan.FromMilliseconds(300);
 
     private ScriptedSession? _session;
 
@@ -263,6 +264,202 @@ public class EngineClientTests
         Assert.AreEqual(EngineExit.Cancelled, (await query).Exit);
     }
 
+    [ScreenTestMethod]
+    public async Task Stopping_ends_queries_without_showing_their_results()
+    {
+        var starts = 0;
+        var client = Client(async engine =>
+        {
+            starts++;
+            await engine.ReceiveAsync();
+            engine.Result(4);
+        }, stopLimit: TimeSpan.FromSeconds(20));
+        var query = client.QueryAsync(EngineCommand.Query("devices list"));
+        var run = client.Start(EngineCommand.Run("dependencies check"));
+
+        Assert.IsTrue(await client.StopAsync());
+        var late = client.QueryAsync(EngineCommand.Query("devices list"));
+        var write = client.Start(EngineCommand.Run("config clear") with { Kind = EngineTaskKind.Write });
+        await Task.Delay(50);
+
+        Assert.AreEqual(2, starts);
+        Assert.IsFalse(_session!.WasKilled);
+        Assert.IsNull(client.Writing);
+        Assert.IsFalse(query.IsCompleted || run.Completion.IsCompleted || late.IsCompleted || write.Completion.IsCompleted);
+    }
+
+    [ScreenTestMethod]
+    public async Task Stopping_kills_a_query_that_cancels_too_slowly()
+    {
+        var client = Client(async engine =>
+        {
+            await engine.ReceiveAsync();
+            await engine.Delay(60);
+        });
+        _ = client.QueryAsync(EngineCommand.Query("devices list"));
+        var clock = Stopwatch.StartNew();
+
+        Assert.IsTrue(await client.StopAsync());
+
+        await WaitForAsync(() => _session!.WasKilled);
+        Assert.IsGreaterThan(StopLimit * 0.8, clock.Elapsed);
+    }
+
+    [ScreenTestMethod]
+    public async Task Stopping_ends_what_an_earlier_cancel_left()
+    {
+        var launcher = new StubbornEngine();
+        var client = new EngineClient(launcher) { CancelLimit = TimeSpan.FromMilliseconds(50), StopLimit = StopLimit };
+        var run = client.Start(EngineCommand.Query("devices list"));
+        run.Cancel();
+        await run.Completion;
+        Assert.AreEqual(1, launcher.Kills);
+
+        Assert.IsTrue(await client.StopAsync());
+
+        await WaitForAsync(() => launcher.Kills == 2);
+    }
+
+    /// <summary>끝나지 않는 엔진이 있어도 창은 닫힌다.</summary>
+    [ScreenTestMethod]
+    public async Task Stopping_does_not_wait_for_an_engine_that_cannot_be_ended()
+    {
+        using var gate = new ManualResetEventSlim();
+        var client = new EngineClient(new StubbornEngine { Gate = gate }) { StopLimit = StopLimit };
+        client.Start(EngineCommand.Query("devices list"));
+
+        Assert.IsTrue(await client.StopAsync().WaitAsync(TimeSpan.FromSeconds(60)));
+
+        gate.Set();
+    }
+
+    [ScreenTestMethod]
+    public async Task Write_is_not_stopped()
+    {
+        var gate = new TaskCompletionSource();
+        var client = Client(async engine =>
+        {
+            engine.StepStart("flash", "write");
+            await gate.Task;
+            engine.Result(0);
+        });
+        var run = client.Start(EngineCommand.Run("test"));
+        await WaitForAsync(() => client.Writing is not null);
+
+        Assert.IsFalse(await client.StopAsync());
+        gate.SetResult();
+
+        Assert.IsTrue((await run.Completion).IsDone);
+        Assert.IsFalse(run.IsCancelRequested || _session!.WasKilled);
+    }
+
+    [ScreenTestMethod]
+    public async Task Write_that_starts_while_stopping_keeps_the_client_working()
+    {
+        var gate = new TaskCompletionSource();
+        var client = Client(async engine =>
+        {
+            if (engine.Command == "devices list")
+            {
+                await engine.ReceiveAsync();
+                engine.Result(4);
+                return;
+            }
+
+            await engine.ReceiveAsync();
+            engine.StepStart("flash", "write");
+            await gate.Task;
+            engine.Result(0);
+        });
+        var query = client.QueryAsync(EngineCommand.Query("devices list"));
+        var run = client.Start(EngineCommand.Run("test"));
+
+        Assert.IsFalse(await client.StopAsync());
+        Assert.AreSame(run, client.Writing);
+        gate.SetResult();
+
+        Assert.IsTrue((await run.Completion).IsDone);
+        Assert.IsNull(client.Writing);
+        Assert.AreEqual(EngineExit.Cancelled, (await query).Exit);
+        Assert.IsFalse(_session!.WasKilled);
+    }
+
+    [ScreenTestMethod]
+    [DataRow("config set")]
+    [DataRow("history finish")]
+    public async Task Saving_is_not_cancelled_by_stopping(string command)
+    {
+        var client = Client(engine => engine.Delay(60));
+        var run = client.Start(EngineCommand.Query(command));
+
+        Assert.IsTrue(await client.StopAsync());
+
+        Assert.IsFalse(run.IsCancelRequested || _session!.WasKilled);
+        ((IEngineProcess)_session).Kill();
+
+        // 창이 닫히기 전에 바꾼 설정도 저장한다.
+        _session = null;
+        client.Start(EngineCommand.Query(command));
+        Assert.IsNotNull(_session);
+        ((IEngineProcess)_session).Kill();
+    }
+
+    [ScreenTestMethod]
+    public async Task Settings_changed_while_stopping_are_all_saved()
+    {
+        List<string> commands = [];
+        var client = Client(engine =>
+        {
+            commands.Add(engine.Command);
+            engine.Result(0);
+            return Task.CompletedTask;
+        });
+        var settings = new SettingsStore(new AppSettings(), client);
+        Assert.IsTrue(await client.StopAsync());
+
+        settings.Set(("language", "en-US"));
+        settings.Set(("language", "ja-JP"));
+        await settings.Saving.WaitAsync(TimeSpan.FromSeconds(60));
+
+        Assert.HasCount(2, commands);
+    }
+
+    [ScreenTestMethod]
+    public void Stopping_takes_at_most_two_seconds() =>
+        Assert.AreEqual(TimeSpan.FromSeconds(1), new EngineClient(new ScriptedEngine(_ => Task.CompletedTask)).StopLimit);
+
+    /// <summary>끝내도 끝나지 않는 엔진.</summary>
+    private sealed class StubbornEngine : IEngineLauncher, IEngineProcess
+    {
+        private readonly TaskCompletionSource<string?> _output = new();
+        private int _kills;
+
+        /// <summary>끝내는 호출이 돌아오지 않게 한다.</summary>
+        public ManualResetEventSlim? Gate { get; init; }
+
+        public int Kills => _kills;
+
+        public IEngineProcess Start(IReadOnlyList<string> arguments) => this;
+
+        public Task<string?> ReadLineAsync() => _output.Task;
+
+        public Task SendAsync(string line) => Task.CompletedTask;
+
+        public bool Kill()
+        {
+            Interlocked.Increment(ref _kills);
+            Gate?.Wait();
+            _output.TrySetResult(null);
+            return false;
+        }
+
+        public Task WaitForToolsAsync(TimeSpan limit) => Task.CompletedTask;
+
+        public void Dispose()
+        {
+        }
+    }
+
     /// <summary>WinUI의 화면 스레드처럼 Send를 부른 쪽이 기다린다.</summary>
     private sealed class WaitingContext : SynchronizationContext
     {
@@ -290,13 +487,17 @@ public class EngineClientTests
         }
     }
 
-    private EngineClient Client(Func<ScriptedSession, Task> script, TimeSpan? driverLimit = null) =>
+    private EngineClient Client(Func<ScriptedSession, Task> script, TimeSpan? driverLimit = null, TimeSpan? stopLimit = null) =>
         new(new ScriptedEngine(engine =>
         {
             _session = engine;
             return script(engine);
         }))
-        { CancelLimit = CancelLimit, DriverCancelLimit = driverLimit ?? TimeSpan.FromSeconds(30) };
+        {
+            CancelLimit = CancelLimit,
+            DriverCancelLimit = driverLimit ?? TimeSpan.FromSeconds(30),
+            StopLimit = stopLimit ?? StopLimit,
+        };
 
     private EngineRun Start(Func<ScriptedSession, Task> script, TimeSpan? driverLimit = null) =>
         Client(script, driverLimit).Start(EngineCommand.Run("test"));

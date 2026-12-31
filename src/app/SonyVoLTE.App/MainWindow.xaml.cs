@@ -198,6 +198,20 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
+            // 남은 표시용 조회가 ADB 서버를 다시 띄우지 않게 엔진부터 멈춘다(gui-planning '앱을 닫을 때의 ADB 서버').
+            if (!await _app.Engine.StopAsync())
+            {
+                await ShowBlockedIfWritingAsync();
+                return;
+            }
+
+            if (_app.AdbServer is { } server)
+            {
+                await server.StopAsync();
+            }
+
+            // 그사이 바꾼 설정도 저장한다.
+            await Task.WhenAny(_app.Settings.Saving, Task.Delay(SaveLimit));
             _isClosing = true;
             Close();
         }

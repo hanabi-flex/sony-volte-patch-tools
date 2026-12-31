@@ -134,7 +134,10 @@ def _load(path: Path) -> _Language | None:
         or not isinstance(strings, dict)
     ):
         return None
-    return _Language(locale, name, {key: value for key, value in strings.items() if isinstance(value, str)})
+    # 문자열이 아니거나 빈 값은 빠진 키로 보고 en-US로 표시한다.
+    return _Language(
+        locale, name, {key: value for key, value in strings.items() if isinstance(value, str) and value.strip()}
+    )
 
 
 def _names(text: str) -> set[str]:

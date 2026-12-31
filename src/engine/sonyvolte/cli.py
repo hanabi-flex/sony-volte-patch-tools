@@ -25,6 +25,7 @@ from .commands import (
     flash,
     history,
     image,
+    patched,
     patches,
     pixelims,
     plan,
@@ -52,6 +53,7 @@ QUERY_TIMEOUT = 30.0
 CONNECT_TIMEOUT = 60.0
 ROOT_TIMEOUT = 60.0
 DETECT_TIMEOUT = 10.0
+PULL_CONNECT_TIMEOUT = 30.0
 
 
 @dataclass(frozen=True)
@@ -85,6 +87,12 @@ def _device_path(text: str) -> str:
     if names[:2] != ["", "sdcard"] or _CONTROL & categories or {"", ".", ".."} & set(names[1:]):
         raise ValueError
     return path
+
+
+def _patched_name(text: str) -> str:
+    if not patched.is_patched_name(text):
+        raise ValueError
+    return text
 
 
 def _hex(length: int) -> Callable[[str], str]:
@@ -148,6 +156,10 @@ _REBOOT = (
 )
 _PUSH = (_SERIAL, Option("--file", _path), Option("--to", _device_path))
 _PULL = (_SERIAL, Option("--from", _device_path), Option("--to", _path), Option("--overwrite"))
+_PULL_PATCHED = Syntax(
+    (_SERIAL, Option("--to", _path), Option("--stock", _path), Option("--name", _patched_name)),
+    required=("--to",),
+)
 _INSTALL = (_SERIAL, Option("--file", _path, repeats=True))
 _PACKAGE = (_SERIAL, Option("--package", matching("[A-Za-z][A-Za-z0-9_]*([.][A-Za-z][A-Za-z0-9_]*)+")))
 
@@ -224,6 +236,7 @@ _UPDATE_USAGE = "[--tag T] [--expect-commit SHA]"
 _REBOOT_USAGE = "--to system|bootloader|fastboot|recovery|<name> [--wait N] [--serial S]"
 _PUSH_USAGE = f"--file F [--to {transfer.DEFAULT_FOLDER}] [--serial S]"
 _PULL_USAGE = "--from P --to D [--overwrite] [--serial S]"
+_PULL_PATCHED_USAGE = "--to D [--stock F] [--name N] [--serial S]"
 _INSTALL_USAGE = "--file F [--file F ...] [--serial S]"
 _PACKAGE_USAGE = "--package P [--serial S]"
 _ITEMS_USAGE = "|".join(item.id for item in dependencies.CATALOG if item.kind == dependencies.INSTALL) + " ..."
@@ -262,6 +275,7 @@ _PLANS = {
     "device reboot": (device.plan_reboot, Syntax(_REBOOT, required=("--to",)), _REBOOT_USAGE),
     "files push": (transfer.plan_push, Syntax(_PUSH, required=("--file",)), _PUSH_USAGE),
     "files pull": (transfer.plan_pull, Syntax(_PULL, required=("--from", "--to")), _PULL_USAGE),
+    "files pull-patched": (patched.plan_pull, _PULL_PATCHED, _PULL_PATCHED_USAGE),
     "apk install": (apps.plan_install, Syntax(_INSTALL, required=("--file",)), _INSTALL_USAGE),
     "apk uninstall": (apps.plan_uninstall, Syntax(_PACKAGE, required=("--package",)), _PACKAGE_USAGE),
     "tools optimize-apps": (apps.plan_optimize, Syntax((_SERIAL,)), "[--serial S]"),
@@ -297,7 +311,9 @@ COMMANDS = {
     "config set": Command(
         config.set_settings, config.show, Syntax(takes_values=True), "<key> <value> [<key> <value> ...]", None
     ),
-    "devices list": Command(devices.list_devices, devices.show_list),
+    "devices list": Command(
+        devices.list_devices, devices.show_list, Syntax((Option("--no-slot"),)), "[--no-slot]"
+    ),
     "devices info": Command(devices.info, devices.show_info, Syntax((_SERIAL,)), "[--serial S]"),
     "devices wait": Command(
         devices.wait,
@@ -390,7 +406,10 @@ COMMANDS = {
         is_write=True,
     ),
     "image inspect": Command(
-        image.inspect, image.show, Syntax((Option("--file", _path),), required=("--file",)), "--file F"
+        image.inspect,
+        image.show,
+        Syntax((Option("--file", _path), Option("--stock", _path)), required=("--file",)),
+        "--file F [--stock F]",
     ),
     "files push": _device_command(transfer.push, Syntax(_PUSH, required=("--file",)), _PUSH_USAGE),
     "files pull": Command(
@@ -400,6 +419,15 @@ COMMANDS = {
         _PULL_USAGE,
         None,
         limits_idle=True,
+    ),
+    "files pull-patched": Command(
+        patched.pull,
+        patched.show_pulled,
+        Syntax((*_PULL_PATCHED.options, *_RECORD), required=_PULL_PATCHED.required),
+        _PULL_PATCHED_USAGE,
+        # 기기의 연결을 기다리는 시간이다.
+        PULL_CONNECT_TIMEOUT,
+        shows_failure=True,
     ),
     "apk install": _device_command(apps.install, Syntax(_INSTALL, required=("--file",)), _INSTALL_USAGE),
     "apk uninstall": _device_command(apps.uninstall, Syntax(_PACKAGE, required=("--package",)), _PACKAGE_USAGE),

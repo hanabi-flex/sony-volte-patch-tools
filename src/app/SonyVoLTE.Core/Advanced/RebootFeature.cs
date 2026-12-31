@@ -32,6 +32,18 @@ public sealed partial class RebootFeature(AdvancedPageViewModel page) : Advanced
 
     public override bool IsReady => !IsCustom || CustomFormat.IsMatch(CustomValue);
 
+    public override string ExtraLabel => ExtraText.Length == 0 ? string.Empty : Strings.Get("common.device.slot.label");
+
+    /// <summary>대상 기기의 부팅 슬롯. 대상이 없거나 드라이버가 없으면 비어 있다.</summary>
+    public override string ExtraText => Page.Monitor.Target is { State: DeviceInfo.Ready } device
+        ? device.Slot switch
+        {
+            "a" => "A",
+            "b" => "B",
+            _ => Strings.Get("common.device.slot.unknown"),
+        }
+        : string.Empty;
+
     /// <summary>라디오 묶음의 고른 자리. 다시 그리는 동안의 -1은 받지 않는다.</summary>
     public int TargetIndex
     {

@@ -27,6 +27,9 @@ public abstract partial class LiveControl : UserControl
         };
     }
 
+    /// <summary>문구가 바뀌면 낭독한다. 진행 횟수처럼 자주 바뀌는 값만 달라질 때는 끈다.</summary>
+    public bool AnnouncesChanges { get; set; } = true;
+
     /// <summary>포커스를 준다. 받는 동안에만 Tab 정지로 둔다.</summary>
     public bool FocusByCode()
     {
@@ -38,7 +41,7 @@ public abstract partial class LiveControl : UserControl
     protected void Announce()
     {
         // 처음 나타날 때는 포커스가 읽게 하므로 알리지 않는다.
-        if (!IsLoaded || _isAnnounceQueued)
+        if (!IsLoaded || !AnnouncesChanges || _isAnnounceQueued)
         {
             return;
         }

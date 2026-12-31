@@ -53,6 +53,12 @@ internal sealed class WizardFixture : FakeShell, IDisposable, IWizardHost
 
     public IReadOnlyList<DeviceInfo>? OfferedDevices { get; private set; }
 
+    /// <summary>가져올 파일 선택의 답. 목록의 첫 파일이 기본이다.</summary>
+    public Func<IReadOnlyList<PatchedFile>, Task<string?>> PicksPatchedFile { get; set; } = files => Task.FromResult<string?>(files[0].Name);
+
+    /// <summary>가져올 파일을 고르게 할 때마다 보인 목록.</summary>
+    public List<(IReadOnlyList<PatchedFile> Files, bool HasExcluded, bool IsTimeReliable)> OfferedFiles { get; } = [];
+
     public bool GoesToDependencies { get; set; }
 
     public IReadOnlyList<DependencyItem>? MissingItems { get; private set; }
@@ -155,6 +161,12 @@ internal sealed class WizardFixture : FakeShell, IDisposable, IWizardHost
     {
         OfferedDevices = devices;
         return Task.FromResult(PickedSerial);
+    }
+
+    public override Task<string?> SelectPatchedFileAsync(IReadOnlyList<PatchedFile> files, bool hasExcluded, bool isTimeReliable)
+    {
+        OfferedFiles.Add((files, hasExcluded, isTimeReliable));
+        return PicksPatchedFile(files);
     }
 
     public override Task<bool> ShowMissingDependenciesAsync(string stepKey, IReadOnlyList<DependencyItem> items)

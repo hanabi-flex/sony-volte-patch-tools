@@ -6,6 +6,8 @@ import _winapi
 import ctypes
 import msvcrt
 import os
+import socket
+import struct
 import subprocess
 import uuid
 import winreg
@@ -79,6 +81,7 @@ _ole32 = ctypes.WinDLL("ole32")
 _advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
 _setupapi = ctypes.WinDLL("setupapi", use_last_error=True)
 _cfgmgr32 = ctypes.WinDLL("cfgmgr32")
+_iphlpapi = ctypes.WinDLL("iphlpapi")
 
 _PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 _SYNCHRONIZE = 0x00100000
@@ -117,6 +120,10 @@ _GENERIC_READ = 0x80000000
 _SHARE_READ = 0x1
 _MAX_PATH = 32768
 _SNAPSHOT_PROCESSES = 0x2
+_ERROR_INSUFFICIENT_BUFFER = 122
+# TCP_TABLE_OWNER_PID_ALL.
+_TCP_TABLE = 5
+TCP_LISTEN = 2
 
 # 장치 설치 클래스 '포트(COM & LPT)'.
 _PORTS_CLASS = "{4D36E978-E325-11CE-BFC1-08002BE10318}"
@@ -544,6 +551,33 @@ def process_path(pid: int) -> str | None:
         return buffer.value if _kernel32.QueryFullProcessImageNameW(handle, 0, buffer, ctypes.byref(size)) else None
     finally:
         _kernel32.CloseHandle(handle)
+
+
+@dataclass(frozen=True)
+class TcpEntry:
+    state: int
+    local: tuple[str, int]
+    remote: tuple[str, int]
+    pid: int
+
+
+def tcp_table() -> list[TcpEntry]:
+    """이 PC의 IPv4 TCP 소켓. 한 PC 안의 연결은 양쪽 소켓이 따로 나온다. 읽지 못하면 OSError다."""
+    size, table = wintypes.DWORD(), None
+    while error := _iphlpapi.GetExtendedTcpTable(table, ctypes.byref(size), False, socket.AF_INET, _TCP_TABLE, 0):
+        if error != _ERROR_INSUFFICIENT_BUFFER:
+            raise ctypes.WinError(error)
+        # 다시 읽기 전에 연결이 늘 수 있다.
+        size.value += 4096
+        table = ctypes.create_string_buffer(size.value)
+
+    def address(ip: bytes, port: bytes) -> tuple[str, int]:
+        return socket.inet_ntoa(ip), int.from_bytes(port[:2], "big")
+
+    # 앞의 4바이트는 줄의 개수다(MIB_TCPTABLE_OWNER_PID).
+    count = struct.unpack_from("<I", table)[0]
+    rows = (struct.unpack_from("<I4s4s4s4sI", table, 4 + 24 * number) for number in range(count))
+    return [TcpEntry(row[0], address(*row[1:3]), address(*row[3:5]), row[5]) for row in rows]
 
 
 @dataclass(frozen=True)

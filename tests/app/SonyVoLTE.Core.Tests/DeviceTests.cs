@@ -21,6 +21,14 @@ public class DeviceTests
     }
 
     [TestMethod]
+    public void Slot_is_null_when_the_engine_could_not_read_it()
+    {
+        Assert.AreEqual("b", Parse(new { serial = "SERIAL-A", slot = "b" }).Slot);
+        Assert.IsNull(Parse(new { serial = "SERIAL-A", slot = (string?)null }).Slot);
+        Assert.IsNull(Parse(new { serial = "SERIAL-A" }).Slot);
+    }
+
+    [TestMethod]
     [DataRow("adb", "device", true, "")]
     [DataRow("adb", "unauthorized", false, "common.dialog.device.hint.unauthorized")]
     [DataRow("fastbootd", "device", false, "common.dialog.device.hint.mode")]
@@ -149,6 +157,24 @@ public class DeviceTests
         new { serial = "SERIAL-" + name, maskedSerial = "S••••" + name, mode, state };
 
     private static DeviceInfo Parse(object device) => DeviceInfo.FromJson(JsonSerializer.SerializeToElement(device))!;
+
+    /// <summary>이 대화상자는 부팅 슬롯을 보이지 않으므로 답하지 않는 기기에 되풀이해 묻지 않는다.</summary>
+    [ScreenTestMethod]
+    public async Task Selection_never_asks_for_the_slot()
+    {
+        var dialog = Open(Device("A", "bootloader"));
+        for (var i = 0; i < 1000; i++)
+        {
+            _answers.Enqueue([Device("A", "bootloader")]);
+        }
+
+        dialog.Open();
+        await WizardFixture.WaitForAsync(() => _engine!.Calls.Count >= 2);
+        await dialog.RefreshCommand.ExecuteAsync(null);
+        await dialog.CloseAsync();
+
+        Assert.IsTrue(_engine!.Calls.All(call => call.Contains("--no-slot")));
+    }
 
     private DeviceSelectDialogViewModel Open(params object[] devices)
     {

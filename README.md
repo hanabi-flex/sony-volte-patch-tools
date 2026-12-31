@@ -28,7 +28,7 @@ Sony Xperia에서 SKT, KT, LG U+의 VoLTE를 사용할 수 있도록 패치하�
 ## 지원 환경
 
 - **PC**: 인텔이나 AMD 프로세서를 사용하는 Windows 10(22H2) 또는 Windows 11. ARM PC는 지원하지 않습니다.
-- **언어**: 한국어, 영어, 일본어
+- **언어**: 한국어, 영어, 일본어. [번역 파일](docs/guide/translate.md)을 추가하면 다른 언어로도 표시할 수 있습니다.
 - **기종**: 부트로더를 언락할 수 있는 Sony Xperia. 기종에 따라 추가로 해야 할 일이 있으므로 [기종별로 다른 점](docs/guide/usage.md#기종별로-다른-점)을 먼저 확인하세요.
 
 루팅과 EFS 패치, 언루팅 후 두 SIM의 VoLTE 통화까지 실제로 확인한 기종은 Xperia 1 VIII입니다. **이 프로그램의 부트로더 언락과 락은 아직 어느 기종에서도 실제로 확인하지 않았습니다.** 다른 기종은 커뮤니티에 알려진 방법을 따르며 아직 확인하는 중입니다.
@@ -42,6 +42,7 @@ Sony Xperia에서 SKT, KT, LG U+의 VoLTE를 사용할 수 있도록 패치하�
 - [도움 요청](docs/guide/usage.md#도움-요청하기): 문의할 곳과 첨부할 파일
 - [CLI 사용 안내](docs/guide/cli.md)
 - [스킬 사용 안내](docs/guide/skill.md)
+- [번역 파일 만들기](docs/guide/translate.md): 다른 언어로 표시하는 방법과 번역 템플릿
 
 ## 빌드
 

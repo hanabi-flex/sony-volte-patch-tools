@@ -88,21 +88,23 @@ public sealed partial class RootStepPageViewModel
 
     private void ShowPatchedStart()
     {
-        Connection.Clear();
+        // 연결이 바뀌면 페이지가 지금 화면의 카드를 다시 읽는다. 카드가 없는 화면으로 먼저 옮긴다.
         Show(RootScreen.S016);
+        Connection.Clear();
     }
 
     /// <summary>기기를 찾는다. 고른 파일의 화면에서 부르면 6단계(<c>V03-03-017</c>), 아니면 4단계(<c>V03-03-010</c>)다.</summary>
     private Task ConnectAsync(Func<CancellationToken, Task<DeviceInfo?>> find)
     {
-        var isPatched = CurrentScreen is RootScreen.S016 or RootScreen.S019;
+        var isPatched = CurrentScreen is RootScreen.S016 or RootScreen.S019 or RootScreen.S028 or RootScreen.S029;
         Show(isPatched ? RootScreen.S017 : RootScreen.S010);
         return isPatched
             ? ConnectAsync(Connection, find, CheckDeviceAsync, ShowPatchedStart, ShowConnectResult)
             : ConnectAsync(Connection, find, CheckDeviceAsync, ShowConnectStart, ShowConnectResult);
     }
 
-    private Task CheckDeviceAsync(DeviceInfo device, CancellationToken cancellation)
+    /// <summary>찾은 기기를 이번 실행의 기기로 두고 변환한 이미지에도 적는다.</summary>
+    private void KeepDevice(DeviceInfo device)
     {
         Device = device;
         if (device.Build is { } build)
@@ -115,7 +117,11 @@ public sealed partial class RootStepPageViewModel
             ConvertedImage = image with { Serial = device.Serial };
             Session.ConvertedImage = ConvertedImage;
         }
+    }
 
+    private Task CheckDeviceAsync(DeviceInfo device, CancellationToken cancellation)
+    {
+        KeepDevice(device);
         var mismatch = device.ExpectedPartition is { } expected && expected != Partition
             ? Text("common.partition.mismatch.body", ("partition", expected))
             : null;
@@ -409,7 +415,7 @@ public sealed partial class RootStepPageViewModel
             case { Reason: "recheck" } when result.DataText("mismatch") == "file":
                 ClearPatched();
                 ShowPatchedStart();
-                SetPatchedCheck(FileCheckState.Error, "root.patched.changed.file");
+                SetPatchedCheck(FileCheckState.Error, Text("root.patched.changed.file"));
                 break;
             default:
                 // 기록을 시작한 뒤 결과를 알 수 없게 끝났으면 재부팅하지 말라고 알린다.

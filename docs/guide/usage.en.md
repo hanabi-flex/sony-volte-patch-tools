@@ -50,7 +50,7 @@ So far, we have verified the process only on the Xperia 1 VIII: rooting, EFS pat
 
 ## Installation
 
-1. Download the zip file from the [download page](https://cafe.naver.com/x1smart/618260) (Korean) or [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases). Versions with `-dev` in the version number are for testing. The file whose name ends in `-cleanup.zip` is a [tool for cleaning up after the old tool](#if-you-used-the-old-tool), so you do not need it to install this program.
+1. Download the zip file from the [download page](https://cafe.naver.com/x1smart/618260) (Korean) or [GitHub Releases](https://github.com/hanabi-flex/sony-volte-patch-tools/releases). Versions with `-dev` in the version number are for testing. The file whose name ends in `-cleanup.zip` is a [tool for cleaning up after the old tool](#if-you-used-the-old-tool), so you do not need it to install this program. You do not need the `.json` files either. They are templates for [creating a translation file](translate.en.md).
 
    To see the SHA-256 of the file, run the command below in PowerShell. Change the file name to that of the file you downloaded, and check that the result matches the value given where you downloaded it. Uppercase and lowercase letters do not matter.
 
@@ -63,7 +63,10 @@ So far, we have verified the process only on the Xperia 1 VIII: rooting, EFS pat
 
    Other accounts on the PC can also change the files in `C:\SonyVoLTE`. If several people use the PC, extract to a folder that other accounts cannot write to. If the path of your user folder (`C:\Users\<username>`) contains only English letters and digits, you can extract it there.
 
-4. Run `SonyVoLTE.exe`. If a SmartScreen warning appears, select **More info > Run anyway**.
+4. Run `SonyVoLTE.exe`, which is at the top level of the extracted folder. If a SmartScreen warning appears, select **More info > Run anyway**.
+
+   `SonyVoLTE.exe` does not run if you move only that file to another place. Keep the folder as it is, and create a shortcut if you want to run the program from the desktop.
+
 5. Read the warning and agree to it.
 
 > [!NOTE]
@@ -124,8 +127,13 @@ Get an unlock code from the Sony unlock code site and enter it to unlock the boo
 
 1. Select the partition for your model. Use `init_boot` for the 1 V and later 1 series models, the 5 V and later 5 series models, and the 10 VII and later 10 series models. Use `boot` for all other models, including the 10 V and 10 VI. The partition of the 10 VII and 10 VIII has not been verified yet, so first make sure that the stock firmware contains an `init_boot*.sin` file.
 2. Select the `init_boot*.sin` or `boot*.sin` file from the stock firmware that matches the current build number of the Xperia. The program converts it to an img file, copies it to the Xperia and installs Magisk.
-3. Patch the image in the Magisk app on the Xperia, then copy the resulting `magisk*.img` file to the PC and select it. For details, see the [guide to patching an image with Magisk](https://cafe.naver.com/x1smart/618261) (Korean).
-4. Select **Next** to flash the patched image and reboot.
+3. Patch the image in the Magisk app on the Xperia. For details, see the [guide to patching an image with Magisk](https://cafe.naver.com/x1smart/618261) (Korean).
+4. When patching is complete, select **Copy from device**. The program finds the patched `magisk*.img` file in the `Download` folder of the Xperia, copies it to the PC and selects it. You do not need to change the USB connection mode, and the files on the Xperia are not deleted.
+   - If there are multiple files, the program copies the most recent one patched from the image converted in step 2. If all of them were patched from other images, nothing is copied. Patch the converted image in the Magisk app, then copy it again.
+   - If the program cannot determine which file to use, a list appears. Select the file patched for the firmware version currently on the Xperia, then select **Copy**. If you just patched the image, it is the file with the most recent modified time.
+   - If **Check the copied file** appears, check the file name and modified time to make sure that it is the file you just patched.
+   - To select the file yourself, copy the `magisk*.img` file to the PC, then select it with **Browse**.
+5. Select **Next** to flash the patched image and reboot.
 
 Do not delete the converted stock image, because it is used again for unrooting.
 
@@ -208,11 +216,17 @@ The option that keeps only the modem images is at the bottom of the screen. Scro
 
 Run only the tasks you need. You can reboot, unlock or lock the bootloader, flash img files, open the diagnostic port, upload EFS, apply the VoLTE activation settings and convert sin → img.
 
+**Reboot** also shows the **Boot slot** (A or B) of the connected device. This is for information only, and the program cannot change the slot.
+
 ![Advanced mode screen](../images/en/advanced.png)
 
 ### Firmware updates
 
 Updating the firmware with `modem` included resets the VoLTE patch. To update while keeping the patch, exclude `modem*.sin` and `dsp*.sin` in **Other tools > Prepare manual update**, then update with newflasher.
+
+### Use another language
+
+If you add a translation file, the program can also be shown in languages other than Korean, English and Japanese. To learn how to get a template and translate it, see [Creating a translation file](translate.en.md).
 
 ## Troubleshooting
 
@@ -225,6 +239,7 @@ Updating the firmware with `modem` included resets the VoLTE patch. To update wh
 | VoLTE does not turn on after patching | Check your OMD registration and [Differences by model](#differences-by-model). |
 | Flashing failed | Do not reboot. Reconnect the USB cable, then select **Try again** so that the image is written to both boot slots (A and B). |
 | The device does not boot | See the [guide to recovery with newflasher](https://cafe.naver.com/x1smart/618259) (Korean). |
+| `adb.exe` is still running after you close the program | ADB started by the program is stopped when you close the program. It is left running if another program is using it, if you selected a different ADB in Settings, or if you used only the CLI. |
 
 ### Asking for help
 
@@ -247,6 +262,7 @@ You can run the same tasks with commands or have an AI agent do them. The CLI an
 
 1. Extract the new version to a new folder.
 2. Copy the `data` folder from the previous program folder to the new folder. This carries over your settings, task history and modem data backups.
-3. If you use the skill, copy the `skills\sony-volte` folder from the new version to the skills folder of your AI agent again.
+3. If you have [translation files you added yourself](translate.en.md#when-you-move-to-a-new-version), copy only those files from the `lang` folder of the previous program folder to the `lang` folder of the new one. Do not copy the included `ko-KR.json`, `en-US.json` and `ja-JP.json` files.
+4. If you use the skill, copy the `skills\sony-volte` folder from the new version to the skills folder of your AI agent again.
 
 Before you delete the previous folder, check that the modem data backups in `data\backup` were copied to the new folder.

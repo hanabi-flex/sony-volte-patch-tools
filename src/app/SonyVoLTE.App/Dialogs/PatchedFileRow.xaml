@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="SonyVoLTE.App.Dialogs.PatchedFileRow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <Grid
+        MinHeight="33"
+        BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+        BorderThickness="0,0,0,1">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="48" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="{x:Bind Item.TimeWidth, Mode=OneWay}" />
+            <ColumnDefinition Width="{x:Bind Item.SizeWidth, Mode=OneWay}" />
+        </Grid.ColumnDefinitions>
+        <RadioButton
+            Width="20"
+            MinWidth="0"
+            MinHeight="0"
+            Margin="8,0"
+            Padding="0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Center"
+            AutomationProperties.AccessibilityView="Raw"
+            IsChecked="{x:Bind Item.IsSelected, Mode=OneWay}"
+            IsHitTestVisible="False"
+            IsTabStop="False" />
+        <TextBlock Grid.Column="1" Margin="8,6,0,6" VerticalAlignment="Center" Text="{x:Bind Item.Name, Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+        <TextBlock Grid.Column="2" Margin="8,6,0,6" VerticalAlignment="Center" Text="{x:Bind Item.Time, Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+        <TextBlock Grid.Column="3" Margin="8,6,0,6" VerticalAlignment="Center" Text="{x:Bind Item.Size, Mode=OneWay}" TextWrapping="Wrap" Style="{ThemeResource BodyTextBlockStyle}" />
+    </Grid>
+</UserControl>

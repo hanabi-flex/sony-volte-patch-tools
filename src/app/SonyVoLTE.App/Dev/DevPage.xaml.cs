@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using SonyVoLTE.Core;
 using SonyVoLTE.Core.Controls;
 using SonyVoLTE.Core.Devices;
+using SonyVoLTE.Core.Wizard;
 
 namespace SonyVoLTE.App.Dev;
 
@@ -13,6 +14,7 @@ public sealed partial class DevPage : Page
         "leave-home", "leave-prev", "leave-step", "leave-page", "leave-close",
         "stop-task", "stop-install", "stop-remove",
         "device-four", "device-six", "device-changing", "device-none", "device-fastboot", "device-nodriver",
+        "patchedfile-three", "patchedfile-excluded", "patchedfile-clock", "patchedfile-many", "patchedfile-long",
         "closeblocked", "missing-install", "missing-bundled", "missing-both",
         "blocked-rooted", "blocked-boot", "blocked-firmware", "blocked-advanced", "blocked-advancedboot",
         "unverified-nodigest", "unverified-left", "unverified-none",
@@ -88,6 +90,14 @@ public sealed partial class DevPage : Page
                     JsonSerializer.SerializeToElement(new { devices = DevEngine.DeviceFields(state) }));
                 result = await dialogs.SelectDeviceAsync(
                     state is "fastboot" or "nodriver" ? DeviceModes.Adb | DeviceModes.Fastboot : DeviceModes.Adb, devices) is null ? "취소" : "선택함";
+                break;
+            case "patchedfile":
+                var time = new DateTimeOffset(new DateTime(2026, 12, 30, 14, 32, 0, DateTimeKind.Local));
+                PatchedFile[] files = [.. Enumerable.Range(0, state == "many" ? 9 : 3).Select(number => new PatchedFile(
+                    $"magisk_patched-30700_ab12{(char)('C' + number)}{(state == "long" ? "_init_boot_X-FLASH-ALL-C93B" : string.Empty)}.img",
+                    time.AddMinutes(-27 * number),
+                    8388608))];
+                result = await dialogs.SelectPatchedFileAsync(files, state == "excluded", state != "clock") ?? "취소";
                 break;
             case "missing":
                 DependencyItem[] items = state switch

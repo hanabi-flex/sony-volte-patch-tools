@@ -5,7 +5,7 @@
 
 배포할 커밋에서 새로 만든 build/app이 있어야 한다. 순서는 docs/구현 안내.md의 '버전과 배포'에 있다. 받은 폴더에
 SonyVoLTE-<버전>.zip, 이전 도구 정리를 담은 SonyVoLTE-<버전>-cleanup.zip과 각각의 SHA-256을 적은 파일을 만든다. 앱의 ZIP에는
-SonyVoLTE 폴더 하나만 있고 그 안에 앱만 든다.
+SonyVoLTE 폴더 하나만 있고 그 안에 앱만 든다. 번역 템플릿으로 따로 올릴 언어 파일 3개도 함께 둔다.
 build/app은 고치지 않으며, 앱 폴더의 data(설정, 작업 기록, 모뎀 백업)와 PDB는 넣지 않는다. 문제가 하나라도 있으면 모두
 적고 ZIP을 만들지 않는다. C# 소스와 앱의 DLL이 맞는지는 알 수 없으므로 앱은 반드시 새로 게시한다.
 """
@@ -43,21 +43,25 @@ VERSIONS = {
     "src/engine/pyproject.toml": r'^version = "([^"]+)"',
     "src/skills/sony-volte/SKILL.md": r'^ *version: "(.+)"$',
 }
-BUILT_VERSIONS = ("SonyVoLTE.exe", "SonyVoLTE.dll", "SonyVoLTE.Core.dll", "cli/sonyvolte.exe")
+BUILT_VERSIONS = ("SonyVoLTE.exe", "bin/SonyVoLTE.dll", "bin/SonyVoLTE.Core.dll", "cli/sonyvolte.exe")
 VERSION = re.compile(r"\d+\.\d+(-(dev|hotfix)[1-9]\d*)?", re.ASCII)
 
 LANGUAGES = ("ko-KR", "en-US", "ja-JP")
 
+# 앱 폴더의 맨 위에 둘 수 있는 것. .NET과 Windows App SDK의 파일은 bin에 있다.
+TOP_LEVEL = {"SonyVoLTE.exe", "bin", "cli", "util", "필수 프로그램", *prepare.COPIED}
 # 앱 폴더에 있어야 할 파일의 이름. 여기에 없는 파일은 앱이 아닌 것으로 본다. Windows App SDK를 바꿔 새 파일이 생기면 더한다.
 # lang, skills, licenses, util과 필수 프로그램은 아래에서 파일마다 확인한다.
 APP_FILES = re.compile(
     "|".join((
-        r"[^/]+\.(dll|winmd|pri)",
-        r"(SonyVoLTE|RestartAgent|createdump)\.exe",
-        r"SonyVoLTE\.(deps|runtimeconfig)\.json",
-        r"[^/]+/Microsoft\.UI\.Xaml(\.Phone)?\.dll\.mui",
-        r"Microsoft\.UI\.Xaml/Assets/(map\.html|NoiseAsset_256x256_PNG\.png)",
-        r"Assets/(app\.ico|Fonts/PretendardJP[^/]+)",
+        r"SonyVoLTE\.exe",
+        r"bin/[^/]+\.(dll|winmd|pri)",
+        # 앱을 실행하는 파일은 맨 위에만 둔다. bin의 SonyVoLTE.exe는 앱 폴더를 잘못 찾는다.
+        r"bin/(RestartAgent|createdump)\.exe",
+        r"bin/SonyVoLTE\.(deps|runtimeconfig)\.json",
+        r"bin/[^/]+/Microsoft\.UI\.Xaml(\.Phone)?\.dll\.mui",
+        r"bin/Microsoft\.UI\.Xaml/Assets/(map\.html|NoiseAsset_256x256_PNG\.png)",
+        r"bin/Assets/(app\.ico|Fonts/PretendardJP[^/]+)",
         r"cli/sonyvolte\.exe",
         r"cli/runtime/[^/]+\.(dll|pyd|zip|txt|_pth)",
         r"(lang|skills|licenses|util|필수 프로그램)/.+",
@@ -120,6 +124,10 @@ def make(app: Path, output: Path) -> None:
         prepare.copy_app(app, staged)
         stop_if(uncommitted + find_problems(staged))
         version = source_versions()[0]
+        # 앱에 든 파일을 그대로 쓴다. 소스와 같은지는 위에서 확인했다.
+        templates = [f"{locale}.json" for locale in LANGUAGES]
+        for name in templates:
+            shutil.copyfile(staged / "lang" / name, output / name)
         archives = [pack(staged, output / f"{TOP}-{version}.zip"), make_cleanup(output, version)]
     except BaseException:
         remove(output)
@@ -132,6 +140,7 @@ def make(app: Path, output: Path) -> None:
         print(f"압축 파일: {archive}")
         print(f"크기: {size:,}바이트({size / 1024 / 1024:.1f} MB)")
         print(f"SHA-256: {prepare.digest(archive)}")
+    print(f"번역 템플릿: {', '.join(templates)}")
 
 
 def make_cleanup(output: Path, version: str) -> Path:
@@ -193,10 +202,25 @@ def find_problems(app: Path) -> list[str]:
             problems.append(f"읽을 수 없는 파일이 있어 확인을 마치지 못했습니다({check.__name__}): {error!r}")
     names = [path.relative_to(app).as_posix() for path in prepare.files(app)]
     problems += [f"배포하지 않는 파일입니다: {name}" for name in names if is_forbidden(name)]
-    problems += [f"앱의 파일이 아닙니다: {name}" for name in names if not APP_FILES.fullmatch(name)]
+    problems += find_top_level_problems(names)
+    problems += [
+        f"앱의 파일이 아닙니다: {name}" for name in names if name.split("/")[0] in TOP_LEVEL and not APP_FILES.fullmatch(name)
+    ]
     for name, labels in prepare.find_leaks(app, allowed=ACCOUNT):
         problems.append(f"이 PC의 정보({', '.join(labels)})가 들어 있습니다: {name}")
     return problems
+
+
+def find_top_level_problems(names: list[str]) -> list[str]:
+    """맨 위에 정한 것만 있는지. 예전 배치의 폴더에 게시하면 수백 개가 남으므로 한 줄로 적는다."""
+    found = sorted({name.split("/")[0] for name in names} - TOP_LEVEL)
+    if not found:
+        return []
+    more = f" 외 {len(found) - 5}개" if len(found) > 5 else ""
+    return [
+        f"앱 폴더의 맨 위에 앱의 것이 아닌 파일이나 폴더가 있습니다: {', '.join(found[:5])}{more}. "
+        "docs/구현 안내.md의 '버전과 배포' 3번에 적은 방법으로 치우고 다시 게시하세요"
+    ]
 
 
 def source_versions() -> list[str | None]:

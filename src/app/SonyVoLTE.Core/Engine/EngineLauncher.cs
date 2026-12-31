@@ -38,6 +38,9 @@ public sealed class EngineLauncher : IEngineLauncher
     public Task DeleteLeftoverWork() =>
         WorkFolder.DeleteLeftovers(Path.Combine(_appFolder, "data"), () => WorkFolder.IsInUse(_executable));
 
+    /// <summary>창을 닫을 때 끝낼 앱 폴더의 ADB 서버.</summary>
+    public AdbServer CreateAdbServer() => new(_appFolder, () => WorkFolder.IsInUse(_executable));
+
     public IEngineProcess Start(IReadOnlyList<string> arguments)
     {
         var start = new ProcessStartInfo(_executable)

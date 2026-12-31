@@ -30,6 +30,12 @@ public sealed partial class FilePickerRow : UserControl
     public static readonly DependencyProperty BrowseCommandProperty = DependencyProperty.Register(
         nameof(BrowseCommand), typeof(ICommand), typeof(FilePickerRow), new PropertyMetadata(null));
 
+    public static readonly DependencyProperty ActionTextProperty = DependencyProperty.Register(
+        nameof(ActionText), typeof(string), typeof(FilePickerRow), new PropertyMetadata(string.Empty));
+
+    public static readonly DependencyProperty ActionCommandProperty = DependencyProperty.Register(
+        nameof(ActionCommand), typeof(ICommand), typeof(FilePickerRow), new PropertyMetadata(null));
+
     public static readonly DependencyProperty DropCommandProperty = DependencyProperty.Register(
         nameof(DropCommand), typeof(ICommand), typeof(FilePickerRow), new PropertyMetadata(null, OnDropCommandChanged));
 
@@ -77,6 +83,20 @@ public sealed partial class FilePickerRow : UserControl
     {
         get => (ICommand?)GetValue(BrowseCommandProperty);
         set => SetValue(BrowseCommandProperty, value);
+    }
+
+    /// <summary>경로 상자와 <c>찾아보기</c> 사이에 두는 보조 버튼의 문구.</summary>
+    public string ActionText
+    {
+        get => (string)GetValue(ActionTextProperty);
+        set => SetValue(ActionTextProperty, value);
+    }
+
+    /// <summary>보조 버튼의 명령. 없으면 버튼과 자리를 접는다.</summary>
+    public ICommand? ActionCommand
+    {
+        get => (ICommand?)GetValue(ActionCommandProperty);
+        set => SetValue(ActionCommandProperty, value);
     }
 
     /// <summary>끌어 놓은 파일이나 폴더의 전체 경로를 인수로 부른다. 실행할 수 없으면 놓을 수 없다.</summary>
@@ -129,6 +149,8 @@ public sealed partial class FilePickerRow : UserControl
 
     public bool IsPathFocused => PathBox.FocusState != FocusState.Unfocused;
 
+    public bool FocusAction() => ActionButton.Focus(FocusState.Programmatic);
+
     public bool FocusBrowse() => BrowseButton.Focus(FocusState.Programmatic);
 
     /// <summary>경로 상자에 포커스를 준다. 검사하는 동안 버튼이 모두 꺼져 있을 때 쓴다.</summary>
@@ -143,8 +165,11 @@ public sealed partial class FilePickerRow : UserControl
     private static void OnCheckChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e) =>
         ((FilePickerRow)sender).ShowCheck(e.Property == CheckTextProperty);
 
-    private string BrowseName(string locale, string label) =>
-        label.Length == 0 ? Strings.Get("common.button.browse") : $"{label}, {Strings.Get("common.button.browse")}";
+    private string BrowseName(string locale, string label) => ButtonName(Strings.Get("common.button.browse"), label);
+
+    private string ButtonName(string text, string label) => label.Length == 0 ? text : $"{label}, {text}";
+
+    private Visibility ShowIf(ICommand? command) => command is null ? Visibility.Collapsed : Visibility.Visible;
 
     /// <summary>파일 이름이 보이게 경로의 끝을 보인다.</summary>
     private void OnPathChanged(object sender, TextChangedEventArgs e)

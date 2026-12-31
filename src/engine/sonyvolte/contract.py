@@ -70,4 +70,9 @@ def output_exists(name: str) -> EngineError:
 
 
 def utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return utc_text(datetime.now(timezone.utc))
+
+
+def utc_text(time: datetime) -> str:
+    """이벤트와 결과에 넣는 시각의 형식. time은 UTC다."""
+    return time.isoformat(timespec="milliseconds").replace("+00:00", "Z")

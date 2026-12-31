@@ -88,7 +88,7 @@ def chosen_sims(options: dict) -> dict[int, str]:
 def _upload(context: Context, carriers: dict[int, str], *, opens_diag: bool, closes_diag: bool) -> Outcome:
     upload.verify_profiles(context, carriers)
     # EFS 패치의 옵션 확인 화면은 기기를 연결하기 전에 부르므로 기기를 찾지 못해도 계획을 돌려준다.
-    device = _try_find_device(context)
+    device = try_find_device(context)
     return upload_plan(context, device, carriers, opens_diag=opens_diag, closes_diag=closes_diag).to_outcome()
 
 
@@ -108,7 +108,7 @@ def upload_plan(
 def open_diag(context: Context) -> Outcome:
     variant = context.options.get("--variant", plans.AUTO)
     # 명령어를 고른 때는 기기에 따라 달라지지 않는다. 앱은 기기 없이도 명령어 상자를 채운다.
-    device = _try_find_device(context) if variant == plans.AUTO else None
+    device = try_find_device(context) if variant == plans.AUTO else None
     return open_diag_plan(variant, device).to_outcome()
 
 
@@ -120,13 +120,13 @@ def open_diag_plan(variant: str, device: Device | None) -> Plan:
 
 
 def close_diag(context: Context) -> Outcome:
-    return plans.close_diag(_try_find_device(context)).to_outcome()
+    return plans.close_diag(try_find_device(context)).to_outcome()
 
 
 def volte(context: Context) -> Outcome:
     options = context.options
     # 앱은 기기 없이도 명령어 상자를 채운다.
-    return plans.volte(_try_find_device(context), "--close-diag" in options, "--reboot-after" in options).to_outcome()
+    return plans.volte(try_find_device(context), "--close-diag" in options, "--reboot-after" in options).to_outcome()
 
 
 def convert_sin(context: Context) -> Outcome:
@@ -166,7 +166,7 @@ def find_device(context: Context, mode: str) -> Device:
     return scanner.describe(choose(scanner.scan(), modes, context.options.get("--serial"), driverless).require())
 
 
-def _try_find_device(context: Context) -> Device | None:
+def try_find_device(context: Context) -> Device | None:
     try:
         scanner = DeviceScanner(context)
         device = scanner.find_adb(context.options.get("--serial")).target

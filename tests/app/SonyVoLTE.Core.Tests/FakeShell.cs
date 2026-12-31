@@ -39,6 +39,10 @@ internal abstract class FakeShell : IDialogs, INavigator, IDesktop
         throw new NotSupportedException();
 
     public virtual Task<bool> ConfirmMagiskInstallAsync(string name) => throw new NotSupportedException();
+
+    public virtual Task<string?> SelectPatchedFileAsync(IReadOnlyList<Wizard.PatchedFile> files, bool hasExcluded, bool isTimeReliable) =>
+        throw new NotSupportedException();
+
     public virtual Task<Wizard.EfsWarningChoice> ShowEfsWarningAsync(Wizard.EfsWarning warning) => throw new NotSupportedException();
 
     public virtual Task<Wizard.ModemChoice> ShowSoftbankModemAsync() => throw new NotSupportedException();

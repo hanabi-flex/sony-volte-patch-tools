@@ -60,10 +60,11 @@ class FakeTools:
             "adb devices -l": adb_devices(),
             "fastboot devices": "",
         }
-        # Bootloader 기기의 모델. 답하지 않는 기기로 둔다.
+        # Bootloader 기기의 모델과 부팅 슬롯. 모르는 변수라고 답하는 기기로 둔다.
         for serial in (SERIAL, OTHER_SERIAL):
             answer = process.Completed(1, "", "FAILED (remote: 'unknown variable')\n")
-            self.answers[f"fastboot -s {serial} getvar product"] = answer
+            for name in ("product", "current-slot"):
+                self.answers[f"fastboot -s {serial} getvar {name}"] = answer
         self.calls: list[str] = []
 
     def run(self, executable: Path, arguments, timeout: float | None) -> process.Completed:

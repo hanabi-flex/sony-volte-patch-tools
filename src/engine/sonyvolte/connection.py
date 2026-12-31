@@ -153,6 +153,8 @@ class Waiter:
         self._asked: set[str] = set()
         self._authorizing: set[str] = set()
         self._last_seen: list[Device] | None = None
+        # 연결된 기기. run이 완료로 끝났을 때만 있다.
+        self.device: Device | None = None
 
     def run(self) -> Outcome:
         """data는 devices wait의 결과와 같다."""
@@ -198,7 +200,8 @@ class Waiter:
                 return None
             self._driver.lose()
         if choice.target:
-            return Outcome(data=wait_data(self._describe(choice.target)))
+            self.device = self._describe(choice.target)
+            return Outcome(data=wait_data(self.device))
         if choice.reason == "device-multiple":
             return Outcome(
                 Exit.INPUT_ERROR,

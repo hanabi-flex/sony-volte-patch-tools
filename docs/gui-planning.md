@@ -489,9 +489,57 @@ Shizuku 서비스를 시작하자마자 Pixel IMS를 연 것이 원인으로 보
 | newflasher의 `Done.` | v58은 기록에 실패해도 마지막에 `Done.`을 보인다(실행 파일을 읽어 확인했고 실행하지는 않았다). 안내 카드에 출력의 오류를 확인하라는 줄을 더한다. 카드가 24 길어져 `V05-01-010`의 본문이 스크롤된다. |
 | 앱의 버전 | 첫 배포 버전은 1.0이다. 형식과 배포 순서는 [구현 안내](구현%20안내.md)의 `버전과 배포`에 둔다. 시안에 보이는 `V1.0-beta1`과 `1.0.0`은 예시 값이라 고치지 않는다. |
 
+### v0.56 흐름 결정
+
+사용자가 1.0-dev2를 쓰며 알려 준 문제를 정리했다. 배포 폴더에서 실행할 파일을 찾기 어렵고, 앱을 닫아도 `adb.exe`가 남고, 패치한 파일을 옮기려면 USB 연결 방식을 바꿔야 하고, 부팅 슬롯과 번역 파일을 다루는 방법이 없다는 것이다.
+
+| 항목 | 결정 |
+| --- | --- |
+| 배포 폴더 | 앱 폴더의 맨 위에 실행 파일은 `SonyVoLTE.exe` 하나만 둔다. .NET, Windows App SDK와 앱의 DLL은 `bin\`에 넣는다(`앱 데이터 위치`). 맨 위의 exe가 `bin\`의 앱을 같은 프로세스에서 실행하며, 단일 파일로 묶거나 `%TEMP%`에 풀지 않는다. exe만 다른 곳으로 옮기면 실행되지 않으므로 바로 가기를 만들도록 안내한다. |
+| 앱을 닫을 때의 ADB 서버 | 앱이 실행한 서버이고 다른 프로그램이 쓰지 않는 것이 확인될 때만 끝낸다. 확인할 수 없으면 남긴다(`앱을 닫을 때의 ADB 서버`). |
+| ADB 설치와 제거 | 앱 도구 폴더의 `adb.exe`로 실행 중인 서버만 끝낸다. 전에는 `adb kill-server`가 Android Studio 같은 다른 프로그램의 서버도 끝낼 수 있었다(V02-01 설계서). |
+| 패치한 파일 가져오기 | 루팅 6단계에 `기기에서 가져오기`를 더한다(`V03-03-016`~`019`, `026`~`029`). ADB로 받으므로 USB 연결 방식을 자동으로 바꾸는 기능은 넣지 않는다. 방식을 바꾸면 ADB 연결이 끊겼다가 다시 이어지고, 바꾸지 않아도 받을 수 있다. |
+| 패치한 파일이 여러 개일 때 | 변환한 순정 이미지가 있으면 Magisk가 패치한 이미지에 남긴 원본의 SHA-1을 비교해, 같은 원본으로 만든 가장 최근 파일을 자동으로 쓴다. 비교할 수 없는 파일이 둘 이상이면 사용자가 고른다. 원본이 모두 다르면 가져오지 않는다. 자세한 규칙은 V03-03 설계서의 `기기에서 가져오기`에 있다. |
+| 부팅 슬롯 | 고급 모드의 재부팅(`V04-01-005`)에 지금 슬롯을 보인다. 바꾸는 기능은 넣지 않는다. 까닭은 아래와 같다. |
+| 번역 파일의 빈 문구 | 비었거나 공백뿐인 값은 빠진 것으로 보고 영어를 표시한다(STYLE_GUIDE `번역 파일 규칙`). 템플릿에서 번역하지 않은 문구를 비워 두어도 된다. |
+| 번역 템플릿 | 릴리스에 `ko-KR.json`, `en-US.json`, `ja-JP.json`을 파일 그대로 올린다. 번역 안내(`docs/guide/translate.md`)는 그 버전의 파일을 바로 받는 주소로 연결한다. |
+
+부팅 슬롯을 바꾸는 기능을 넣지 않는 까닭은 다음과 같다.
+
+- 부트로더 언락과 Magisk 패치만 한 Xperia 1 IV에서 부팅 슬롯을 바꾸고 재부팅한 뒤 기기가 켜지지 않았다는 보고가 있다([공개 이슈 824](https://github.com/sonyxperiadev/bug_tracker/issues/824)). 같은 기종에서 바꾸고 문제가 없었다는 글도 있어 앱이 미리 가릴 방법이 없다. 두 슬롯의 부트로더 버전이 다른 것이 원인이라는 의견은 추정이다.
+- 이 앱은 패치한 이미지를 두 슬롯에 모두 기록한다. 다른 슬롯의 펌웨어 버전이 다르면 부팅 이미지만 지금 버전이 되므로 그 슬롯으로 바꿨을 때 부팅되지 않을 가능성이 더 있다(추정).
+- 루팅, EFS 패치와 언루팅은 어느 슬롯으로 부팅했든 두 슬롯에 기록하거나 슬롯과 관계없는 곳에 기록하므로 바꿀 필요가 없다.
+- CLI와 스킬에도 넣지 않는다.
+
+#### 앱을 닫을 때의 ADB 서버
+
+`adb.exe`는 명령을 실행하면 서버를 남기고, 서버는 앱이 닫혀도 계속 실행된다. 앱은 창을 닫을 때 아래 순서로 정리한다. 모두 보이지 않게 하며, 끝내지 못해도 알리지 않고 창을 닫는다.
+
+| 순서 | 하는 일 |
+| --- | --- |
+| 1 | 진행 중인 표시용 조회와 앞서 취소했지만 끝나지 않은 엔진을 모두 끝낸다. 취소하고 1초, 끝나지 않으면 프로세스를 종료하고 1초까지 기다린다. `config set`과 `history finish`는 저장을 마치게 둔다. 그사이 기록 작업이 시작됐으면 닫지 않고 `V08-01-010`을 띄운다. 그 뒤로는 서버를 다시 띄울 수 있는 조회를 시작하지 않는다 |
+| 2 | 앱 도구 폴더의 `adb.exe`로 실행 중인 서버를 실행 파일의 실제 경로로 찾는다. 이름만 같은 프로세스는 건드리지 않는다 |
+| 3 | 아래 표의 남기는 경우가 아닌지 확인한다 |
+| 4 | 그 서버의 포트에 연결해 상대가 같은 프로세스인지 확인하고, 같은 연결로 끝내라고 보낸다(`host:kill`). `adb kill-server`는 포트의 서버가 누구 것인지 가리지 않으므로 쓰지 않는다. 서버 정리는 합쳐 1초까지만 기다리고 강제로 종료하지 않는다 |
+
+| 남기는 경우 | 까닭 |
+| --- | --- |
+| 다른 프로그램이 그 서버에 연결되어 있음 | Android Studio나 scrcpy가 쓰는 중일 수 있다 |
+| 서버가 수신하는 포트가 둘 이상 | `adb forward`를 쓰는 중으로 본다 |
+| 서버가 다른 PC의 연결도 받음(`adb -a`) | 사용자가 일부러 띄운 서버다 |
+| 앱 도구 폴더 밖의 `adb.exe`가 띄운 서버. 설정에서 고른 ADB와 다른 폴더에 둔 앱의 ADB 포함 | 앱이 실행한 것인지 알 수 없다 |
+| 다른 엔진이 실행 중(터미널에서 쓰는 CLI 포함)이거나 실행 중인지 알 수 없음 | 그 엔진이 ADB를 쓰는 중일 수 있다 |
+| CLI만 사용 | CLI는 명령마다 끝나므로 서버를 남겨 다음 명령에서 다시 쓴다 |
+| 작업 관리자로 앱을 끝냈거나 Windows를 종료함 | 정리할 기회가 없다. Windows를 종료하면 서버도 끝나고, 아니면 다음에 앱을 정상으로 닫을 때 정리한다 |
+| 1초 안에 끝나지 않음 | 쓰는 중인 서버를 끊는 것보다 남기는 편이 안전하다. 다음에 닫을 때 다시 시도한다 |
+
+화면에서 실행 중이던 작업이 있으면 이 순서보다 먼저 취소하고 끝나기를 기다린다(최대 5초). 엔진이 답하지 않을 때는 이 시간까지 더해 닫는 데 7초쯤 걸릴 수 있다. 보통은 1초 안에 닫힌다.
+
+작업을 취소할 때는 V08-01 설계서대로 ADB 서버를 끝내지 않는다. 다음 명령에서 곧 다시 쓰기 때문이다.
+
 ### 앱 데이터 위치
 
-앱과 CLI는 앱 폴더를 기준으로 데이터를 찾는다. 앱은 자기 실행 파일이 있는 폴더를, CLI(`cli\sonyvolte.exe`)는 자기 폴더의 상위 폴더를 앱 폴더로 본다. 레지스트리와 `%LOCALAPPDATA%`(Windows 임시 폴더 `%TEMP%` 포함)에는 쓰지 않는다. 다만 ADB가 스스로 만드는 파일(사용자 폴더의 `.android` 안 ADB 키, `%TEMP%\adb.log`)은 막지 않는다. 앱 폴더를 지우면 아래 데이터가 모두 함께 지워지므로, 모뎀 데이터 백업은 그 전에 따로 보관하게 안내한다.
+앱과 CLI는 앱 폴더를 기준으로 데이터를 찾는다. 앱은 사용자가 실행한 `SonyVoLTE.exe`가 있는 폴더를, CLI(`cli\sonyvolte.exe`)는 자기 폴더의 상위 폴더를 앱 폴더로 본다. 앱의 DLL이 있는 `bin\`은 앱 폴더가 아니다. 레지스트리와 `%LOCALAPPDATA%`(Windows 임시 폴더 `%TEMP%` 포함)에는 쓰지 않는다. 다만 ADB가 스스로 만드는 파일(사용자 폴더의 `.android` 안 ADB 키, `%TEMP%\adb.log`)은 막지 않는다. 앱 폴더를 지우면 아래 데이터가 모두 함께 지워지므로, 모뎀 데이터 백업은 그 전에 따로 보관하게 안내한다.
 
 | 경로(앱 폴더 기준) | 내용 |
 | --- | --- |
@@ -506,10 +554,11 @@ Shizuku 서비스를 시작하자마자 Pixel IMS를 연 것이 원인으로 보
 | `data\cache\patches\` | 검증한 EFS 프로필 캐시. `current.json`은 지금 쓰는 태그(`tag`), 커밋(`commit`)과 갱신 시각(`updatedAt`)이다. 커밋마다 `<커밋 SHA>\files\`에 저장소와 같은 경로로 파일을 두고, `<커밋 SHA>\manifest.json`에 `repository`, `commit`, `commitTime`, `infoVersion`(`info.json`의 버전. 없으면 `null`)과 `files[]`(`path`, `size`, `sha256`)를 적는다. 목록과 실제 파일이 하나라도 다르거나 기록을 읽을 수 없으면 `damaged`다. `current.json`이 없는데 커밋 폴더가 남아 있어도 `damaged`다 |
 | `data\tools\` | 앱이 복사한 도구(ADB·Fastboot 등) |
 | `data\output\` | 고급 모드 `sin → img 변환`의 기본 저장 위치. 사용자가 받은 결과 파일이라 앱이 지우지 않는다. |
-| `data\work\` | 작업 중 임시 파일: 패치 다운로드 대기 위치, 내려받은 Shizuku와 Pixel IMS의 APK, 업로드할 EFS 폴더, SIN 변환 작업 폴더와 변환 결과, 로그 내보내기 미리보기 파일. 작업마다 새 폴더를 만들어 쓰고, 끝나면 성공, 실패, 취소와 관계없이 지운다. SIN 변환은 복사한 `.sin`과 만드는 중인 이미지를 그 폴더에 두고 성공했을 때만 결과를 저장 위치로 옮긴다. 저장 위치는 루팅과 언루팅이 `data\work\`, 고급 모드가 사용자가 고른 폴더라서 고급 모드의 변환이 루팅에서 변환한 이미지를 바꾸지 않는다. 변환한 이미지는 언루팅에서 다시 쓰므로 앱이 지우지 않고 같은 이름으로 다시 변환할 때만 바꾼다. 자동 선택 조건은 `v0.16 흐름 결정`을 따른다. 앱을 시작할 때 실행 중인 엔진이 없으면 앞선 실행이 남긴 작업별 폴더(`job-*`)를 지운다. 엔진이나 EfsTools와 이름이 같은 프로세스가 있거나 확인하지 못하면 지우지 않는다. |
+| `data\work\` | 작업 중 임시 파일: 패치 다운로드 대기 위치, 내려받은 Shizuku와 Pixel IMS의 APK, 업로드할 EFS 폴더, SIN 변환 작업 폴더와 변환 결과, 기기에서 가져온 패치한 파일, 로그 내보내기 미리보기 파일. 작업마다 새 폴더를 만들어 쓰고, 끝나면 성공, 실패, 취소와 관계없이 지운다. SIN 변환은 복사한 `.sin`과 만드는 중인 이미지를 그 폴더에 두고 성공했을 때만 결과를 저장 위치로 옮긴다. 저장 위치는 루팅과 언루팅이 `data\work\`, 고급 모드가 사용자가 고른 폴더라서 고급 모드의 변환이 루팅에서 변환한 이미지를 바꾸지 않는다. 변환한 이미지는 언루팅에서 다시 쓰므로 앱이 지우지 않고 같은 이름으로 다시 변환할 때만 바꾼다. 기기에서 가져온 패치한 파일도 저장 위치가 `data\work\`이고 앱이 지우지 않는다. 비교하려고 받은 파일은 작업별 폴더에만 둔다. 자동 선택 조건은 `v0.16 흐름 결정`을 따른다. 앱을 시작할 때 실행 중인 엔진이 없으면 앞선 실행이 남긴 작업별 폴더(`job-*`)를 지운다. 엔진이나 EfsTools와 이름이 같은 프로세스가 있거나 확인하지 못하면 지우지 않는다. |
 | `lang\` | 언어 파일(STYLE_GUIDE `다중 언어`) |
 | `util\` | 배포 패키지에 포함한 도구(EfsTools, Magisk APK). EfsTools는 .NET을 함께 넣은 폴더다(`v0.30 흐름 결정`). 앱은 읽기만 한다. 두 도구는 설정의 도구 경로에서 다른 파일로 바꿀 수 있다. UnSIN과 newflasher는 넣지 않는다(`v0.37 흐름 결정`). |
 | `필수 프로그램\` | 배포 패키지에 포함한 설치 파일(`Driver\`, `platform-tools\`). 앱은 읽기만 한다. `Driver\`에는 V02-01 설계서 `필수 드라이버 목록`의 드라이버만, `platform-tools\`에는 `adb.exe`, `fastboot.exe`, DLL 3개, `NOTICE.txt`와 `source.properties`만 넣는다. |
+| `bin\` | 앱의 실행에 필요한 파일: `SonyVoLTE.dll`, 함께 넣는 .NET과 Windows App SDK, `Assets\`. 사용자가 열 파일은 없다. `SonyVoLTE.exe`는 여기에 두지 않는다(`v0.56 흐름 결정`). |
 | `cli\` | CLI 실행 파일 `sonyvolte.exe`와 실행에 필요한 파일. 앱도 이 파일을 작업 엔진으로 실행한다. 압축을 `%TEMP%`에 푸는 단일 파일 방식으로 묶지 않는다. |
 | `skills\sony-volte\` | AI 에이전트용 스킬(`SKILL.md`). |
 
@@ -602,7 +651,7 @@ Shizuku 서비스를 시작하자마자 Pixel IMS를 연 것이 원인으로 보
 
 **CLI**는 같은 작업을 명시적인 인자로 호출한다. 명령 목록은 아래 `작업 엔진과 CLI 명령`에 있다. 기기나 시스템을 변경하는 작업은 먼저 실행 계획에서 대상과 변경 내용을 보여 주고, 사용자 확인 뒤 실행한다(`실행 확인과 사용자 조작`). 변경 실행 직전에 기기·모드·파일·패치 버전을 다시 점검한다. WinUI와 CLI에서 같은 기기에 쓰기 작업이 겹치지 않도록 프로세스 간 잠금을 사용한다(`잠금`).
 
-**에이전트용 스킬**은 CLI 명령과 인자 선택, 사전 점검 순서, 사용자 확인 시점, 결과 해석을 안내한다. 언루팅 절차는 `run flash`에 `--task unroot`를 붙이게 한다. 언루팅에 쓸 이미지는 `image inspect`로, 다른 파티션은 플래싱하기 전에 `boot inspect --events`로 확인하고, 재부팅한 뒤와 락을 프로그램에서 하게 안내하기 전에 `boot check`를 실행해 결과를 사용자에게 알린다. `modified`이면 락하지 않게 하고, `unknown`이면 확인하지 못했다고 알린다. CLI는 JSON 결과 또는 JSON Lines 진행 이벤트와 종료 코드로 `완료`, `일부 적용`, `사용자 조작 필요`, `실패`를 전달한다. 비대화형 실행에서는 USB 디버깅, 루트 승인, 관리자 권한 등이 필요하면 다음 행동을 알려 준다. 대상 기기 식별에 필요한 값은 작업에만 사용하고 지원용 출력에서는 언락 코드와 기기 식별자를 가린다. 스킬과 CLI 문서는 앱과 호환되는 버전으로 배포한다.
+**에이전트용 스킬**은 CLI 명령과 인자 선택, 사전 점검 순서, 사용자 확인 시점, 결과 해석을 안내한다. 언루팅 절차는 `run flash`에 `--task unroot`를 붙이게 한다. 언루팅에 쓸 이미지는 `image inspect`로, 다른 파티션은 플래싱하기 전에 `boot inspect --events`로 확인하고, 재부팅한 뒤와 락을 프로그램에서 하게 안내하기 전에 `boot check`를 실행해 결과를 사용자에게 알린다. `modified`이면 락하지 않게 하고, `unknown`이면 확인하지 못했다고 알린다. 패치한 이미지는 `files pull-patched`로 가져오고, `file-multiple`이면 목록을 사용자에게 보여 고르게 한다. 부팅 슬롯은 읽기만 하고 바꾸지 않게 한다. CLI는 JSON 결과 또는 JSON Lines 진행 이벤트와 종료 코드로 `완료`, `일부 적용`, `사용자 조작 필요`, `실패`를 전달한다. 비대화형 실행에서는 USB 디버깅, 루트 승인, 관리자 권한 등이 필요하면 다음 행동을 알려 준다. 대상 기기 식별에 필요한 값은 작업에만 사용하고 지원용 출력에서는 언락 코드와 기기 식별자를 가린다. 스킬과 CLI 문서는 앱과 호환되는 버전으로 배포한다.
 
 ## 작업 엔진과 CLI 명령
 
@@ -614,7 +663,7 @@ WinUI 앱은 Python 엔진을 하위 프로세스로 실행한다. 진행을 보
 
 | 명령 | `--timeout`을 생략할 때 |
 | --- | --- |
-| 기기 연결, 루트 승인과 포트 인식 대기 | `대기 제한 시간` 표 |
+| 기기 연결(`files pull-patched` 포함), 루트 승인과 포트 인식 대기 | `대기 제한 시간` 표 |
 | `boot check`, `boot inspect` | `대기 제한 시간` 표. `boot check`는 확인 전체, `boot inspect`는 루트 승인을 기다리는 시간이다 |
 | 로컬과 필수 프로그램 조회 | 30초 |
 | `config set` | 제한 없음. 도구 검사만 합쳐 10초다 |
@@ -626,7 +675,7 @@ WinUI 앱은 Python 엔진을 하위 프로세스로 실행한다. 진행을 보
 | --- | --- | --- |
 | `version` | 앱·엔진·CLI 버전과 호환 여부, 실제로 쓰는 도구의 경로·버전·상태, CLI 실행 파일 경로, 스킬 폴더 경로 | 없음 |
 | `config show`, `config set <키> <값> [<키> <값> ...]` | 설정 조회와 변경(`설정 키`). 여러 키를 주면 한 번에 저장하고 하나라도 틀리면 아무것도 바꾸지 않는다. 도구 경로는 저장하기 전에 최대 10초 동안 검사하고, 통과하지 못하면 저장하지 않는다. 검사 순서는 V07-01 설계서에 있다. 빈 값은 기본값으로 되돌리는 것이라 검사하지 않고 저장한다. 다른 작업이 실행 중이면 도구 경로를 바꾸지 않는다(`잠금`). `config show`는 지금 잡힌 잠금도 돌려준다 | 앱 설정 파일(`data\settings.json`) |
-| `devices list` | ADB와 Fastboot에 연결된 기기 목록. 진단 포트는 시리얼과 대응시킬 수 없어 넣지 않으며 `efs diag-status`로 확인한다. 시리얼, 모드, 상태, 모델 코드와 판매명, 빌드 번호. Bootloader 기기의 모델은 `getvar product`의 값이 모델 표에 있을 때만 넣고 Fastboot 기기의 모델은 넣지 않는다. Bootloader나 Fastboot로 연결됐지만 드라이버가 없는 기기도 넣는다(`드라이버 자동 연결`) | 없음 |
+| `devices list [--no-slot]` | ADB와 Fastboot에 연결된 기기 목록. 진단 포트는 시리얼과 대응시킬 수 없어 넣지 않으며 `efs diag-status`로 확인한다. 시리얼, 모드, 상태, 모델 코드와 판매명, 빌드 번호, 부팅 슬롯. `--no-slot`이면 Bootloader와 Fastboot 기기에 슬롯을 묻지 않는다(`부팅 슬롯 읽기`). Bootloader 기기의 모델은 `getvar product`의 값이 모델 표에 있을 때만 넣고 Fastboot 기기의 모델은 넣지 않는다. Bootloader나 Fastboot로 연결됐지만 드라이버가 없는 기기도 넣는다(`드라이버 자동 연결`) | 없음 |
 | `devices info` | 모델, 빌드, 보안 패치 날짜(`ro.build.version.security_patch`), 부트로더 잠금(`ro.boot.flash.locked`), OEM 잠금 해제 허용(`sys.oem_unlock_allowed`) | 없음 |
 | `devices wait --mode adb\|bootloader\|fastbootd[,...] [--reconnect] [--fail-on-other-mode]` | 연결과 USB 디버깅 승인 대기. 모드는 쉼표로 여러 개를 받는다. 시리얼을 주었는데 다른 시리얼만 보이면 대상 기기가 재부팅 중일 수 있으므로 제한 시간까지 기다린 뒤 `device-other-serial`로 끝낸다. `--reconnect`는 같은 시리얼의 분리 후 재연결을 기다리며 `adb`를 포함해 기다릴 때만 쓴다(아니면 `invalid-args`). Fastboot에는 연결 번호가 없어 다시 연결된 것을 가리지 못한다. 시작할 때 대상 기기가 없으면 이미 분리된 것으로 본다. 빠르게 다시 꽂아 분리를 보지 못한 때는 ADB의 연결 번호(`transport_id`)가 바뀐 것으로 안다. `--serial`이 꼭 필요하고, 제한 시간까지 분리되지 않으면 `device-not-found`와 `args.state`(`waiting-detach`)로 끝낸다. `--fail-on-other-mode`는 받지 않는 모드로 대상 기기(시리얼이 없으면 하나뿐인 기기)가 보이면 기다리지 않고 실패(`device-other-mode`)로 끝낸다. 기기 연결 확인이 쓴다. 드라이버를 연결하지 않으며 받는 모드의 기기에 드라이버가 없어도 성공으로 돌려준다(`state`가 `no-driver`) | 없음 |
 | `device reboot --to system\|bootloader\|fastboot\|recovery\|<직접 입력> [--wait 초]` | 모드 전환 재부팅. 연결된 모드에 따라 adb 또는 fastboot로 보낸다. `--wait`이면 재부팅 전의 연결이 사라진 뒤 고른 모드로 다시 연결될 때까지 이어서 기다린다(조회·대기). `system`이면 USB 디버깅 승인까지 기다린다. `--wait 0`은 제한이 없고, 어떤 모드로 연결될지 모르는 직접 입력에는 `--wait`을 쓸 수 없다. 직접 입력은 영문 소문자, 숫자, `-`, `_` 32자까지이고 `-`로 시작하면 받지 않는다(`fastboot reboot -w`는 데이터를 지우는 옵션으로 읽힐 수 있다). 대상 기기에 드라이버가 없으면 보내기 전에, `--wait`이면 고른 모드로 연결된 뒤에도 드라이버를 연결한다(`드라이버 자동 연결`) | 기기 재부팅. 드라이버가 없던 기기이면 PC의 드라이버 연결 |
@@ -642,10 +691,11 @@ WinUI 앱은 Python 엔진을 하위 프로세스로 실행한다. 진행을 보
 | `firmware convert-sin --input F --output D [--overwrite]` | SIN을 IMG로 변환. 엔진이 직접 하며 외부 도구를 쓰지 않는다(`v0.37 흐름 결정`). 결과 이름은 입력 파일의 `.sin`을 `.img`로 바꾼 것이다. 같은 이름이 있는데 `--overwrite`가 없으면 변환하지 않고 입력 오류(5, `output-exists`)로 끝낸다. 실행 전에는 `plan`의 `outputs[]`로 확인한다. 원본 `.sin` 경로의 빌드 번호도 돌려준다. 작업 폴더는 `앱 데이터 위치`를 따른다 | PC 파일 |
 | `firmware inspect-folder --folder D` | 정리할 펌웨어 폴더 검사. 판정을 마치면 결과와 관계없이 0이다. 폴더가 없거나 읽지 못하면 입력 오류(5, `folder-unusable`)다. 사용자 기본 폴더(문서, 다운로드 등)와 그것을 품은 상위 폴더는 모두 정리할 수 없는 폴더(`unsafe`)로 판정한다. `firmware prepare-update`의 `plan`과 실행 직전 검사도 같은 규칙을 쓴다(V05-01 설계서) | 없음 |
 | `firmware prepare-update --folder D [--keep-data] [--exclude modem,dsp] [--keep-only modem,dsp] [--expect-plan H] [--newflasher]` | 수동 업데이트용 펌웨어 폴더 정리. `--keep-only`는 모뎀 이미지, newflasher 파일과 설정에서 고른 newflasher zip(`v0.40 흐름 결정`)만 남기고 모두 지우며 값은 `modem,dsp` 하나다. 다른 값을 주거나 `--keep-data`, `--exclude`와 함께 쓰면 입력 오류(5, `invalid-args`)다. `modem*.sin`과 `dsp*.sin`이 모두 있고 `tadump` 폴더가 없을 때만 쓰며, 아니면 입력 오류(5, `folder-unusable`)다. 어떤 정리에서도 `tadump` 폴더를 지우지 않고, 링크와 정션 안으로 들어가지 않으며, 지우기 직전에 실제 경로가 고른 폴더 안인지 확인한다. 휴지통은 쓰지 않는다. `--expect-plan`은 `plan`이 돌려준 지울 항목 목록의 SHA-256이며 모든 정리에 쓴다. 앱은 항상 붙인다. 실행 직전 목록이 다르면 아무것도 지우지 않고 입력 오류(5, `plan-changed`)로 끝낸다. `--newflasher`는 설정 `tools.newflasher`의 zip에서 `newflasher.exe`만 펌웨어 폴더에 푼다(`v0.38 흐름 결정`). 고르지 않았거나 zip이 없거나 받는 조건에 맞지 않으면 그 항목은 실패(`tool-missing`)다. 버전으로 막지 않는다. 정리할 수 없는 폴더(드라이브 최상위, 사용자 기본 폴더와 그것을 품은 상위 폴더 등)는 옵션과 관계없이 입력 오류(5, `folder-unusable`)로 거부한다 | PC 파일 |
-| `image inspect --file F` | 부팅 이미지 헤더, 커널이 있는지, AVB 바닥글에 적힌 해시와 내용이 같은지, 그 vbmeta의 서명이 맞는지와 기대값, Magisk로 패치한 흔적, 읽을 수 있으면 보안 패치 날짜와 경로에 있는 빌드 번호, SHA-256. 막을지 주의만 보일지는 화면별 설계서가 정한다(루팅은 V03-03, 언루팅은 V03-05, 고급 모드는 V04-01) | 없음 |
+| `image inspect --file F [--stock F]` | 부팅 이미지 헤더, 커널이 있는지, AVB 바닥글에 적힌 해시와 내용이 같은지, 그 vbmeta의 서명이 맞는지와 기대값, Magisk로 패치한 흔적, 읽을 수 있으면 보안 패치 날짜와 경로에 있는 빌드 번호, SHA-256. `--stock`에 순정 이미지를 주면 그 이미지를 Magisk로 패치한 파일인지도 비교한다. 막을지 주의만 보일지는 화면별 설계서가 정한다(루팅은 V03-03, 언루팅은 V03-05, 고급 모드는 V04-01) | 없음 |
 | `image flash --partition P[,P...] [--slots a,b] --file F` | 파티션 플래싱. 파티션·슬롯별 결과, 실패하면 거기서 멈춘다. `파티션 확인`을 따른다 | 기기 파티션 |
 | `files push --file F [--to /sdcard/Download]` | 파일을 기기로 복사. `--to`는 `/sdcard`나 그 아래 폴더이고 파일 이름을 붙여 보낸다. 같은 이름의 파일은 덮어쓴다 | 기기 파일 |
 | `files pull --from P --to D [--overwrite]` | 기기의 파일을 PC로 복사(Magisk 패치 결과). `--from`은 `/sdcard` 아래의 파일 하나다. 같은 이름이 있는데 `--overwrite`가 없으면 입력 오류(5, `output-exists`)다. 작업 폴더로 받은 뒤 저장하므로 실패해도 있던 파일은 그대로다. 기기를 바꾸지 않아 단계는 `read`이고 바로 취소된다 | PC 파일 |
+| `files pull-patched --to D [--stock F] [--name N]` | 기기의 `/sdcard/Download`에서 Magisk로 패치한 `magisk*.img`를 찾아 폴더 `D`에 저장. `--stock`은 비교할 순정 이미지이고 `--name`은 이름을 직접 정한 파일 하나다. ADB 연결을 `--timeout` 동안 기다린다. 같은 이름의 파일은 묻지 않고 바꾼다. 하나로 정할 수 없으면 아무것도 저장하지 않고 목록을 돌려준다(`패치한 파일 가져오기`) | PC 파일 |
 | `apk install --file F [--file F ...]` | APK 설치(Magisk 포함). 이미 설치된 앱은 데이터를 유지하며 바꾼다. 여러 파일이면 순서대로 설치하고 한 파일이 실패해도 다음 파일을 이어서 설치한다. 제한 시간을 넘기거나 기기가 끊기면 남은 파일은 설치하지 않는다 | 기기 앱 |
 | `apk uninstall --package P` | 앱 제거 | 기기 앱 |
 | `apk status --package P` | 앱 설치 여부와 버전 | 없음 |
@@ -683,7 +733,7 @@ PC 재부팅(`V02-01-005`), Xperia Companion과 newflasher 실행은 WinUI가 �
 
 ### 실행 확인과 사용자 조작
 
-기기, 설치 프로그램, EFS 프로필 캐시, 펌웨어 폴더를 바꾸는 명령은 `--yes`를 받는다. 재부팅, 파일 복사와 앱 설치도 기기를 바꾸는 명령이다. 설정 변경, SIN 변환, `files pull`과 작업 기록 명령은 `--yes`가 필요 없다.
+기기, 설치 프로그램, EFS 프로필 캐시, 펌웨어 폴더를 바꾸는 명령은 `--yes`를 받는다. 재부팅, 파일 복사와 앱 설치도 기기를 바꾸는 명령이다. 설정 변경, SIN 변환, `files pull`, `files pull-patched`와 작업 기록 명령은 `--yes`가 필요 없다.
 
 | 실행 방법 | `--yes`가 없을 때 | 기기 화면 조작이 필요할 때 |
 | --- | --- | --- |
@@ -706,9 +756,58 @@ PC 재부팅(`V02-01-005`), Xperia Companion과 newflasher 실행은 WinUI가 �
 | --- | --- |
 | 모두 합쳐 한 대이고 쓸 수 있음 | 그 기기를 대상으로 정한다 |
 | 쓸 수 있는 기기가 한 대 이상이고 다른 기기(승인 대기, `offline`, 받지 않는 모드 포함)도 있음 | `device-multiple`(5)로 끝낸다. `devices wait`는 고를 목록 `devices[]`를 함께 돌려주고 앱은 선택 대화상자를 띄운다 |
-| 쓸 수 있는 기기가 없음 | 연결을 기다리는 명령은 제한 시간까지 기다린 뒤 실패(1)로 끝낸다. 이유는 보이는 기기가 없거나 `offline`뿐이면 `device-not-found`, 승인 대기 기기이면 `unauthorized`, 받지 않는 모드의 기기이면 `device-other-mode`다. 받지 않는 모드의 기기 한 대뿐이고 `--fail-on-other-mode`이면 바로 `device-other-mode`로 끝낸다. 드라이버를 연결하지 않는 명령(`bootloader unlock`, `bootloader lock`, `image flash`)에서 받는 모드의 기기에 드라이버가 없으면 `driver-missing`이다. 받지 않는 모드의 기기는 드라이버가 없어도 `device-other-mode`다. 섞여 있으면 승인 대기, 받지 않는 모드, 드라이버 없음, `offline` 순서로 이유를 정한다. 이유에 해당하는 기기가 한 대이면 `device`에, 여러 대이면 `device`를 `null`로 두고 `devices[]`에 넣는다. 앱은 V08-01의 `V08-01-009` 표대로 한 대뿐일 때(`device`가 있을 때)만 `다른 모드로 보임`으로 표시한다. `--reconnect`에서 분리되지 않은 채 끝나면 기기의 상태와 관계없이 `device-not-found`다 |
+| 쓸 수 있는 기기가 없음 | 연결을 기다리는 명령은 제한 시간까지 기다린 뒤 실패(1)로 끝낸다. 이유는 보이는 기기가 없거나 `offline`뿐이면 `device-not-found`, 승인 대기 기기이면 `unauthorized`, 받지 않는 모드의 기기이면 `device-other-mode`다. 받지 않는 모드의 기기 한 대뿐이고 `--fail-on-other-mode`이거나 `files pull-patched`이면 바로 `device-other-mode`로 끝낸다. 드라이버를 연결하지 않는 명령(`bootloader unlock`, `bootloader lock`, `image flash`)에서 받는 모드의 기기에 드라이버가 없으면 `driver-missing`이다. 받지 않는 모드의 기기는 드라이버가 없어도 `device-other-mode`다. 섞여 있으면 승인 대기, 받지 않는 모드, 드라이버 없음, `offline` 순서로 이유를 정한다. 이유에 해당하는 기기가 한 대이면 `device`에, 여러 대이면 `device`를 `null`로 두고 `devices[]`에 넣는다. 앱은 V08-01의 `V08-01-009` 표대로 한 대뿐일 때(`device`가 있을 때)만 `다른 모드로 보임`으로 표시한다. `--reconnect`에서 분리되지 않은 채 끝나면 기기의 상태와 관계없이 `device-not-found`다 |
 
 `run unlock`, `run lock`, `run flash` 안의 모드 연결 대기는 대상 기기가 그 모드로 보이지 않은 채 끝나면 이유를 모두 `device-not-found`로 둔다. 다른 시리얼만 보이면 `device-other-serial`이다. 드라이버를 연결하지 못했으면 `uac`, `driver-failed`나 `driver-missing`이다(`드라이버 자동 연결`). 고급 모드가 대상을 미리 정하는 예외는 V08-01 설계서에 있다.
+
+### 부팅 슬롯 읽기
+
+`devices list`, `devices info`와 `device`를 돌려주는 명령은 기기 필드에 `slot`(`a`, `b`, 모르면 `null`)을 넣는다. 화면에는 고급 모드의 재부팅에만 보인다.
+
+| 모드 | 읽는 방법 | 뜻 |
+| --- | --- | --- |
+| ADB | 모델을 읽을 때 받는 `getprop`의 `ro.boot.slot_suffix`(`_a`, `_b`). 명령을 더 보내지 않는다 | 지금 부팅한 슬롯 |
+| Bootloader, Fastboot | `fastboot getvar current-slot`(`a`, `b`나 `_a`, `_b`). `devices list`와 `devices info`만 묻는다 | 다음에 부팅할 슬롯 |
+
+- 읽기에 실패하거나 다른 값이 나오면 `null`이다. 명령의 종료 코드, `state`와 다른 필드는 바뀌지 않는다.
+- 앱은 작업이 끝나 조회를 다시 시작할 때도 한 번 다시 묻는다. 작업 중에는 조회를 멈추므로 재부팅한 것을 모르기 때문이다. 대상 기기 선택 대화상자는 슬롯을 보이지 않으므로 늘 `--no-slot`으로 부른다.
+- `current-slot`에 쓰는 시간은 한 번의 실행에서 모든 기기를 합쳐 2초(제안값)까지다. 넘기면 남은 기기도 `null`로 둔다. 모델을 읽는 `getvar product`에 답하지 않은 기기에는 묻지 않는다. 명령의 남은 시간이 2초보다 짧으면 묻지 않는다.
+- 고급 모드는 Bootloader나 Fastboot 기기의 값을 알았거나 두 번 `null`을 받았으면 더 묻지 않는다. 연결된 그런 기기가 모두 여기에 들면 `--no-slot`으로 부르고, 앞에서 읽은 값을 계속 보인다(V04-01 설계서). 엔진은 명령마다 새로 실행되어 앞선 결과를 기억하지 못하기 때문이다.
+- 드라이버가 없는(`no-driver`) 기기와 `state`가 `device`가 아닌 기기는 `null`이다. `getvar all`은 쓰지 않는다.
+- 슬롯을 바꾸는 명령(`set_active`)은 어느 경로로도 보내지 않는다(`v0.56 흐름 결정`).
+
+### 패치한 파일 가져오기
+
+`files pull-patched`가 파일을 고르는 규칙은 V03-03 설계서의 `기기에서 가져오기`에 있다. 여기에는 명령의 처리와 결과를 적는다.
+
+| 순서 | 단계(`step`) | 하는 일 |
+| --- | --- | --- |
+| 1 | `wait`(`common.step.wait`, `read`) | ADB로 연결된 기기를 기다린다. 받는 모드는 `adb`이고 받지 않는 모드의 기기 한 대뿐이면 바로 `device-other-mode`로 끝낸다. USB 디버깅 승인이 필요하면 `action`(`usb-debugging-consent`)을 보낸다. 대상을 정하는 기준은 `기기를 세는 기준`이다 |
+| 2 | `pull`(`common.step.push`, `read`) | 셸 명령 하나로 기기의 시각과 `magisk*.img`의 이름, 크기, 수정 시각을 읽는다(10초, 제안값). 이름은 엔진이 한 번 더 거른다 |
+| 3 | 같은 단계 | 필요한 파일을 하나씩 `data\work\`의 작업별 폴더로 받아 비교한다. 받기 전후에 크기와 수정 시각을 확인한다. 파일마다 `progress`의 `current`와 `total`을 보낸다. `total`은 받아 볼 수 있는 파일 수이고 `value`는 `null`이다 |
+| 4 | 같은 단계 | 고른 파일의 SHA-256을 계산하고 임시 이름으로 `D`에 옮긴 뒤 이름을 바꾼다. 실패해도 `D`에 있던 파일은 그대로다 |
+
+- `--name`은 `magisk`로 시작하고 `.img`로 끝나는 파일 이름이다(대소문자 무시). `/`, `\`나 Windows에서 쓸 수 없는 문자가 있으면 입력 오류(5, `invalid-args`)다. 주면 다른 파일을 비교하지 않고 그 파일만 받는다. 마치지 않은 파일인지는 확인하고, `--stock`의 원본과 달라도 막지 않고 `stockMatch`로 알린다.
+- `--stock`의 파일을 읽을 수 없으면 기기를 찾기 전에 입력 오류(5, `file-missing`)다. 앱은 파일을 읽을 수 있는지 먼저 확인하고 읽을 수 없으면 빼고 부른다.
+- 폴더가 없거나 읽을 수 없으면 기기 저장 공간(`/sdcard/`)을 읽을 수 있는지 확인한다. 읽을 수 있으면 파일이 없는 것(`file-missing`)이고, 읽을 수 없으면 `storage-locked`다. 재부팅한 뒤 처음으로 화면 잠금을 풀기 전이 여기에 든다.
+- 이름에 Windows에서 쓸 수 없는 문자나 제어 문자가 있는 파일은 목록에서 뺀다. Magisk가 만드는 이름에는 없다. 기기의 파일 이름은 셸 명령에 넣지 않고 `adb pull`의 인수로만 넘긴다.
+- 기기의 시각을 읽지 못하면 마치지 않은 파일은 방금 만든 것으로 본다. 목록을 읽는 10초를 넘기면 `command-failed`다. 찾은 파일 수와 읽은 줄 수가 달라도 같다.
+- `cancel`은 바로 처리한다. 받던 파일과 작업별 폴더를 지우고 4로 끝낸다.
+- 기기에는 아무것도 쓰지 않으므로 기기 잠금을 잡지 않는다. 다른 엔진이 같은 기기에 기록하고 있어도 읽기만 한다.
+- `--json`은 USB 디버깅 승인을 기다리지 않고 3(`user-action`)으로 끝낸다.
+- 작업 기록은 `files pull`처럼 남긴다. 기기를 찾지 못했으면 남기지 않는다. 같은 기록에서 `file`이 바뀌면 앞 파일의 `sha256`과 `stockMatch`를 지운다. 앱은 열린 루팅 기록이 있으면 이어 쓰고 없으면 `--history none`을 넘긴다.
+
+| 이유 | 종료 코드 | 뜻 |
+| --- | --- | --- |
+| `file-multiple` | 5 | 하나로 정할 수 없음. 고를 파일을 `data.candidates[]`에 넣는다. 앱과 스킬은 사용자가 고른 이름을 `--name`에, 같은 기기를 `--serial`에 넣어 다시 부른다 |
+| `file-missing` | 1 | `magisk*.img`가 없거나 `--name`의 파일이 없음 |
+| `stock-mismatch` | 1 | 모든 파일의 원본이 `--stock`과 다른 것을 확인함 |
+| `patch-unfinished` | 1 | 방금 만든 마치지 않은 파일이 있거나, 남은 파일이 없거나, `--name`의 파일이 마치지 않은 파일임. 받는 동안 바뀐 것도 같다 |
+| `storage-locked` | 1 | 기기 저장 공간을 읽을 수 없음 |
+
+그 밖의 이유는 `기기를 세는 기준`의 이유, `device-lost`, `command-failed`, `timeout`(120초 동안 받은 양이 늘지 않음), `save-failed`와 `tool-missing`이다.
+
+`image inspect --stock`과 이 명령의 `stockMatch`는 같은 값이다. 램디스크의 `.backup/.magisk`에 있는 `SHA1` 값과 순정 이미지 파일 전체의 SHA-1이 같으면 `true`, 다르면 `false`다. `--stock`이 없거나, 그 값이 없거나 16진수 40자가 아니거나, 램디스크를 풀지 못하면 `null`이다. `image inspect`는 읽을 수 없는 `--stock`이면 5(`file-missing`)로 끝낸다. 이 값은 파일이 이미지에 적힌 원본에서 나왔는지만 알리고 내용이 바뀌지 않았다는 증명은 아니다.
 
 ### 파티션 확인
 
@@ -893,7 +992,7 @@ EfsTools는 기기 시리얼이 아니라 진단 포트로 기기와 통신한�
 | `--source <위치>` | `wizard`, `adv`, `tools`, `deps`, `home`, `cli`. 생략하면 `cli` |
 | `--group <id>` | 같은 VoLTE 패치 실행을 묶는 id. WinUI가 만들며, 다른 기기로 새 패치를 시작하면 새로 만든다(V03-01 설계서) |
 | `--note <키>` | 화면이 앞서 확인한 내용을 이 명령의 첫 로그 줄(`[확인]`)과 기록에 남긴다. 여러 번 쓸 수 있다. 예: 순정으로 확인한 락의 `common.boot.stock`, 확인하지 못한 락의 `common.lock.unverified.log.accepted`, 순정이 아닌 파티션이 더 있는 언루팅의 `unroot.others.log.accepted` |
-| `--history new\|<id>\|none` | `new`는 기록을 만들고 열어 둔다. id를 주면 그 기록에 이어 쓴다. `none`은 기록을 만들지 않으며 결과의 `historyId`는 `null`이다. 연결 확인의 `Android로 재부팅`에서 열린 기록이 없을 때만 쓴다. 생략하면 명령이 기록을 만들고 끝낼 때 종료 코드로 결과를 정해 닫는다. `--source cli`이면 `new`와 `<id>`도 명령이 끝날 때 같은 방법으로 닫는다 |
+| `--history new\|<id>\|none` | `new`는 기록을 만들고 열어 둔다. id를 주면 그 기록에 이어 쓴다. `none`은 기록을 만들지 않으며 결과의 `historyId`는 `null`이다. 연결 확인의 `Android로 재부팅`과 루팅의 `기기에서 가져오기`에서 열린 기록이 없을 때만 쓴다. 생략하면 명령이 기록을 만들고 끝낼 때 종료 코드로 결과를 정해 닫는다. `--source cli`이면 `new`와 `<id>`도 명령이 끝날 때 같은 방법으로 닫는다 |
 
 - 닫힌 기록과 `중단됨` 기록에도 같은 기기의 작업이면 `<id>`로 이어 쓸 수 있고 결과를 새로 정한다. 기기가 다르거나 기록이 없으면 입력 오류(5, `invalid-args`)다. CLI와 스킬은 마치지 못한 SIM을 다시 올릴 때 앞 결과의 `historyId`를 넘긴다. 중단된 EFS 업로드 기록에 이어 쓰기 전에 엔진은 중단된 사실과 그 기록을 마지막으로 저장한 때를 기록에 남긴다. `history efs-status`는 이어 쓴 뒤 기록이 닫혔어도 이 값으로 중단을 찾고, 해결 조건과 경고하지 않는 경우는 `v0.14 흐름 결정`을 따른다.
 - 앱은 항상 `--history`를 넘기고 작업이 끝나거나 떠날 때 `history finish <id> --outcome done\|partial\|failed\|cancelled [--message-key K] [--message-args JSON]`으로 기록을 닫는다. 창을 정상으로 닫을 때도 닫기 전에 부른다(최대 3초). 단계별로 기록을 여는 때와 닫는 때는 V06-01 설계서에 있다.
@@ -918,7 +1017,7 @@ EfsTools는 기기 시리얼이 아니라 진단 포트로 기기와 통신한�
 | --- | --- |
 | `command`, `exitCode` | 실행한 명령과 종료 코드 |
 | `status` | `done`(0), `failed`(1), `partial`(2), `action-needed`(3), `cancelled`(4), `input-error`(5) |
-| `reason`, `args` | 0이 아닐 때의 이유 코드와 인자. 취소(4)이면 `reason`은 `null`이다. 공통 코드는 `invalid-args`(받을 수 없는 인수나 값. 종료 코드 5. `args`에 인수 이름), `recheck`, `timeout`(명령이 제한 시간을 넘김. 기기 연결을 기다린 시간에는 쓰지 않는다. `기기를 세는 기준`), `device-lost`, `device-other-mode`, `device-other-serial`, `device-not-found`, `device-multiple`(대상을 정하지 않았는데 여러 대, 종료 코드 5. `기기를 세는 기준`), `unauthorized`, `root-denied`, `diag-not-found`(진단 포트가 제한 시간 안에 인식되지 않고 그 뒤에 한 번 더 봐도 없음. ADB가 다시 연결되지 않았어도 이 이유를 쓴다. 또는 포트를 열지 않는 실행에서 포트가 없음), `diag-multiple`(진단 포트나 연결된 기기가 여럿이라 대상을 확인할 수 없음), `diag-open-failed`(EfsTools가 진단 포트를 열지 못함. EFS에 아무것도 보내지 않았다), `backup-failed`(모뎀 데이터를 백업하지 못함. 종료 코드 1), `partition-check`(플래싱 전 점검을 통과하지 못함. `args`에 파티션), `boot-modified`(순정이 아니어서 락하지 않음. 종료 코드 1. `args`에 `boot check`의 `cause`와 `partitions`. 문구는 `common.run.bootmodified.body`), `boot-unverified`(순정인지 확인하지 못했고 `--allow-unverified`가 없어 락하지 않음. 종료 코드 1. 확인했으면 `args`에 `cause`. 앱은 항상 이 옵션을 붙이므로 CLI에서만 나온다. 문구는 `cli.error.bootunverified`), `not-applied`(명령은 끝났지만 기기에 적용되지 않음), `tool-missing`, `command-failed`, `output-error`(외부 도구의 출력에 오류가 있음), `app-archived`(보관 처리된 앱이 있어 최적화하지 못함)와 `app-unreadable`(정보를 읽을 수 없는 앱이 있어 최적화하지 못함), `save-failed`(PC에 파일을 저장하지 못함. 종료 코드 1), `output-exists`(같은 이름의 결과 파일이 있음. 종료 코드 5), `locked`(다른 작업이 같은 기기, EFS 프로필 캐시나 필수 프로그램을 쓰는 중. 종료 코드 1), `history-unwritable`, `engine-exit`, `confirm-needed`와 `user-action`(종료 코드 3. `실행 확인과 사용자 조작`). 패치는 `network`(`args.cause`: `dns`·`connect`·`tls`·`timeout`. `patches list`는 제한 시간을 넘겨도 이 값이다), `http`(`args.status`에 HTTP 상태 코드, 답이 GitHub의 형식이 아니면 `args.cause`에 `format`), `ratelimit`(알 수 있으면 `args.resetAt`에 풀리는 시각), `notfound`(`patches update`에서 받을 태그가 없음. 종료 코드 5), `integrity`, `cache-missing`(커밋이나 SIM 경로가 캐시에 없음), `tag-moved`를, 수동 업데이트 준비는 `plan-changed`(확인한 뒤 지울 목록이 바뀜)와 `folder-unusable`(폴더를 쓸 수 없거나 고른 정리의 조건에 맞지 않음)을 종료 코드 5로, 필수 프로그램은 `uac`, `verify`, `missing`, `inuse`를 더 쓴다. 뜻은 V01-01과 V02-01 설계서에 있다. `run unlock`, `run lock`, `run flash`와 `device reboot`은 드라이버를 연결하지 못했을 때 `uac`, `driver-failed`를, 연결을 시도하지 않은 때 `driver-missing`을 종료 코드 1로 더 쓴다(`드라이버 자동 연결`). `bootloader unlock`, `bootloader lock`과 `image flash`도 받는 모드의 기기에 드라이버가 없으면 `driver-missing`을 쓴다. 설정 변경은 `file-missing`(파일 없음), `tool-invalid`(그 도구의 파일이 아니거나 쓸 수 없는 이전 버전. newflasher는 받는 조건에 맞지 않는 zip)와 `fastboot-missing`(ADB와 같은 폴더에 `fastboot.exe`가 없음)을 종료 코드 5로 더 쓰고, 설정 파일을 쓰지 못한 때는 `save-failed`다. 모두 `args`에 키를 넣는다 |
+| `reason`, `args` | 0이 아닐 때의 이유 코드와 인자. 취소(4)이면 `reason`은 `null`이다. 공통 코드는 `invalid-args`(받을 수 없는 인수나 값. 종료 코드 5. `args`에 인수 이름), `recheck`, `timeout`(명령이 제한 시간을 넘김. 기기 연결을 기다린 시간에는 쓰지 않는다. `기기를 세는 기준`), `device-lost`, `device-other-mode`, `device-other-serial`, `device-not-found`, `device-multiple`(대상을 정하지 않았는데 여러 대, 종료 코드 5. `기기를 세는 기준`), `unauthorized`, `root-denied`, `diag-not-found`(진단 포트가 제한 시간 안에 인식되지 않고 그 뒤에 한 번 더 봐도 없음. ADB가 다시 연결되지 않았어도 이 이유를 쓴다. 또는 포트를 열지 않는 실행에서 포트가 없음), `diag-multiple`(진단 포트나 연결된 기기가 여럿이라 대상을 확인할 수 없음), `diag-open-failed`(EfsTools가 진단 포트를 열지 못함. EFS에 아무것도 보내지 않았다), `backup-failed`(모뎀 데이터를 백업하지 못함. 종료 코드 1), `partition-check`(플래싱 전 점검을 통과하지 못함. `args`에 파티션), `boot-modified`(순정이 아니어서 락하지 않음. 종료 코드 1. `args`에 `boot check`의 `cause`와 `partitions`. 문구는 `common.run.bootmodified.body`), `boot-unverified`(순정인지 확인하지 못했고 `--allow-unverified`가 없어 락하지 않음. 종료 코드 1. 확인했으면 `args`에 `cause`. 앱은 항상 이 옵션을 붙이므로 CLI에서만 나온다. 문구는 `cli.error.bootunverified`), `not-applied`(명령은 끝났지만 기기에 적용되지 않음), `tool-missing`, `command-failed`, `output-error`(외부 도구의 출력에 오류가 있음), `app-archived`(보관 처리된 앱이 있어 최적화하지 못함)와 `app-unreadable`(정보를 읽을 수 없는 앱이 있어 최적화하지 못함), `save-failed`(PC에 파일을 저장하지 못함. 종료 코드 1), `output-exists`(같은 이름의 결과 파일이 있음. 종료 코드 5), `file-multiple`, `stock-mismatch`, `patch-unfinished`와 `storage-locked`(`패치한 파일 가져오기`), `locked`(다른 작업이 같은 기기, EFS 프로필 캐시나 필수 프로그램을 쓰는 중. 종료 코드 1), `history-unwritable`, `engine-exit`, `confirm-needed`와 `user-action`(종료 코드 3. `실행 확인과 사용자 조작`). 패치는 `network`(`args.cause`: `dns`·`connect`·`tls`·`timeout`. `patches list`는 제한 시간을 넘겨도 이 값이다), `http`(`args.status`에 HTTP 상태 코드, 답이 GitHub의 형식이 아니면 `args.cause`에 `format`), `ratelimit`(알 수 있으면 `args.resetAt`에 풀리는 시각), `notfound`(`patches update`에서 받을 태그가 없음. 종료 코드 5), `integrity`, `cache-missing`(커밋이나 SIM 경로가 캐시에 없음), `tag-moved`를, 수동 업데이트 준비는 `plan-changed`(확인한 뒤 지울 목록이 바뀜)와 `folder-unusable`(폴더를 쓸 수 없거나 고른 정리의 조건에 맞지 않음)을 종료 코드 5로, 필수 프로그램은 `uac`, `verify`, `missing`, `inuse`를 더 쓴다. 뜻은 V01-01과 V02-01 설계서에 있다. `run unlock`, `run lock`, `run flash`와 `device reboot`은 드라이버를 연결하지 못했을 때 `uac`, `driver-failed`를, 연결을 시도하지 않은 때 `driver-missing`을 종료 코드 1로 더 쓴다(`드라이버 자동 연결`). `bootloader unlock`, `bootloader lock`과 `image flash`도 받는 모드의 기기에 드라이버가 없으면 `driver-missing`을 쓴다. 설정 변경은 `file-missing`(파일 없음), `tool-invalid`(그 도구의 파일이 아니거나 쓸 수 없는 이전 버전. newflasher는 받는 조건에 맞지 않는 zip)와 `fastboot-missing`(ADB와 같은 폴더에 `fastboot.exe`가 없음)을 종료 코드 5로 더 쓰고, 설정 파일을 쓰지 못한 때는 `save-failed`다. 모두 `args`에 키를 넣는다 |
 | `items` | 항목(파티션, 슬롯, SIM, 설치 항목, 재부팅)마다 `id`, `nameKey`, `args`, `status`(`done`·`failed`·`skipped`·`unknown`·`usercheck`), `reason`. `usercheck`는 엔진이 확인할 수 없어 사용자에게 맡기는 항목이며 종료 코드에 영향을 주지 않는다. `fastboot flashing` 뒤 적용 여부를 읽지 못한 언락·락 항목은 `unknown`, `reason`은 `unverified`이고 종료 코드는 0이다. 이미 언락된 기기의 언락 항목은 `skipped`이고 종료 코드는 0이다. EFS 업로드에서 `sims`의 `waiting`은 `skipped`로 넣고, `패치 안 함` SIM은 넣지 않는다 |
 | `cancelRequested` | 취소를 받았는지. 종료 코드와 별개다 |
 | `historyId` | 쓴 작업 기록의 id. 기록하지 않았으면 `null` |
@@ -929,7 +1028,7 @@ EfsTools는 기기 시리얼이 아니라 진단 포트로 기기와 통신한�
 | --- | --- |
 | `version` | `app`, `engine`, `cli`, `compatible`, `tools[]`, `cliPath`, `skillPath`. `tools[]`는 `id`(`adb`·`efstools`·`newflasher`·`magisk`), `path`(실제로 쓰는 경로. newflasher는 고른 zip의 경로이고 고르지 않았으면 `null`), `version`(모르면 `null`. newflasher는 zip 안 `newflasher.exe`의 SHA-256이 v58과 같을 때만 넣는다), `state`(`ok`·`missing`·`invalid`·`none`. `none`은 newflasher를 고르지 않은 것이다. 이때 `path`는 `null`이고 `reason`은 없다. 고른 zip이 없어졌으면 `missing`, 받는 조건에 맞지 않으면 `invalid`(`tool-invalid`)다), `reason`(`missing`과 `invalid`의 이유. `file-missing`·`tool-invalid`·`fastboot-missing`, 시간 안에 확인하지 못했으면 `timeout`). `compatible`은 앱과 엔진의 버전이 같은지다. 앱의 버전을 읽을 수 없으면 `app`은 `null`, `compatible`은 `false`다 |
 | `config show`, `config set` | `values[]`: `key`, `value`, `isDefault`. `config set`으로 바꾼 도구 경로는 `version`도 넣는다. `config show`는 `locks[]`(`target`(`device`·`patches`·`dependencies`), `task`, `startedAt`)도 넣는다 |
-| `devices list` | `devices[]`: `serial`, `maskedSerial`, `mode`, `state`, `modelCode`, `modelName`, `build`, `expectedPartition`(`init_boot`·`boot`. 모르면 `null`), `modelTraits`(기종에 따라 바뀌는 동작. 아래 `modelTraits의 값`). Fastboot 기기와 모델을 읽지 못한 Bootloader 기기의 `modelCode`는 `null`이다 |
+| `devices list` | `devices[]`: `serial`, `maskedSerial`, `mode`, `state`, `modelCode`, `modelName`, `build`, `expectedPartition`(`init_boot`·`boot`. 모르면 `null`), `modelTraits`(기종에 따라 바뀌는 동작. 아래 `modelTraits의 값`), `slot`(`부팅 슬롯 읽기`). Fastboot 기기와 모델을 읽지 못한 Bootloader 기기의 `modelCode`는 `null`이다 |
 | `devices info` | 위 기기 필드와 `securityPatch`, `bootloaderLocked`, `oemUnlockAllowed` |
 | `devices wait` | `device`(위 기기 필드), `otherMode`(다른 모드로 보일 때), `devices[]`(`device-multiple`일 때 고를 기기, 또는 이유에 해당하는 기기가 여러 대일 때 그 기기들). `args.state`는 `--reconnect`에서만 넣는다 |
 | `dependencies check` | `items[]`에 `kind`(`install`·`bundled`), `required`(`--for`의 단계에 필요한지. `--for`가 없으면 `null`), `state`(`installed`·`missing`·`error`), `version`, `path`, `source`(`bundle`은 앱이 넣거나 설치한 파일, `custom`은 설정에서 지정한 도구 경로), `needsAdmin`, `removable`, `unrecorded`(제거하면 이 앱 폴더에 설치 기록이 없는 드라이버도 지움), `rebootPending`을 더한다. 시작할 때 보내는 `step`의 `args`에도 `kind`를 넣는다 |
@@ -942,11 +1041,12 @@ EfsTools는 기기 시리얼이 아니라 진단 포트로 기기와 통신한�
 | `bootloader unlock`, `run unlock` | `alreadyUnlocked`(이미 언락돼 있어 언락 명령을 보내지 않았으면 `true`) |
 | `files push` | `items[]`와 `step`의 `id`는 `push`(`common.step.push`). 보낼 파일이 없으면 종료 코드 5, `file-missing`이다 |
 | `files pull` | `path`, `sha256`, `bytes`. `step`의 `id`는 `pull`(`common.step.push`). 기기에 파일이 없거나 폴더이면 종료 코드 1, `file-missing`이다 |
+| `files pull-patched` | `device`(위 기기 필드), `path`, `name`, `bytes`, `sha256`, `modifiedAt`(UTC. 형식은 이벤트의 `time`과 같다), `stockMatch`, `count`(마치지 않은 파일을 뺀 `magisk*.img`의 수. 원본이 다른 파일도 센다), `candidates[]`(`name`, `bytes`, `modifiedAt`. 최근 것부터이며 `file-multiple`일 때만 넣고 그 밖에는 빈 배열), `excluded`(원본이 달라 `candidates[]`에서 뺀 수), `isTimeReliable`(수정 시각이 기기의 시각보다 10분 넘게 뒤인 파일이 없는지. 기기의 시각을 읽지 못하면 `false`). 저장하지 않았으면 `path`부터 `stockMatch`까지 `null`이다. `device-multiple`이면 `devices wait`처럼 `devices[]`를 넣는다 |
 | `apk install` | `items[]`와 `step`의 `id`는 `--file`을 준 순서대로 `apk1`, `apk2`, …이고 `nameKey`는 `common.step.install`이다. `items[]`의 `reason`이 `command-failed`이면 `args`에 adb의 실패 코드(`INSTALL_FAILED_*`)를 넣는다. 파일이 없는 항목은 `file-missing`이고, 설정에서 고르거나 앱에 든 Magisk APK이면 `tool-missing`이다 |
 | `apk uninstall` | `items[]`와 `step`의 `id`는 `remove`(`common.step.remove`). 실패 코드(`DELETE_FAILED_*`)는 `apk install`과 같은 자리에 넣는다 |
 | `firmware inspect-folder` | `check`(`ok`·`nosin`·`readonly`·`unsafe`), `sinCount`, `modemCount`, `dspCount`, `hasTaDump` |
 | `firmware prepare-update` | `deleted[]`(`pattern`, `count`), `kept[]`(`pattern`, `count`), `deletedFiles`, `deletedDirs`, `remaining`. `kept[]`의 `pattern`은 `modem*.sin`, `dsp*.sin`, `newflasher*`이거나 이름으로 남지 않는 고른 zip의 상대 경로다. `deleted[]`에는 실행한 옵션의 패턴만 넣고 지운 파일이 없으면 `count`를 0으로 둔다. 옵션과 newflasher의 상태는 `items`이며 `step`과 같은 `id`를 쓴다. `keep-data`, `modem`, `dsp`(`common.step.prepare.delete`), `--keep-only`의 삭제 전체는 `delete`(`common.step.prepare`), newflasher는 `newflasher`(`common.step.prepare.newflasher`)다. newflasher는 zip에서 꺼내 폴더에 `newflasher.exe`로 넣는다 |
-| `image inspect` | `isBootImage`, `hasKernel`(부팅 헤더의 커널 크기가 0이 아닌지), `avbHashMatch`(AVB 바닥글에 적힌 해시와 내용이 같은지), `avbSigned`(이미지 끝 vbmeta의 서명이 그 안의 공개 키로 맞는지), `avbDigest`(해시 서술자의 기대값), `magisk`(Magisk로 패치한 흔적이 있는지), `securityPatch`와 `pathBuild`(`hasKernel`부터 일곱은 읽지 못하면 `null`), `bytes`, `sha256`. `avbHashMatch`는 해시 서술자가 하나이고 sha256일 때만 비교한다. `avbSigned`는 서명하지 않은 vbmeta(알고리즘 0)와 모르는 알고리즘도 `null`이다. 이미지 안의 키로만 확인하므로 다른 키로 다시 서명한 이미지는 가리지 못한다. `securityPatch`는 이미지의 AVB 속성에 있는 날짜(`YYYY-MM-DD`)이며 없으면 다른 값으로 대신하지 않는다. `pathBuild`는 파일 경로의 폴더 이름에서 찾은 Sony 빌드 번호다 |
+| `image inspect` | `isBootImage`, `hasKernel`(부팅 헤더의 커널 크기가 0이 아닌지), `avbHashMatch`(AVB 바닥글에 적힌 해시와 내용이 같은지), `avbSigned`(이미지 끝 vbmeta의 서명이 그 안의 공개 키로 맞는지), `avbDigest`(해시 서술자의 기대값), `magisk`(Magisk로 패치한 흔적이 있는지), `stockMatch`(`패치한 파일 가져오기`), `securityPatch`와 `pathBuild`(`hasKernel`부터 여덟은 읽지 못하면 `null`), `bytes`, `sha256`. `avbHashMatch`는 해시 서술자가 하나이고 sha256일 때만 비교한다. `avbSigned`는 서명하지 않은 vbmeta(알고리즘 0)와 모르는 알고리즘도 `null`이다. 이미지 안의 키로만 확인하므로 다른 키로 다시 서명한 이미지는 가리지 못한다. `securityPatch`는 이미지의 AVB 속성에 있는 날짜(`YYYY-MM-DD`)이며 없으면 다른 값으로 대신하지 않는다. `pathBuild`는 파일 경로의 폴더 이름에서 찾은 Sony 빌드 번호다 |
 | `apk status` | `installed`, `version` |
 | `root check` | `granted`, 거부 이유 `denial`(`no-su`·`denied`·`timeout`) |
 | `boot check` | `state`(`stock`·`modified`·`unknown`), `cause`(`부팅 이미지 확인`의 표와 `timeout`·`not-connected`. `stock`이면 `null`), `partitions`(기준과 다른 파티션. `cause`가 `digest`가 아니면 빈 배열), `left`(앞서 순정이 아니었고 아직 확인하지 못한 파티션), `unrooted`(`partition`, `at`. 없으면 `null`) |
@@ -988,6 +1088,7 @@ Xperia Ace III는 Pixel IMS를 쓰는지 알 수 없어 `null`로 둔다. 확인
 - `targets[]`는 `kind`로 구분한다. `device`는 `devices list`의 기기 필드, `partition`은 `partition`(슬롯을 붙인 이름), `efs`는 `slot`(1·2), `carrier`, `path`(`SKT/sim1/`)를 넣는다.
 - 언락, 락, 플래싱의 `plan`은 기기를 찾지 못하면 실행할 때와 같은 이유로 끝난다. `--reboot-first`가 있으면 ADB로 연결된 기기도 받는다. 락의 `plan`은 `--allow-unverified`를 받지만 순정인지 확인하지 않으므로, 이 옵션이 없어도 `boot-modified`나 `boot-unverified`로 끝나지 않는다. `run efs`, `efs upload`, `efs open-diag`의 `plan`은 기기가 없어도 계획을 돌려주며, 모델을 모르면 진단 포트 명령을 `standard`로 본다.
 - 이미지 파일이 없거나 SHA-256이 다를 때와 EFS 프로필이 캐시와 다를 때는 실행 직전의 재확인처럼 `recheck`와 `data.mismatch`로 끝난다. 부팅 이미지가 아닌 파티션이 있으면 `warnings`에 `partition-risk`를 넣는다. `partition-check`에 쓰는 기기 조회는 하지 않는다.
+- `files pull-patched`의 `plan`은 기기를 기다리거나 폴더를 읽지 않는다. `commands[]`에는 조회 명령과 `adb pull`을 넣고, `--name`이 없으면 파일 이름 자리를 `<파일 이름>`으로 적는다. `outputs[]`는 `--name`을 준 때만 넣는다.
 - `deletes[]`의 `path`는 고른 폴더 기준의 상대 경로이고 파일 다음에 폴더를 안쪽부터 넣는다. `planHash`는 `deletes`의 순서대로 `상대 경로<Tab>크기<LF>`(폴더의 크기는 `-`)를 이은 UTF-8의 SHA-256이다.
 - `folder-unusable`의 `args.cause`는 `nosin`, `readonly`, `unsafe`, `images`(`--keep-only`인데 `modem*.sin`이나 `dsp*.sin`이 없음), `tadump`(`--keep-only`인데 `tadump` 폴더가 있음), `missing`(폴더가 없음), `read`(읽지 못함)다. `history-unreadable`은 폴더를 읽지 못했으면 `args.cause`에 `folder`를 넣는다.
 
@@ -1014,6 +1115,7 @@ Xperia Ace III는 Pixel IMS를 쓰는지 알 수 없어 `null`로 둔다. 확인
 | 대기 | 제한 시간 | 정하는 인수 |
 | --- | --- | --- |
 | 기기 연결 확인 | 60초 | `devices wait --timeout` |
+| 패치한 파일을 가져올 기기의 연결 | 30초 | `files pull-patched --timeout`. 폴더를 읽고 파일을 받는 시간은 넣지 않는다 |
 | Bootloader·Fastboot 모드 연결 | 60초 | `devices wait --timeout`, `device reboot --wait`. `run unlock`, `run lock`, `run flash`에서는 고정값 |
 | 드라이버를 연결할 관리자 권한 승인 | 120초. 위의 모드 연결 시간에 넣지 않는다 | 고정값 |
 | 드라이버 연결 | 30초. 모드 연결 시간에 넣지 않는다. 연결한 뒤 남은 모드 연결 시간이 15초보다 짧으면 15초를 기다린다 | 고정값 |
@@ -1134,7 +1236,7 @@ UI에서 `다운로드 완료`, `파일 검증 완료`, `기기 적용 완료`, 
 | 기본 언락 화면은 코드를 평문으로 표시한다. 로그 마스킹 함수에는 문자열이 직접 전달되는 경로가 있어 코드를 가리지 못한다. | 언락 코드는 입력을 가리고 로그와 내보내기 대상에서 제외한다. Sony 공식 기종 선택과 초기화·백업 안내를 언락 화면에 연결한다. |
 | 명령을 한 줄 문자열로 만들어 PowerShell에 넘긴다. | 파일 이름의 공백과 따옴표에 영향받지 않게 인수 목록으로 실행한다(`외부 도구 실행`). |
 
-v0.18, v0.30, v0.32, v0.37, v0.38과 v0.45에서 정한 내용 가운데 실기기에서 확인할 것은 아래와 같다.
+v0.18, v0.30, v0.32, v0.37, v0.38, v0.45와 v0.56에서 정한 내용 가운데 실기기에서 확인할 것은 아래와 같다.
 
 | 확인할 것 | 확인하기 전의 동작 |
 | --- | --- |
@@ -1165,6 +1267,11 @@ v0.18, v0.30, v0.32, v0.37, v0.38과 v0.45에서 정한 내용 가운데 실기�
 | v58이 아닌 newflasher zip의 구조(`newflasher.exe`가 하나만 있는지, 푼 크기) | 받는 조건에 맞지 않으면 받지 않고 `newflasher.exe`가 들어 있는 zip을 고르라고 알린다 |
 | newflasher v58의 모뎀 정리용 질문과 순서 | 실제 질문을 확인하고 입력하라는 안내를 함께 보인다 |
 | newflasher v58의 첫 질문에 `Y`를 입력하면 플래시 모드 드라이버의 설치 파일이 만들어지는지, 그 위치와 설치한 뒤의 순서 | 기기를 찾지 못할 때만 이 방법을 쓰도록 안내한다 |
+| `/sdcard/Download`의 파일 이름, 크기와 수정 시각을 읽는 셸 명령이 기종과 Android 버전마다 되는지, 처음 화면 잠금을 풀기 전에 어떻게 실패하는지 | 읽지 못하면 `storage-locked`나 `command-failed`로 끝낸다. `찾아보기`로 고를 수 있다 |
+| Magisk가 패치하는 동안 0바이트 파일이 보이는지(소스로만 확인했다), 10분 기준이 알맞은지 | 마치지 않은 파일로 보고 가져오지 않는다 |
+| 패치한 이미지에 남은 원본 SHA-1이 `boot` 기종과 다른 Magisk 버전에도 있는지. 1 VIII의 `init_boot` 파일 하나로만 확인했다 | 없으면 원본을 확인할 수 없는 파일로 보고, 여러 개이면 사용자가 고른다 |
+| 다른 기종의 Bootloader와 Fastboot가 `current-slot`에 답하는지, ADB의 값과 같은지 | 답하지 않으면 `확인 불가`로 보인다 |
+| 앱을 닫을 때 ADB 서버가 끝나는지, Android Studio나 scrcpy가 연결된 서버가 남는지 | 확인할 수 없으면 남긴다 |
 | 기록 명령과 대기에 걸리는 시간 | 두 제한 시간 표의 제안값을 쓴다 |
 
 근거 파일은 기존 도구(v0.1, 저장소에 없음)의 CLI 작업 흐름, ADB·Fastboot 실행, 마스킹 구현, EFS 설정에서 확인할 수 있다. [Sony 공식 부트로더 언락 안내](https://opendevices.sony.net/aosp-on-xperia-open-devices/get-started/unlock-bootloader)
@@ -1174,4 +1281,4 @@ v0.18, v0.30, v0.32, v0.37, v0.38과 v0.45에서 정한 내용 가운데 실기�
 1. **공통 설계와 화면 설계** — 창·테마·배율·언어 기준을 먼저 확정한다. 필수 프로그램, 패치 버전 선택, 고급 모드, 진행·결과 화면을 연결해 와이어프레임으로 검토한다.
 2. **공통 작업과 CLI** — `cliInterface.py`에서 작업 로직을 추출하고 `input()` 대기를 사용자 조작 요청으로 바꾼다. 연결 점검·설치 상태·패치 버전 조회부터 CLI와 WinUI 양쪽에서 호출한다.
 3. **패치 다운로드와 실제 적용** — 확인한 커밋으로 다운로드·경로 매핑·무결성·캐시를 검증한다. 안정 릴리스와 `-LAB` 태그로 채널별 조회를 검증하고, 설치 전후 점검, 모뎀 데이터 백업과 EFS 흐름을 실기기에서 확인한다. 같은 작업을 고급 모드와 CLI에 연결한다.
-4. **GitHub 배포** — Windows 앱, CLI, 스킬을 호환 버전으로 제공한다. 패치는 배포 파일에 넣지 않고 지정 저장소에서 가져온다. `tools/release.py`는 빈 문구나 빈 외부 링크 주소가 있으면 ZIP을 만들지 않는다. `util\EfsTools\`에 .NET이 함께 들어 있고 버전이 0.14.3 이상이며 설정 파일이 `port="auto"`인지도 보고, 하나라도 다르면 실패로 한다(확인 방법은 구현 안내의 `함께 넣는 도구`). `util\`과 `필수 프로그램\`에 정한 파일만 있는지, 드라이버의 SHA-256이 목록과 같은지, `apps.*`의 값이 비어 있지 않은지도 본다. 위험을 알리는 영어·일본어 문구는 검수를 마친 뒤 배포한다. 번들로 포함할 라이브러리와 프로그램(ADB와 Fastboot, Magisk APK, 앱과 EfsTools에 함께 넣는 .NET 런타임, 고친 EfsTools)의 출처, 버전, 재배포 조건은 [배포 구성 검토](배포%20구성%20검토.md)와 고지 문서에 적었다. Qualcomm 드라이버도 고지 문서에 적었다. 자체 소스의 라이선스는 GPL-3.0이며 `LICENSE`, `NOTICE.txt`와 `THIRD-PARTY-NOTICES.txt`를 함께 넣어 포터블 ZIP으로 배포한다. README에 확인한 기기·빌드, 설치·복구 범위, CLI와 스킬 사용법을 기록한다. 기존 배포 설정 · [고친 EfsTools의 라이선스](https://github.com/hanabi-flex/EfsTools/blob/master/License.md)
+4. **GitHub 배포** — Windows 앱, CLI, 스킬을 호환 버전으로 제공한다. 패치는 배포 파일에 넣지 않고 지정 저장소에서 가져온다. `tools/release.py`는 빈 문구나 빈 외부 링크 주소가 있으면 ZIP을 만들지 않는다. `util\EfsTools\`에 .NET이 함께 들어 있고 버전이 0.14.3 이상이며 설정 파일이 `port="auto"`인지도 보고, 하나라도 다르면 실패로 한다(확인 방법은 구현 안내의 `함께 넣는 도구`). 앱 폴더의 맨 위에 정한 파일과 폴더만 있는지도 본다(`v0.56 흐름 결정`). 번역 템플릿으로 쓸 언어 파일 3개를 ZIP과 함께 만들어 릴리스에 올린다. `util\`과 `필수 프로그램\`에 정한 파일만 있는지, 드라이버의 SHA-256이 목록과 같은지, `apps.*`의 값이 비어 있지 않은지도 본다. 위험을 알리는 영어·일본어 문구는 검수를 마친 뒤 배포한다. 번들로 포함할 라이브러리와 프로그램(ADB와 Fastboot, Magisk APK, 앱과 EfsTools에 함께 넣는 .NET 런타임, 고친 EfsTools)의 출처, 버전, 재배포 조건은 [배포 구성 검토](배포%20구성%20검토.md)와 고지 문서에 적었다. Qualcomm 드라이버도 고지 문서에 적었다. 자체 소스의 라이선스는 GPL-3.0이며 `LICENSE`, `NOTICE.txt`와 `THIRD-PARTY-NOTICES.txt`를 함께 넣어 포터블 ZIP으로 배포한다. README에 확인한 기기·빌드, 설치·복구 범위, CLI와 스킬 사용법을 기록한다. 기존 배포 설정 · [고친 EfsTools의 라이선스](https://github.com/hanabi-flex/EfsTools/blob/master/License.md)

@@ -4,6 +4,25 @@
 
 Changes in each version, newest first. Versions with `-dev` in the version number are test versions released before the final version.
 
+## 1.0-dev3 - In preparation
+
+### Added
+
+- A `Copy from device` button on the screen where you select the patched file during rooting. It copies the patched `magisk*.img` file from the Download folder on the device, so you do not need to change the USB mode or copy the file yourself. If there are multiple files, it looks for the one patched from the image you converted, and asks you to choose if it cannot tell.
+- The current boot slot is shown on the Reboot screen in Advanced mode.
+- A [translation guide](docs/guide/translate.en.md) that explains how to create a translation file and show the program in another language. Korean, English and Japanese templates can be downloaded directly.
+- CLI: the `files pull-patched` command, which copies the patched file, and the boot slot in `devices list`. See the [CLI guide](docs/guide/cli.en.md) for details.
+
+### Changed
+
+- Reorganized the folder. After you extract the ZIP file, the top level contains only `SonyVoLTE.exe`, a few documents and a few folders. The other program files are in the `bin` folder. Do not extract over an earlier version. Extract to a new folder, then copy your `data` folder.
+- Blank text in a translation file you added is now shown in English instead of being left blank.
+
+### Fixed
+
+- `adb.exe` kept running after the program was closed. ADB that another program is using is not stopped.
+- Installing or removing ADB under Required programs could also stop the ADB of another program.
+
 ## [1.0-dev2](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/tag/1.0-dev2) - 2026-12-31
 
 The program works the same as 1.0-dev1.

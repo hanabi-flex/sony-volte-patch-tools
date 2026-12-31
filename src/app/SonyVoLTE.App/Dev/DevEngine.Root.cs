@@ -8,8 +8,13 @@ namespace SonyVoLTE.App.Dev;
 /// <list type="bullet">
 /// <item><c>convert=</c> sin 변환: slow, fail, copy, locked, history, crash. 언루팅도 함께 쓴다.</item>
 /// <item><c>image=</c> 이미지 검사: slow, notimage, kernel, nokernel(init_boot와 boot에 각각 맞지 않음), fail, crash.
-/// 패치한 파일은 stock, maybestock, unpatched(init_boot의 순정), 언루팅의 순정 이미지는 magisk, modified, firmware, unverified</item>
+/// 패치한 파일은 stock, maybestock, unpatched(init_boot의 순정), mismatch(다른 원본), 언루팅의 순정 이미지는 magisk, modified, firmware, unverified</item>
 /// <item><c>expected=boot</c> 연결한 기기가 보통 쓰는 파티션</item>
+/// <item>
+/// <c>fetch=</c> 기기에서 가져오기: slow(연결 확인에서 멈춤), copying(셋째 파일에서 멈춤), one, unverified, devices(기기 선택),
+/// multiple, excluded, clock(기기의 시계가 바뀜), many(파일 선택), missing, mismatch, unfinished, othermode, storage,
+/// nodevice, unauthorized, otherserial, save, tool, timeout, lost, crash
+/// </item>
 /// <item><c>push=</c> 파일 복사: slow, fail, nofile, timeout, lost, locked, history, tool, crash, unsaved</item>
 /// <item><c>apk=</c> Magisk 설치: slow, fail, downgrade, tool, timeout, lost, crash</item>
 /// <item><c>fastboot=</c> Fastboot 모드로 재부팅: slow, fail, otherserial, timeout, lost, locked, history, tool, crash</item>
@@ -41,6 +46,7 @@ internal static partial class DevEngine
             "image inspect" => InspectAsync(session),
             "devices wait" when Expected is not null && _mode == "adb" => WaitExpectedAsync(session),
             "firmware convert-sin" => ConvertAsync(session),
+            "files pull-patched" => PullPatchedAsync(session),
             "files push" when isRoot => PushAsync(session),
             "apk install" when isRoot => InstallMagiskAsync(session),
             "device reboot" when isRoot && session.Arguments.Contains("--to=fastboot") => RebootToFastbootAsync(session),
@@ -98,9 +104,10 @@ internal static partial class DevEngine
             return;
         }
 
-        // 앱이 변환한 파일만 변환 결과와 SHA-256이 같다.
-        var isStock = situation == "stock" || file.StartsWith(WorkFolder, StringComparison.Ordinal);
+        // 앱이 변환한 파일만 변환 결과와 SHA-256이 같다. 기기에서 가져온 파일도 같은 폴더에 있다.
         var name = Path.GetFileName(file);
+        var isStock = situation == "stock"
+            || (file.StartsWith(WorkFolder, StringComparison.Ordinal) && !name.StartsWith("magisk", StringComparison.Ordinal));
         var isSigned = situation != "unverified"
             && (isStock
                 || name.StartsWith("init_boot", StringComparison.Ordinal)
@@ -120,6 +127,7 @@ internal static partial class DevEngine
             avbSigned = isSigned ? true : (bool?)null,
             avbDigest = isSigned ? StockDigest : null,
             magisk = situation == "magisk",
+            stockMatch = situation == "mismatch" ? false : (bool?)null,
             securityPatch = situation switch
             {
                 "firmware" => "2026-06",
@@ -130,6 +138,130 @@ internal static partial class DevEngine
             bytes = 8388608,
             sha256 = isStock ? StockSha : PatchedSha,
         });
+    }
+
+    private static async Task PullPatchedAsync(ScriptedSession session)
+    {
+        var situation = RootSituation("fetch");
+        session.StepStart("wait", "read", "common.step.wait", new { mode = "ADB" }, HistoryOf(session));
+        if (situation == "unauthorized")
+        {
+            session.Action("usb-debugging-consent");
+        }
+
+        await DelayOrCancelAsync(session, situation == "slow" ? 60 : 1.5);
+        var device = TargetDevice("adb");
+        switch (situation)
+        {
+            case "devices":
+                session.Result(5, "device-multiple", new { devices = DeviceFields(Devices) });
+                return;
+            case "nodevice":
+                Fail("device-not-found");
+                return;
+            case "unauthorized":
+                Fail("unauthorized");
+                return;
+            case "otherserial":
+                Fail("device-other-serial");
+                return;
+            case "othermode":
+                device = TargetDevice("fastbootd");
+                Fail("device-other-mode");
+                return;
+            case "tool":
+                Fail("tool-missing");
+                return;
+        }
+
+        session.StepEnd("wait", "read");
+        session.StepStart("pull", "read", "common.step.push");
+        await DelayOrCancelAsync(session, 0.5);
+        PatchedCandidate[] files =
+        [
+            new("magisk_patched-30700_ab12C.img", new DateTime(2026, 12, 30, 14, 32, 0, DateTimeKind.Local)),
+            new("magisk_patched-30700_Xy7Qe.img", new DateTime(2026, 12, 30, 14, 5, 0, DateTimeKind.Local)),
+            new("magisk_patched-30600_k3PzT.img", new DateTime(2026, 11, 12, 21, 48, 0, DateTimeKind.Local)),
+        ];
+        switch (situation)
+        {
+            case "multiple" or "excluded" or "clock" or "many":
+                var shown = situation == "many"
+                    ? files.Concat(Enumerable.Range(1, 5).Select(number => files[2] with { Name = $"magisk_patched-30600_old{number}x.img" }))
+                    : files;
+                session.Result(5, "file-multiple", new
+                {
+                    device,
+                    candidates = shown.Select(file => file.ToFields()).ToArray(),
+                    count = situation == "excluded" ? 4 : shown.Count(),
+                    excluded = situation == "excluded" ? 1 : 0,
+                    isTimeReliable = situation != "clock",
+                });
+                return;
+            case "missing":
+                Fail("file-missing");
+                return;
+            case "mismatch":
+                Fail("stock-mismatch");
+                return;
+            case "unfinished":
+                Fail("patch-unfinished");
+                return;
+            case "storage":
+                Fail("storage-locked");
+                return;
+        }
+
+        var selected = ArgumentOf(session, "name");
+        var total = selected is null && situation is not ("one" or "unverified") ? 3 : 1;
+        for (var current = 1; current <= (situation == "copying" ? total : 1); current++)
+        {
+            session.Progress("pull", null, current, total);
+            await DelayOrCancelAsync(session, situation == "copying" && current == total ? 60 : 1.5);
+        }
+
+        switch (situation)
+        {
+            case "crash":
+                return;
+            case "save":
+                Fail("save-failed");
+                return;
+            case "timeout" or "lost":
+                Fail(ReasonOf(situation));
+                return;
+        }
+
+        var taken = files.FirstOrDefault(file => file.Name == selected) ?? files[0] with { Name = selected ?? files[0].Name };
+        session.StepEnd("pull", "read");
+        session.Result(
+            0,
+            data: new
+            {
+                device,
+                path = $@"{WorkFolder}\{taken.Name}",
+                name = taken.Name,
+                bytes = PatchedCandidate.Bytes,
+                sha256 = PatchedSha,
+                modifiedAt = taken.ModifiedAt,
+                stockMatch = selected is null && situation != "unverified" && ArgumentOf(session, "stock") is not null ? true : (bool?)null,
+                count = total,
+                excluded = 0,
+                isTimeReliable = true,
+            },
+            historyId: HistoryOf(session));
+
+        void Fail(string reason) => session.Result(1, reason, new { device }, historyId: HistoryOf(session));
+    }
+
+    /// <summary>기기의 <c>Download</c> 폴더에 있는 예시 파일.</summary>
+    private sealed record PatchedCandidate(string Name, DateTime Time)
+    {
+        public const int Bytes = 8388608;
+
+        public string ModifiedAt => Time.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
+
+        public object ToFields() => new { name = Name, bytes = Bytes, modifiedAt = ModifiedAt };
     }
 
     private static async Task WaitExpectedAsync(ScriptedSession session)

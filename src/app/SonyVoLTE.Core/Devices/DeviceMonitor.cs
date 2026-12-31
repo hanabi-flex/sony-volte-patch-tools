@@ -11,6 +11,7 @@ namespace SonyVoLTE.Core.Devices;
 public sealed partial class DeviceMonitor : ObservableObject
 {
     private static readonly EngineCommand ListCommand = EngineCommand.Query("devices list", "--timeout=10");
+    private static readonly EngineCommand ListWithoutSlotCommand = EngineCommand.Query("devices list", "--timeout=10", "--no-slot");
 
     private readonly EngineClient _engine;
     private readonly Strings _strings;
@@ -21,6 +22,9 @@ public sealed partial class DeviceMonitor : ObservableObject
     private Task _polling = Task.CompletedTask;
     private Task _querying = Task.CompletedTask;
     private string? _chosen;
+
+    // 연결된 Bootloader와 Fastboot 기기가 답한 슬롯과, 물었지만 답하지 않은 횟수.
+    private Dictionary<(string Serial, string Mode), SlotAnswer> _slots = [];
 
     /// <param name="allowed">대상으로 고를 수 있는 모드.</param>
     /// <param name="keepsTarget">
@@ -34,6 +38,7 @@ public sealed partial class DeviceMonitor : ObservableObject
         _allowed = allowed;
         _keepsTarget = keepsTarget;
         Devices = new DeviceList(allowed, strings);
+        ConnectedText = _strings.Format(ConnectedMessage());
 
         // 목록 컨트롤은 옮긴 줄의 선택을 놓치고 null을 돌려보낸다.
         Devices.Moved += (_, _) => OnPropertyChanged(nameof(TargetItem));
@@ -53,7 +58,6 @@ public sealed partial class DeviceMonitor : ObservableObject
 
     /// <summary>조회에 성공한 적이 있다.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ConnectedText))]
     public partial bool HasResult { get; private set; }
 
     /// <summary>마지막 조회가 실패한 이유. 성공했으면 null이다. 목록과 대상은 앞의 값을 유지한다.</summary>
@@ -65,7 +69,6 @@ public sealed partial class DeviceMonitor : ObservableObject
     public partial bool IsRefreshing { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ConnectedText))]
     [NotifyPropertyChangedFor(nameof(TargetItem))]
     public partial DeviceInfo? Target { get; private set; }
 
@@ -92,10 +95,24 @@ public sealed partial class DeviceMonitor : ObservableObject
         }
     }
 
-    /// <summary>연결된 기기 줄의 값(V04-01 '연결된 기기 값').</summary>
-    public string ConnectedText => _strings.Format(ConnectedMessage());
+    /// <summary>연결된 기기 줄의 값(V04-01 '연결된 기기 값'). 화면이 알림마다 낭독하므로 값이 바뀔 때만 알린다.</summary>
+    [ObservableProperty]
+    public partial string ConnectedText { get; private set; }
 
     private IEnumerable<DeviceItem> Selectable => Devices.Where(item => item.IsSelectable);
+
+    /// <summary>
+    /// 연결된 Bootloader와 Fastboot 기기의 슬롯을 모두 알거나 더 물어도 소용없으면 묻지 않는다.
+    /// 그런 기기가 없으면 새로 연결된 기기의 값을 바로 알도록 묻는다.
+    /// </summary>
+    private bool AsksSlot
+    {
+        get
+        {
+            var asked = Devices.Select(item => item.Info).Where(AnswersSlot).ToList();
+            return asked.Count == 0 || asked.Any(device => _slots.GetValueOrDefault(SlotKey(device)) is not { IsSettled: true });
+        }
+    }
 
     public void Open()
     {
@@ -114,6 +131,7 @@ public sealed partial class DeviceMonitor : ObservableObject
     public async Task RefreshAsync()
     {
         IsRefreshing = true;
+        _slots = [];
         try
         {
             await QueryAsync();
@@ -152,6 +170,8 @@ public sealed partial class DeviceMonitor : ObservableObject
         }
         else if (!_closing.IsCancellationRequested)
         {
+            // 작업하는 동안 기기가 재부팅했을 수 있다.
+            _slots = [];
             _ = QueryAsync();
         }
     }
@@ -177,7 +197,8 @@ public sealed partial class DeviceMonitor : ObservableObject
         _query?.Cancel();
         using var query = CancellationTokenSource.CreateLinkedTokenSource(_closing.Token);
         _query = query;
-        var result = await _engine.QueryAsync(ListCommand, query.Token);
+        var asksSlot = AsksSlot;
+        var result = await _engine.QueryAsync(asksSlot ? ListCommand : ListWithoutSlotCommand, query.Token);
         if (_query == query)
         {
             _query = null;
@@ -191,7 +212,7 @@ public sealed partial class DeviceMonitor : ObservableObject
 
         if (result.IsDone)
         {
-            Devices.Show(DeviceInfo.ListFromJson(result.Data));
+            Devices.Show(KeepSlots(DeviceInfo.ListFromJson(result.Data), asksSlot));
             HasResult = true;
             Failure = null;
             UpdateTarget();
@@ -202,6 +223,22 @@ public sealed partial class DeviceMonitor : ObservableObject
         }
 
         Updated?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>연결된 기기의 슬롯만 기억하고, 묻지 않았거나 답하지 않은 조회에는 앞서 받은 값을 넣는다.</summary>
+    private IReadOnlyList<DeviceInfo> KeepSlots(IReadOnlyList<DeviceInfo> devices, bool wasAsked)
+    {
+        var before = _slots;
+        _slots = [];
+        foreach (var device in devices.Where(AnswersSlot))
+        {
+            var (slot, misses) = before.GetValueOrDefault(SlotKey(device)) ?? new SlotAnswer(null, 0);
+            _slots.TryAdd(
+                SlotKey(device),
+                new SlotAnswer(device.Slot ?? slot, wasAsked && device.Slot is null ? misses + 1 : misses));
+        }
+
+        return [.. devices.Select(device => _slots.TryGetValue(SlotKey(device), out var answer) ? device with { Slot = answer.Slot } : device)];
     }
 
     private void UpdateTarget()
@@ -220,7 +257,7 @@ public sealed partial class DeviceMonitor : ObservableObject
             : null;
         Target = item?.Info;
         OnPropertyChanged(nameof(TargetItem));
-        OnPropertyChanged(nameof(ConnectedText));
+        ConnectedText = _strings.Format(ConnectedMessage());
         foreach (var row in Devices)
         {
             row.IsSelected = row == item;
@@ -255,13 +292,27 @@ public sealed partial class DeviceMonitor : ObservableObject
         };
     }
 
+    /// <summary>엔진이 슬롯을 묻는 기기. 드라이버가 없는 기기에는 묻지 않으므로 답하지 않은 것으로 보지 않는다.</summary>
+    private static bool AnswersSlot(DeviceInfo device) =>
+        device.State == DeviceInfo.Ready && device.IsIn(DeviceModes.Bootloader | DeviceModes.Fastboot);
+
+    private static (string Serial, string Mode) SlotKey(DeviceInfo device) => (device.Serial, device.Mode);
+
     private static object ModelOf(DeviceInfo device) =>
         device.ModelName ?? device.ModelCode ?? (object)new Message("common.device.model.unknown");
 
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
         Devices.Refresh();
-        OnPropertyChanged(nameof(ConnectedText));
+        ConnectedText = _strings.Format(ConnectedMessage());
+    }
+
+    /// <param name="Slot">마지막으로 답한 슬롯. 답한 적이 없으면 null이다.</param>
+    /// <param name="Misses">물었지만 답하지 않은 횟수.</param>
+    private sealed record SlotAnswer(string? Slot, int Misses)
+    {
+        /// <summary>더 묻지 않는다. 한 번은 다른 기기를 묻느라 시간이 모자랐을 수 있어 두 번까지 묻는다.</summary>
+        public bool IsSettled => Slot is not null || Misses >= 2;
     }
 
     private sealed class Watched(DeviceMonitor monitor, DeviceInfo device) : IConfirmTarget

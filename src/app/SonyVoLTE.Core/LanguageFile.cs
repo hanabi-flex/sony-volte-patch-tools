@@ -31,8 +31,8 @@ public sealed partial record LanguageFile(string Locale, string DisplayName, IRe
             var strings = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var entry in root.GetProperty("strings").EnumerateObject())
             {
-                // 문자열이 아닌 값은 빠진 키로 보고 en-US로 표시한다.
-                if (entry.Value.ValueKind == JsonValueKind.String)
+                // 문자열이 아니거나 빈 값은 빠진 키로 보고 en-US로 표시한다.
+                if (entry.Value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(entry.Value.GetString()))
                 {
                     strings[entry.Name] = entry.Value.GetString()!;
                 }

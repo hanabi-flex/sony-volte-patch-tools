@@ -13,6 +13,8 @@ def list_devices(context: Context) -> Outcome:
     scanner = DeviceScanner(context)
     scanner.require_fastboot()
     found = [scanner.describe(device) for device in scanner.scan()]
+    if "--no-slot" not in context.options:
+        found = scanner.read_slots(found)
     context.log_detail["devices"] = len(found)
     return Outcome(data={"devices": [device.fields() for device in found]})
 

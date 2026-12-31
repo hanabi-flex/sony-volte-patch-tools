@@ -3,22 +3,27 @@
 import json
 import re
 import shlex
+import shutil
+import tempfile
 import unittest
+from pathlib import Path
 from urllib.parse import unquote
 
 from support import REPOSITORY
 
 from sonyvolte.cli import COMMANDS
 from sonyvolte.commandline import Parsed, parse
+from sonyvolte.language import LanguageCatalog
 
-NAMES = ["README", "docs/guide/usage", "docs/guide/cli", "docs/guide/skill"]
+NAMES = ["README", "docs/guide/usage", "docs/guide/cli", "docs/guide/skill", "docs/guide/translate"]
 SUFFIXES = {"ko": ".md", "en": ".en.md", "ja": ".ja.md"}
 # 읽는 사람이 바꿔 넣는 말. 언어의 순서는 SUFFIXES와 같다.
 PLACEHOLDERS = [
     (("기록ID", "HISTORY_ID", "履歴ID"), "20261226T000000Z-0a1b2c"),
     (("커밋", "COMMIT", "コミット"), "0" * 40),
 ]
-SITE = "https://github.com/hanabi-flex/sony-volte-patch-tools/blob/main/"
+PROJECT = "https://github.com/hanabi-flex/sony-volte-patch-tools/"
+SITE = f"{PROJECT}blob/main/"
 
 
 def read(name: str) -> str:
@@ -88,6 +93,43 @@ class GuidesTest(unittest.TestCase):
                     continue
                 other = re.search(r"\.(en|ja)\.md$", link)
                 self.assertEqual(other[1] if other else "ko", language, link)
+
+    def test_translation_templates(self):
+        """템플릿은 이 버전의 릴리스에 올린 파일을 받는다."""
+        version = re.search(r"<Version>(.+)</Version>", read("src/app/Directory.Build.props"))[1]
+        expected = [f"{PROJECT}releases/download/{version}/{name}.json" for name in ("ko-KR", "en-US", "ja-JP")]
+        for suffix in SUFFIXES.values():
+            with self.subTest(suffix):
+                text = read(f"docs/guide/translate{suffix}")
+                links = re.findall(r"\]\((https://[^)]+/releases/download/[^)]+)\)", text)
+                self.assertEqual(links, expected)
+
+    def test_translation_example(self):
+        """번역 파일의 예를 엔진이 읽고, 예에 나온 문구가 프로그램에 있다."""
+        english = json.loads(read("src/lang/en-US.json"))["strings"]
+        for suffix in SUFFIXES.values():
+            with self.subTest(suffix):
+                (example,) = re.findall(r"```json\n(.*?)```", read(f"docs/guide/translate{suffix}"), re.DOTALL)
+                folder = Path(tempfile.mkdtemp(prefix="sonyvolte-guide-"))
+                self.addCleanup(shutil.rmtree, folder)
+                (folder / "fr-FR.json").write_text(example, encoding="utf-8")
+                strings = LanguageCatalog(folder).strings("fr-FR")
+                self.assertTrue(strings)
+                self.assertLessEqual(strings.keys(), english.keys())
+
+    def test_button_names(self):
+        """새로 안내한 버튼과 항목은 그 언어의 화면에 나오는 이름으로 적는다."""
+        locales = {"ko": "ko-KR", "en": "en-US", "ja": "ja-JP"}
+        keys = [
+            *("root.fetch.button", "root.fetch.select.ok", "root.fetch.unverified.title", "common.button.browse"),
+            *("common.device.slot.label", "adv.list.reboot"),
+        ]
+        for language, suffix in SUFFIXES.items():
+            text = read(f"docs/guide/usage{suffix}")
+            strings = json.loads(read(f"src/lang/{locales[language]}.json"))["strings"]
+            for key in keys:
+                with self.subTest(suffix, key=key):
+                    self.assertIn(f"**{strings[key]}**", text)
 
     def test_urls_of_the_app(self):
         settings = json.loads(read("src/defaults.json"))

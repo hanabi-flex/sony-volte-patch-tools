@@ -181,6 +181,7 @@
                                         <TextBlock
                                             x:Name="ExtraValue"
                                             Grid.Column="2"
+                                            AutomationProperties.LiveSetting="Polite"
                                             Style="{StaticResource BodyTextStyle}"
                                             Text="{x:Bind ViewModel.ExtraText, Mode=OneWay}" />
                                     </Grid>

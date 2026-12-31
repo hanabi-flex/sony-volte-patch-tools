@@ -18,7 +18,7 @@ body:
     attributes:
       label: "Program version"
       description: "You can find it in Settings under Version information. If the program does not start, check the name of the zip file you downloaded."
-      placeholder: "1.0-dev2"
+      placeholder: "1.0-dev3"
     validations:
       required: true
   - type: dropdown

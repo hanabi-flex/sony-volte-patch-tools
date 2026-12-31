@@ -1,9 +1,10 @@
+import time
 import unittest
 from unittest import mock
 
 from support import GETPROP, OTHER_SERIAL, SERIAL, EngineTest, adb_devices, failed
 
-from sonyvolte import connection, models, winapi
+from sonyvolte import connection, control, devices, models, usbdriver, winapi
 from sonyvolte.devices import parse_adb_devices, parse_fastboot_devices
 from sonyvolte.process import Completed, ToolTimeout
 
@@ -29,6 +30,7 @@ class DeviceTest(EngineTest):
     def fastboot(self, serial, answer):
         self.tools.answers["fastboot devices"] = f"{serial}\t fastboot\n"
         self.tools.answers[f"fastboot -s {serial} getvar is-userspace"] = answer
+        self.tools.answers.setdefault(f"fastboot -s {serial} getvar current-slot", failed())
 
 
 class ListTest(DeviceTest):
@@ -56,6 +58,7 @@ class ListTest(DeviceTest):
                 "build": "69.1.A.2.78",
                 "expectedPartition": "init_boot",
                 "modelTraits": [],
+                "slot": None,
             },
         )
         self.assertIsNone(found[1]["modelCode"])
@@ -161,6 +164,113 @@ class ListTest(DeviceTest):
         self.assertEqual(
             parse_fastboot_devices("AAAA\tfastboot\nBBBB\t fastbootd\n\n"), [("AAAA", None), ("BBBB", "fastbootd")]
         )
+
+
+class SlotTest(DeviceTest):
+    """gui-planning '부팅 슬롯 읽기'."""
+
+    QUERY = f"fastboot -s {SERIAL} getvar current-slot"
+    PRODUCT = f"fastboot -s {SERIAL} getvar product"
+    OTHER_QUERY = f"fastboot -s {OTHER_SERIAL} getvar current-slot"
+
+    def slots(self, *options):
+        result = self.run_json("devices", "list", *options)
+        self.assertEqual(result["exitCode"], 0)
+        return [device["slot"] for device in result["data"]["devices"]]
+
+    def connect_two(self):
+        self.tools.answers["fastboot devices"] = f"{SERIAL}\t fastboot\n{OTHER_SERIAL}\t fastboot\n"
+        for serial in (SERIAL, OTHER_SERIAL):
+            self.tools.answers[f"fastboot -s {serial} getvar is-userspace"] = "is-userspace: no\n"
+
+    def test_android(self):
+        """이미 읽은 속성에서 얻고 명령을 더 보내지 않는다."""
+        self.connect([ON])
+        for value, expected in (("_a", "a"), ("_b", "b"), ("", None), ("a", None), ("_c", None), ("_a_b", None)):
+            with self.subTest(value):
+                self.tools.answers[f"adb -s {SERIAL} shell getprop"] = f"{GETPROP}[ro.boot.slot_suffix]: [{value}]\n"
+                self.tools.calls.clear()
+                self.assertEqual(self.slots(), [expected])
+                asked = [call for call in self.tools.calls if "shell" in call or "getvar" in call]
+                self.assertEqual(asked, [f"adb -s {SERIAL} shell getprop"])
+                # 기기 필드를 돌려주는 다른 명령도 같다.
+                self.assertEqual(self.run_json("devices", "info")["data"]["slot"], expected)
+                self.assertEqual(self.run_json("devices", "wait")["data"]["device"]["slot"], expected)
+
+    def test_fastboot(self):
+        for userspace in ("no", "yes"):
+            self.fastboot(SERIAL, Completed(0, "", f"is-userspace: {userspace}\n"))
+            for answer, expected in (
+                (Completed(0, "", "current-slot: a\nFinished. Total time: 0.001s\n"), "a"),
+                (Completed(0, "", "current-slot: _b\r\nFinished.\r\n"), "b"),
+                (Completed(0, "", "(bootloader) current-slot: b\n"), "b"),
+                (Completed(0, "", "current-slot: \n"), None),
+                (Completed(0, "", "current-slot: c\n"), None),
+                (failed("getvar:current-slot FAILED (remote: 'unknown variable')"), None),
+                (ToolTimeout(), None),
+            ):
+                with self.subTest(userspace, answer=answer):
+                    self.tools.answers[self.QUERY] = answer
+                    self.assertEqual(self.slots(), [expected])
+        self.tools.calls.clear()
+        self.assertEqual(self.slots("--no-slot"), [None])
+        # 다른 명령은 묻지 않는다.
+        self.assertEqual(self.run_json("devices", "wait", "--mode=fastbootd")["data"]["device"]["slot"], None)
+        self.assertNotIn(self.QUERY, self.tools.calls)
+        self.assertFalse([call for call in self.tools.calls if "getvar all" in call or "set_active" in call])
+
+    def test_devices_that_are_not_asked(self):
+        """모드나 모델을 묻는 데 답하지 않은 기기와 드라이버가 없는 기기."""
+        no = Completed(0, "", "is-userspace: no\n")
+        self.tools.answers[self.QUERY] = AssertionError("묻지 않는다")
+        for userspace, product in (
+            (ToolTimeout(), "product: XQ-EC72\n"),
+            (no, ToolTimeout()),
+            (no, failed("FAILED (Status read failed (Too many links))")),
+        ):
+            with self.subTest(userspace=userspace, product=product):
+                self.fastboot(SERIAL, userspace)
+                self.tools.answers[self.PRODUCT] = product
+                self.assertEqual(self.slots(), [None])
+        self.tools.answers["fastboot devices"] = ""
+        self.driverless = [usbdriver.UsbDevice(SERIAL, "bootloader", usbdriver.NO_DRIVER)]
+        self.assertEqual(self.slots(), [None])
+        self.driverless = []
+        for state in ("unauthorized", "offline", "recovery"):
+            self.connect([(SERIAL, state)])
+            self.assertEqual(self.slots(), [None])
+        self.assertNotIn(self.QUERY, self.tools.calls)
+
+    def test_the_time_is_shared(self):
+        """모든 기기를 합쳐 정한 시간까지만 묻는다."""
+        self.connect_two()
+        self.tools.answers[self.QUERY] = lambda: time.sleep(0.05) or "current-slot: a\n"
+        self.tools.answers[self.OTHER_QUERY] = "current-slot: b\n"
+        self.assertEqual(self.slots(), ["a", "b"])
+        self.tools.calls.clear()
+        with mock.patch.object(devices, "_SLOT_TIMEOUT", 0.03):
+            self.assertEqual(self.slots(), ["a", None])
+        self.assertNotIn(self.OTHER_QUERY, self.tools.calls)
+        limits, run = [], self.tools.run
+
+        def watch(executable, arguments, timeout):
+            if arguments[-1] == "current-slot":
+                limits.append(timeout)
+            return run(executable, arguments, timeout)
+
+        with mock.patch.object(self.tools, "run", watch):
+            self.slots()
+        self.assertLessEqual(limits[0], 2.0)
+        self.assertLess(limits[1], limits[0] - 0.04)
+
+    def test_not_enough_time_left(self):
+        self.connect_two()
+        self.assertEqual(self.slots("--timeout=1.9"), [None, None])
+        self.assertNotIn(self.QUERY, self.tools.calls)
+        # 묻는 동안 명령의 제한 시간이 지나도 읽은 목록을 돌려준다.
+        self.tools.answers[self.QUERY] = control.TimedOut()
+        self.tools.answers[self.OTHER_QUERY] = "current-slot: b\n"
+        self.assertEqual(self.slots(), [None, "b"])
 
 
 class InfoTest(DeviceTest):

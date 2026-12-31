@@ -28,7 +28,7 @@ You can also run the same tasks with commands (CLI), or have an AI agent do them
 ## Supported environments
 
 - **PC**: Windows 10 (22H2) or Windows 11 with an Intel or AMD processor. ARM PCs are not supported.
-- **Languages**: Korean, English and Japanese
+- **Languages**: Korean, English and Japanese. You can add a [translation file](docs/guide/translate.en.md) to use another language.
 - **Models**: Sony Xperia models whose bootloader can be unlocked. Some models require additional steps, so check [Differences by model](docs/guide/usage.en.md#differences-by-model) first.
 
 So far, we have verified the process only on the Xperia 1 VIII: rooting, EFS patching, unrooting and then VoLTE calls on both SIMs. **We have not yet verified unlocking or locking the bootloader with this program on a real device of any model.** For other models, the program follows methods known in the community, and verification is still in progress.
@@ -42,6 +42,7 @@ So far, we have verified the process only on the Xperia 1 VIII: rooting, EFS pat
 - [Asking for help](docs/guide/usage.en.md#asking-for-help): where to ask and which file to attach
 - [CLI user guide](docs/guide/cli.en.md)
 - [Skill user guide](docs/guide/skill.en.md)
+- [Creating a translation file](docs/guide/translate.en.md): how to use another language, and translation templates
 
 ## Building
 

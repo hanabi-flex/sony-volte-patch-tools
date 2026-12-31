@@ -21,11 +21,11 @@
         <Grid
             x:Name="PathRow"
             Background="Transparent"
-            ColumnSpacing="8"
             DragOver="OnDragOver"
             Drop="OnDrop">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBox
@@ -36,10 +36,22 @@
                 Text="{x:Bind Path, Mode=OneWay}"
                 TextChanged="OnPathChanged" />
             <Button
-                x:Name="BrowseButton"
+                x:Name="ActionButton"
                 Grid.Column="1"
+                MinHeight="32"
+                Margin="8,0,0,0"
+                Padding="12,4"
+                VerticalAlignment="Top"
+                AutomationProperties.Name="{x:Bind ButtonName(ActionText, Label), Mode=OneWay}"
+                Command="{x:Bind ActionCommand, Mode=OneWay}"
+                Content="{x:Bind ActionText, Mode=OneWay}"
+                Visibility="{x:Bind ShowIf(ActionCommand), Mode=OneWay}" />
+            <Button
+                x:Name="BrowseButton"
+                Grid.Column="2"
                 MinWidth="88"
                 MinHeight="32"
+                Margin="8,0,0,0"
                 Padding="8,4"
                 VerticalAlignment="Top"
                 AutomationProperties.Name="{x:Bind BrowseName(Strings.Locale, Label), Mode=OneWay}"

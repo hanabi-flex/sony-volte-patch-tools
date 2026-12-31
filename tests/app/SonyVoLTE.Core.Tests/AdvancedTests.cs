@@ -209,6 +209,60 @@ public sealed class AdvancedTests
     }
 
     [ScreenTestMethod]
+    [DataRow("adb", "a", "A")]
+    [DataRow("adb", "b", "B")]
+    [DataRow("adb", null, "확인 불가")]
+    [DataRow("bootloader", "b", "B")]
+    [DataRow("fastbootd", null, "확인 불가")]
+    public async Task Reboot_shows_the_boot_slot_of_the_target(string mode, string? slot, string shown)
+    {
+        _shell.Show(SlotDevice(mode, slot));
+        await _shell.OpenAsync("V04-01-005");
+
+        Assert.AreEqual("부팅 슬롯", Page.ExtraLabel);
+        Assert.AreEqual(shown, Page.ExtraText);
+        Assert.IsTrue(Page.RunCommand.CanExecute(null));
+        Assert.AreEqual(mode == "adb" ? "adb reboot" : "fastboot reboot", Page.Reboot.CommandText);
+
+        await Page.SelectFeatureCommand.ExecuteAsync(Page.Volte);
+        Assert.IsEmpty(Page.ExtraLabel);
+    }
+
+    [ScreenTestMethod]
+    public async Task Boot_slot_follows_the_device_and_is_hidden_without_a_target()
+    {
+        _shell.Show(SlotDevice("adb", "a"));
+        await _shell.OpenAsync("V04-01-005");
+        List<string?> changes = [];
+        Page.PropertyChanged += (_, e) => changes.Add(e.PropertyName);
+
+        _shell.Show(SlotDevice("bootloader", "b"));
+        await Page.Monitor.RefreshAsync();
+        Assert.AreEqual("B", Page.ExtraText);
+        Assert.Contains(nameof(Page.ExtraText), changes);
+        Assert.Contains(nameof(Page.ExtraLabel), changes);
+
+        foreach (var devices in new object[][]
+        {
+            [],
+            [SlotDevice("adb", null, state: "unauthorized")],
+            [SlotDevice("adb", null, state: "offline")],
+            [SlotDevice("recovery", "a")],
+            [SlotDevice("bootloader", null, state: "no-driver")],
+            [SlotDevice("adb", "a", "SERIAL-A"), SlotDevice("adb", "b", "SERIAL-B")],
+        })
+        {
+            _shell.Show(devices);
+            await Page.Monitor.RefreshAsync();
+            Assert.IsEmpty(Page.ExtraLabel);
+            Assert.IsEmpty(Page.ExtraText);
+        }
+
+        Page.Monitor.Choose("SERIAL-B");
+        Assert.AreEqual("B", Page.ExtraText);
+    }
+
+    [ScreenTestMethod]
     [DataRow("", false, false)]
     [DataRow("edl", true, false)]
     [DataRow("EDL", false, true)]
@@ -1561,6 +1615,9 @@ public sealed class AdvancedTests
     private bool IsRunText(string key) => Matches(key, Page.RunText);
 
     private void AssertRunText(string key) => Assert.IsTrue(IsRunText(key), $"{key}: {Page.RunText}");
+
+    private static object SlotDevice(string mode, string? slot, string serial = AdvancedFixture.Serial, string state = "device") =>
+        new { serial, maskedSerial = "QV71••••A2", mode, state, slot };
 
     /// <summary>플래싱을 뺀 기능의 입력을 실행할 수 있게 채운다.</summary>
     private void FillInputs()

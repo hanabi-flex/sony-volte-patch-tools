@@ -73,7 +73,7 @@ sonyvolte plan device reboot --to bootloader
 | `--json` | 결과를 JSON 한 줄로 출력 |
 | `--events` | 진행 상황과 결과를 JSON Lines로 출력 |
 | `--timeout 초` | 제한 시간 지정. `0`은 제한 없음. `run`으로 시작하는 명령어에는 사용할 수 없음 |
-| `--lang 언어` | 출력 언어 지정. `ko-KR`, `en-US`, `ja-JP` |
+| `--lang 언어` | 출력 언어 지정. `ko-KR`, `en-US`, `ja-JP`나 [추가한 번역 파일](translate.md)의 언어 코드 |
 | `--yes` | 실행 여부를 묻는 명령어를 묻지 않고 바로 실행. 계획을 먼저 확인한 경우에만 사용 |
 
 실행 여부를 묻는 명령어에 `--yes` 없이 `--json`이나 `--events`를 사용하면 묻지도 실행하지도 않고 종료 코드 3으로 끝납니다. 계획을 확인한 후 `--yes`를 붙여 다시 실행하세요.
@@ -111,6 +111,30 @@ PowerShell에서는 명령어를 실행한 직후 `$LASTEXITCODE`로 확인할 �
 파일 경로는 예시이므로 실제 경로로 바꿔 입력하세요. 나머지 명령어는 `sonyvolte --help`에서 확인할 수 있습니다.
 
 부트로더 언락은 CLI에서 언락 코드를 정해진 JSON 형식으로 넣어야 합니다. 언락과 락은 프로그램에서 진행하는 것을 권장합니다.
+
+`sonyvolte devices list --json`의 `slot`은 기기의 부팅 슬롯(`a` 또는 `b`)이며, 읽지 못하면 `null`입니다. `--no-slot`을 붙이면 Bootloader나 Fastboot 모드의 기기에서 슬롯을 읽지 않습니다. 슬롯을 바꾸는 명령어는 없습니다.
+
+### Magisk로 패치한 파일 가져오기
+
+Xperia의 Magisk 앱에서 이미지를 패치한 후 실행합니다. Xperia의 `Download` 폴더에서 `magisk*.img` 파일을 찾아 `--to`에 지정한 폴더에 저장합니다. `--stock`에는 패치하기 전의 순정 이미지를 지정하세요.
+
+```powershell
+sonyvolte files pull-patched --stock "D:\FW\init_boot.img" --to "D:\FW"
+```
+
+- USB 연결 모드는 바꾸지 않아도 되며, Xperia에 있는 파일은 지우지 않습니다. PC의 폴더에 같은 이름의 파일이 있으면 묻지 않고 덮어씁니다.
+- 파일이 여러 개이면 `--stock`에 지정한 이미지를 패치한 파일 가운데 가장 최근 파일을 가져옵니다. 모두 다른 이미지를 패치한 파일이면 가져오지 않습니다. 어느 이미지를 패치했는지 확인할 수 없는 파일이 하나뿐이면 그 파일을 가져옵니다.
+- 어느 파일인지 정할 수 없으면 저장하지 않고 파일 목록을 보여 준 후 종료 코드 5로 끝납니다. 목록에서 Xperia의 현재 펌웨어 버전에 맞게 패치한 파일을 `--name`으로 지정하세요.
+
+  ```powershell
+  sonyvolte files pull-patched --name "magisk_patched-30700_ab12C.img" --to "D:\FW"
+  ```
+
+`--stock`과 `--json`을 함께 사용하면 결과의 `stockMatch`로 그 이미지를 패치한 파일인지 알 수 있습니다. `true`이면 그 이미지를, `false`이면 다른 이미지를 패치한 파일입니다. `null`이면 확인하지 못한 것이므로 플래싱하기 전에 파일이 맞는지 직접 확인하세요. PC에 있는 파일은 아래 명령어로 확인할 수 있습니다.
+
+```powershell
+sonyvolte image inspect --file "D:\FW\magisk_patched-30700_ab12C.img" --stock "D:\FW\init_boot.img" --json
+```
 
 ## EFS 업로드와 VoLTE 활성화
 

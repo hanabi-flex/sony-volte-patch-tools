@@ -16,8 +16,8 @@ public partial class App : Application
     {
         InitializeComponent();
 
-        // 앱 폴더는 실행 파일이 있는 폴더다(gui-planning '앱 데이터 위치').
-        var appFolder = AppContext.BaseDirectory;
+        // 앱 폴더는 실행 파일이 있는 폴더다(gui-planning '앱 데이터 위치'). 배포한 앱의 BaseDirectory는 그 안의 bin이다.
+        var appFolder = Path.GetDirectoryName(Environment.ProcessPath)!;
         var settings = AppSettings.Load(appFolder);
         Strings = new Strings(
             LanguageCatalog.Load(Path.Combine(appFolder, "lang")),
@@ -26,6 +26,7 @@ public partial class App : Application
         var launcher = FindEngine(appFolder);
         _ = (launcher as EngineLauncher)?.DeleteLeftoverWork();
         Engine = new EngineClient(launcher);
+        AdbServer = (launcher as EngineLauncher)?.CreateAdbServer();
         Settings = new SettingsStore(settings, Engine);
         Dialogs = new DialogService(Engine, Strings);
         Profile = new ProfileCardViewModel(Engine, Settings, Strings, Dialogs.SelectLabTagAsync);
@@ -60,6 +61,9 @@ public partial class App : Application
     public Strings Strings { get; }
 
     public EngineClient Engine { get; }
+
+    /// <summary>시험용 엔진을 쓰면 null이다.</summary>
+    public AdbServer? AdbServer { get; }
 
     public SettingsStore Settings { get; }
 

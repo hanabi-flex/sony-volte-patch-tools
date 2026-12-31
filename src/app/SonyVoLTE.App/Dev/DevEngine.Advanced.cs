@@ -1,3 +1,4 @@
+using System.Text.Json;
 using SonyVoLTE.Core;
 using SonyVoLTE.Core.Engine;
 
@@ -7,6 +8,7 @@ namespace SonyVoLTE.App.Dev;
 /// 고급 모드의 대본. <c>page=advanced</c>일 때만 쓰며 상황은 실행 인수로 고른다.
 /// <list type="bullet">
 /// <item><c>device=adb|bootloader|fastboot|recovery|many|none|unauthorized|error|timeout</c> 연결된 기기. 없으면 플래싱은 <c>fastboot</c>, 나머지는 <c>adb</c>. <c>driver=</c>가 있으면 Bootloader와 Fastboot의 기기에 드라이버가 없다.</item>
+/// <item><c>slot=a|b|none</c> 그 기기의 부팅 슬롯. 없으면 <c>a</c>, <c>none</c>은 읽지 못함.</item>
 /// <item><c>run=ok|slow|root|port|guide|multiple|diagopen|command|partial|partition|wait|reject|unverified|unlocked|lost|timeout|recheck|file|locked|history|tool|crash|unsaved|backup|backup-lost|diagreset|reboot|exists|bootmodified</c> 실행이 끝나는 모양.</item>
 /// <item><c>missing=adb,driver,efstools</c> 없는 필수 프로그램, <c>restart=driver</c>는 PC를 다시 시작해야 끝나는 필수 프로그램.</item>
 /// <item><c>plan=fail</c>은 <c>plan</c> 실패, <c>boot=</c>, <c>left=</c>, <c>unrooted=</c>는 락할 때의 부팅 이미지 확인(언루팅·락의 대본과 같은 값), <c>exists=yes</c>는 변환할 이름의 파일이 있음.</item>
@@ -21,6 +23,7 @@ internal static partial class DevEngine
     private static readonly string[] AdvancedRestart = DevOptions.Read("restart")?.Split(',') ?? [];
     private static readonly string AdvancedDevice =
         DevOptions.Read("device") ?? (DevOptions.Read("open") == "V04-01-007" ? "fastboot" : "adb");
+    private static readonly string AdvancedSlot = DevOptions.Read("slot") ?? "a";
 
     private static double AdvancedPace => AdvancedRun == "slow" ? 6 : 1;
 
@@ -67,6 +70,9 @@ internal static partial class DevEngine
             "recovery" => "recovery",
             _ => "adb",
         }, hasDriver ? "device" : "no-driver", hasDriver ? TargetModel : null);
+        var isAsked = AdvancedDevice is not ("bootloader" or "fastboot") || hasDriver && !session.Arguments.Contains("--no-slot");
+        var fields = JsonSerializer.SerializeToNode(target)!;
+        fields["slot"] = isAsked && AdvancedSlot != "none" ? AdvancedSlot : null;
         var waiting = Device("HQ63TEST00K9", "HQ63••••K9", "adb", "unauthorized", null);
         session.Result(0, data: new
         {
@@ -75,7 +81,7 @@ internal static partial class DevEngine
                 "none" => [],
                 "unauthorized" => [waiting],
                 "many" => DeviceFields("six"),
-                _ => new[] { target, waiting },
+                _ => [fields, waiting],
             },
         });
     }

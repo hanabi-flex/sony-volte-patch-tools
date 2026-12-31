@@ -7,7 +7,8 @@ namespace SonyVoLTE.Core.Devices;
 /// <summary>대상 기기 선택(<c>V08-01-009</c>). 열려 있는 동안 2초마다 목록을 다시 조회한다.</summary>
 public sealed partial class DeviceSelectDialogViewModel : ObservableObject
 {
-    private static readonly EngineCommand ListCommand = EngineCommand.Query("devices list", "--timeout=10");
+    // 부팅 슬롯은 보이지 않으므로 묻지 않는다.
+    private static readonly EngineCommand ListCommand = EngineCommand.Query("devices list", "--timeout=10", "--no-slot");
 
     private readonly EngineClient _engine;
     private readonly Strings _strings;

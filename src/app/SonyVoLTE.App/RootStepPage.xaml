@@ -251,6 +251,8 @@
                     <controls:FilePickerRow
                         x:Name="PatchedPicker"
                         Margin="0,4,0,0"
+                        ActionCommand="{x:Bind ViewModel.FetchPatchedCommand}"
+                        ActionText="{x:Bind Strings.Get('root.fetch.button'), Mode=OneWay}"
                         BrowseCommand="{x:Bind ViewModel.BrowsePatchedCommand}"
                         CheckState="{x:Bind ViewModel.PatchedCheck, Mode=OneWay}"
                         CheckText="{x:Bind ViewModel.PatchedCheckText, Mode=OneWay}"
@@ -268,6 +270,7 @@
                     Grid.Row="1"
                     MinHeight="98"
                     Margin="0,12,0,0"
+                    AnnouncesChanges="{x:Bind ViewModel.AnnouncesCard, Mode=OneWay}"
                     Body="{x:Bind ViewModel.Card.Body, Mode=OneWay}"
                     Caution="{x:Bind ViewModel.Card.Caution, Mode=OneWay}"
                     Kind="{x:Bind ViewModel.Card.Kind, Mode=OneWay}"
@@ -381,6 +384,21 @@
                 <VisualState x:Name="S025">
                     <VisualState.Setters>
                         <Setter Target="RunView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S026">
+                    <VisualState.Setters>
+                        <Setter Target="PatchedView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S028">
+                    <VisualState.Setters>
+                        <Setter Target="PatchedView.Visibility" Value="Visible" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="S029">
+                    <VisualState.Setters>
+                        <Setter Target="PatchedView.Visibility" Value="Visible" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
