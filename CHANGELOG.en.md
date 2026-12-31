@@ -4,7 +4,7 @@
 
 Changes in each version, newest first. Versions with `-dev` in the version number are test versions released before the final version.
 
-## 1.0-dev3 - In preparation
+## [1.0-dev3](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/tag/1.0-dev3) - 2026-12-31
 
 ### Added
 
