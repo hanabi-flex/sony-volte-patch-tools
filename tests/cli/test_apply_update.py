@@ -157,9 +157,11 @@ class ApplyUpdateTest(unittest.TestCase):
     def test_finishes_an_interrupted_replacement(self):
         """바꾸다가 PC가 꺼진 뒤 앱이 복사한 엔진을 다시 실행했을 때."""
         self.prepare(restarts=False)
-        updater._move_out(self.folder, "bin/gone.dll")
-        updater._move_in(self.folder, "SonyVoLTE.exe")
-        updater._move_out(self.folder, "cli/sonyvolte.exe")
+        plan = updater.read_plan(self.folder)
+        target, _, new = updater._places(self.folder, "SonyVoLTE.exe")
+        for path in ("bin/gone.dll", "SonyVoLTE.exe", "cli/sonyvolte.exe"):
+            updater._move_out(self.folder, plan, path)
+        updater._move(new, target)
         runner = self.root / "data" / "update" / updater.RUNNER / "sonyvolte.exe"
         subprocess.run([runner, updater.ARGUMENT, updater.RESTART], check=True, timeout=40)
         self.wait_for(lambda: self.started() is not None)
