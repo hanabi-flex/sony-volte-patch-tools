@@ -1,5 +1,5 @@
 """
-기기, EFS 프로필 캐시와 필수 프로그램의 잠금(docs/gui-planning.md '잠금').
+기기, EFS 프로필 캐시, 필수 프로그램과 프로그램 업데이트의 잠금(docs/gui-planning.md '잠금').
 
 잠금은 data\\locks\\의 JSON 파일이다. 잡은 프로세스가 끝났으면 파일이 남아 있어도 잠금이 없는 것으로 본다.
 PID는 다시 쓰이고 data 폴더는 다른 PC로 옮길 수 있으므로 프로세스를 시작한 시각까지 비교한다.
@@ -21,6 +21,8 @@ from .paths import AppFolder
 DEVICE = "device"
 PATCHES = "patches"
 DEPENDENCIES = "dependencies"
+# 프로그램 파일을 바꾸는 동안 다른 작업을 모두 막는다.
+UPDATE = "update"
 
 _GUARD_TIMEOUT = 3.0
 
@@ -55,7 +57,7 @@ def hold(
                 is_held = _read_active(path) is not None
             except OSError:
                 is_held = True
-            if is_held:
+            if is_held or _is_excluded(folder, target):
                 raise EngineError("locked")
             files.write_json(
                 path,
@@ -79,6 +81,17 @@ def hold(
         except OSError:
             # 지우지 못해도 작업의 결과는 그대로다. 이 프로세스가 끝나면 잠금도 없는 것이 된다.
             pass
+
+
+def _is_excluded(folder: AppFolder, target: str) -> bool:
+    """
+    프로그램 업데이트는 다른 어떤 작업과도 함께 하지 않는다. 파일을 바꾸다 멈춰 두 버전이 섞인 앱 폴더에서도 마칠
+    때까지 다른 작업을 막는다.
+    """
+    is_unfinished = (folder.update / "apply.json").exists() and (folder.update / "old").exists()
+    if is_unfinished and target != UPDATE:
+        return True
+    return any(UPDATE in (target, lock["target"]) for lock in active_locks(folder))
 
 
 def _file_name(target: str, serial: str | None) -> str:

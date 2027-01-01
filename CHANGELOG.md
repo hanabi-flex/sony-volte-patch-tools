@@ -4,6 +4,14 @@
 
 버전별로 달라진 점을 최신 버전부터 적습니다. 버전에 `-dev`가 붙은 것은 정식 버전을 내기 전의 시험용입니다.
 
+## [1.0-dev5](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/tag/1.0-dev5) - 2027-01-02
+
+### 추가
+
+- 프로그램에서 바로 새 버전으로 바꿀 수 있습니다. 프로그램을 실행했을 때 새 버전이 있으면 알려 주고, **업데이트**를 클릭하면 내려받은 후 새 버전으로 다시 시작합니다. 설정, 작업 기록과 모뎀 데이터 백업은 그대로 유지됩니다. 1.0-dev4 이하 버전에는 이 기능이 없으므로 이번 버전까지는 [직접 바꿔야](docs/guide/usage.md#직접-바꾸기) 합니다.
+- 설정에 `정보` 화면. 프로그램의 버전, GitHub 저장소와 오픈 소스 라이선스 링크를 보여 주고 업데이트를 확인하고 설치합니다.
+- CLI의 `update check`와 `update install` 명령. 자세한 내용은 [CLI 안내](docs/guide/cli.md)에 있습니다.
+
 ## [1.0-dev4](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/tag/1.0-dev4) - 2027-01-01
 
 프로그램의 기능은 1.0-dev3과 같습니다.

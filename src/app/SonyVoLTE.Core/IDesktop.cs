@@ -36,4 +36,7 @@ public interface IDesktop
     bool OpenText(string path);
 
     bool CopyText(string text);
+
+    /// <summary>창의 닫기 버튼과 같은 순서로 앱을 닫는다. 닫을 수 없으면 false.</summary>
+    Task<bool> CloseAppAsync();
 }

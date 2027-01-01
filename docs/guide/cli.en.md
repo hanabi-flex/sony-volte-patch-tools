@@ -107,6 +107,8 @@ In PowerShell, you can check the exit code with `$LASTEXITCODE` right after runn
 | Optimize apps after an update | `sonyvolte tools optimize-apps` |
 | Install and activate Pixel IMS | `sonyvolte tools pixelims-setup` |
 | List task history | `sonyvolte history list` |
+| Check for a new version of the program | `sonyvolte update check` |
+| Update the program | `sonyvolte update install` |
 
 The file paths are examples, so replace them with your actual paths. You can find the other commands with `sonyvolte --help`.
 

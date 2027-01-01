@@ -134,6 +134,12 @@ public sealed class DialogService(EngineClient engine, Strings strings) : IDialo
         return dialog.IsDismissed;
     }
 
+    public async Task<UpdateAnswer> ShowUpdateAsync(AppUpdate update)
+    {
+        var dialog = new UpdateDialog(update);
+        return new UpdateAnswer(await ShowAsync(dialog) == ContentDialogResult.Primary, dialog.IsDismissed);
+    }
+
     public Task ShowUnwritableFolderAsync(string path) => ShowAsync(new UnwritableFolderDialog(path));
 
     /// <summary>실험 태그를 고른다. 취소하면 null이다.</summary>

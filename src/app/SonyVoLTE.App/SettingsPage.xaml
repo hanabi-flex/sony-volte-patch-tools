@@ -486,6 +486,127 @@
                                         TextKey="settings.skill.guide"
                                         UrlKey="urls.skillGuide" />
                                 </StackPanel>
+
+                                <StackPanel x:Name="AboutSection" x:Load="{x:Bind ViewModel.IsAbout, Mode=OneWay}">
+                                    <Grid Margin="0,12,0,0" ColumnSpacing="16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Image
+                                            x:Name="AppIconImage"
+                                            Width="64"
+                                            Height="64"
+                                            VerticalAlignment="Top"
+                                            AutomationProperties.AccessibilityView="Raw"
+                                            Source="{x:Bind AppIcon}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock
+                                                x:Name="AboutName"
+                                                Style="{ThemeResource SubtitleTextBlockStyle}"
+                                                Text="SONY VoLTE Patch Tools" />
+                                            <TextBlock
+                                                x:Name="AboutVersion"
+                                                Margin="0,4,0,0"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                IsTextSelectionEnabled="True"
+                                                Style="{ThemeResource BodyTextBlockStyle}"
+                                                Text="{x:Bind ViewModel.AppVersionText, Mode=OneWay}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Margin="0,16,0,0" HorizontalAlignment="Left" Spacing="8">
+                                        <controls:ExternalLink
+                                            x:Name="AppRepositoryLink"
+                                            HorizontalAlignment="Left"
+                                            Address="{x:Bind ViewModel.AppRepositoryAddress}"
+                                            AddressToolTip="{x:Bind ViewModel.AppRepositoryAddress.AbsoluteUri}"
+                                            TextKey="settings.about.repo" />
+                                        <HyperlinkButton
+                                            x:Name="AboutLicenseLink"
+                                            MinHeight="0"
+                                            Padding="0"
+                                            BorderThickness="0"
+                                            Command="{x:Bind ViewModel.OpenLicenseCommand}"
+                                            Visibility="{x:Bind ViewModel.HasLicense, Mode=OneWay}">
+                                            <TextBlock Style="{ThemeResource BodyTextBlockStyle}" Text="{x:Bind Strings.Get('settings.version.license'), Mode=OneWay}" />
+                                        </HyperlinkButton>
+                                        <TextBlock
+                                            x:Name="AboutLicenseError"
+                                            AutomationProperties.LiveSetting="Polite"
+                                            Style="{StaticResource ErrorCaptionStyle}"
+                                            Text="{x:Bind Strings.Get('settings.version.license.failed'), Mode=OneWay}"
+                                            Visibility="{x:Bind ViewModel.HasLicenseError, Mode=OneWay}" />
+                                    </StackPanel>
+
+                                    <Border
+                                        x:Name="UpdateBox"
+                                        Margin="0,16,0,0"
+                                        Padding="16,12"
+                                        Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4">
+                                        <StackPanel Spacing="8">
+                                            <Grid MinHeight="32" ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <controls:StatusIcon VerticalAlignment="Center" Kind="{x:Bind ViewModel.UpdateKind, Mode=OneWay}" />
+                                                <TextBlock
+                                                    x:Name="UpdateStatusText"
+                                                    Grid.Column="1"
+                                                    VerticalAlignment="Center"
+                                                    AutomationProperties.LiveSetting="Polite"
+                                                    Style="{ThemeResource BodyTextBlockStyle}"
+                                                    Text="{x:Bind ViewModel.UpdateText, Mode=OneWay}" />
+                                                <Grid x:Name="UpdateButtons" Grid.Column="2" VerticalAlignment="Center">
+                                                    <Button
+                                                        x:Name="CheckButton"
+                                                        MinHeight="32"
+                                                        AllowFocusWhenDisabled="True"
+                                                        Command="{x:Bind ViewModel.CheckUpdateCommand}"
+                                                        Content="{x:Bind Strings.Get('common.profile.check'), Mode=OneWay}"
+                                                        Visibility="{x:Bind ViewModel.ShowsCheck, Mode=OneWay}" />
+                                                    <Button
+                                                        x:Name="InstallButton"
+                                                        MinHeight="32"
+                                                        AllowFocusWhenDisabled="True"
+                                                        Command="{x:Bind ViewModel.InstallUpdateCommand}"
+                                                        Content="{x:Bind Strings.Get('common.profile.update'), Mode=OneWay}"
+                                                        Style="{ThemeResource AccentButtonStyle}"
+                                                        Visibility="{x:Bind ViewModel.ShowsInstall, Mode=OneWay}" />
+                                                    <Button
+                                                        x:Name="CancelUpdateButton"
+                                                        MinHeight="32"
+                                                        AllowFocusWhenDisabled="True"
+                                                        Command="{x:Bind ViewModel.CancelUpdateCommand}"
+                                                        Content="{x:Bind Strings.Get('common.button.cancel'), Mode=OneWay}"
+                                                        Visibility="{x:Bind ViewModel.IsUpdating, Mode=OneWay}" />
+                                                </Grid>
+                                            </Grid>
+                                            <ProgressBar
+                                                x:Name="UpdateProgressBar"
+                                                AutomationProperties.Name="{x:Bind ViewModel.UpdateText, Mode=OneWay}"
+                                                Maximum="1"
+                                                Visibility="{x:Bind ViewModel.IsDownloadingUpdate, Mode=OneWay}"
+                                                Value="{x:Bind ViewModel.UpdateProgress, Mode=OneWay}" />
+                                            <TextBlock
+                                                x:Name="UpdateNoteText"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{ThemeResource BodyTextBlockStyle}"
+                                                Text="{x:Bind ViewModel.UpdateNote, Mode=OneWay}"
+                                                Visibility="{x:Bind IsShown(ViewModel.UpdateNote), Mode=OneWay}" />
+                                            <controls:ExternalLink
+                                                x:Name="ReleaseLink"
+                                                HorizontalAlignment="Left"
+                                                Address="{x:Bind ViewModel.ReleaseAddress, Mode=OneWay}"
+                                                AddressToolTip="{x:Bind ViewModel.ReleaseAddress.AbsoluteUri, Mode=OneWay, FallbackValue={x:Null}}"
+                                                TextKey="settings.about.changes" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
                             </StackPanel>
                         </ScrollViewer>
                     </Grid>

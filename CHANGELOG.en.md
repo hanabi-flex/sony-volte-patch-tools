@@ -4,6 +4,14 @@
 
 Changes in each version, newest first. Versions with `-dev` in the version number are test versions released before the final version.
 
+## [1.0-dev5](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/tag/1.0-dev5) - 2027-01-02
+
+### Added
+
+- You can now update from within the program. If a new version is available when you start the program, a message appears. Select **Update** to download it and restart as the new version. Your settings, task history and modem data backups are kept. Version 1.0-dev4 and earlier do not have this feature, so you need to [move to this version manually](docs/guide/usage.en.md#moving-manually).
+- An `About` screen in Settings. It shows the program version and links to the GitHub repository and open-source licenses, and lets you check for updates and install them.
+- CLI: the `update check` and `update install` commands. See the [CLI guide](docs/guide/cli.en.md) for details.
+
 ## [1.0-dev4](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/tag/1.0-dev4) - 2027-01-01
 
 The program works the same as 1.0-dev3.

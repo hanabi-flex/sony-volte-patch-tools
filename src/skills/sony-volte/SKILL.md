@@ -2,7 +2,7 @@
 name: sony-volte
 description: SONY VoLTE Patch Tools의 CLI(sonyvolte.exe)로 Xperia의 VoLTE 패치 작업을 한다. 기기와 필수 프로그램 점검, EFS 프로필 업로드, VoLTE 활성화, 루팅과 언루팅용 이미지 변환과 플래싱, 재부팅, APK 설치, 작업 기록 확인과 실패 원인 분석에 쓴다. 사용자가 Xperia나 Sony 기기의 VoLTE, EFS, 부트로더, 루팅, sonyvolte를 말하면 사용한다.
 metadata:
-  version: "1.0-dev4"
+  version: "1.0-dev5"
 ---
 
 # SONY VoLTE Patch Tools CLI
@@ -97,8 +97,10 @@ sonyvolte devices list --json
 | `uac` | 관리자 권한을 승인하지 않았다. 관리자 권한 창에서 승인해야 한다고 알리고, 승인할 수 있으면 `--events`로 다시 실행(승인 필요) |
 | `driver-failed` | 기기에 드라이버를 연결하지 못했다. 아무것도 기록하지 않았다. 다만 `device reboot`의 `reboot` 항목이 `done`이면 재부팅은 했다. USB 케이블을 다시 연결하거나 PC를 재부팅한 뒤 다시 시도 |
 | `driver-missing` | 기기에 드라이버가 없는데 이 실행으로는 연결할 수 없다. `--serial`을 붙이고 `--events`로 `run flash`나 `device reboot`을 실행하면 연결한다. `image flash`는 연결하지 않는다 |
-| `locked` | 다른 작업이 실행 중이다. 끝난 뒤 다시 시도 |
-| `cache-missing`, `integrity` | EFS 프로필이 없거나 깨졌다. `patches update`. `tools pixelims-setup`의 `integrity`는 내려받은 앱이 확인한 파일과 다르다는 뜻이고 아무것도 설치하지 않았다. 다른 곳에서 받은 APK로 대신하지 않고 사용자에게 알린다 |
+| `locked` | 다른 작업이 실행 중이다. 끝난 뒤 다시 시도. 업데이트한 뒤 실행 중인 작업이 없는데도 계속되면 파일을 다 바꾸지 못한 것이다. 사용자에게 프로그램을 실행하게 하면 이어서 마친다 |
+| `cache-missing`, `integrity` | EFS 프로필이 없거나 깨졌다. `patches update`. `tools pixelims-setup`의 `integrity`는 내려받은 앱이 확인한 파일과 다르다는 뜻이고 아무것도 설치하지 않았다. 다른 곳에서 받은 APK로 대신하지 않고 사용자에게 알린다. `update install`의 `integrity`는 받은 파일이 배포한 파일과 달라 업데이트하지 않았다는 뜻이다. 다시 시도한다 |
+| `app-running` | 업데이트하려면 프로그램을 닫아야 한다. 사용자에게 닫게 한 뒤 다시 실행 |
+| `update-unsupported` | 이 프로그램 폴더는 자동으로 업데이트할 수 없다. `update check`의 `data.url`을 알려 사용자가 직접 내려받게 한다 |
 | `network`, `http`, `ratelimit` | GitHub에서 내려받지 못했다. PC의 인터넷 연결을 확인하고 잠시 뒤 다시 시도 |
 | `tool-missing` | 도구가 없다. `dependencies check`. `args.name`이 `newflasher.exe`이면 `config set tools.newflasher`로 zip 파일을 다시 고르게 한다 |
 
@@ -344,7 +346,10 @@ sonyvolte boot check --serial SERIAL --json
 | 펌웨어 폴더 정리 | `sonyvolte firmware prepare-update --folder "D:\FW" --keep-data --expect-plan PLAN_HASH --yes --json` |
 | 작업 기록 | `sonyvolte history list --json`, `sonyvolte history show HISTORY_ID --json` |
 | 지원용 로그 저장 | `sonyvolte history export HISTORY_ID --output "D:\sonyvolte-log.txt"` |
+| 프로그램의 새 버전 확인 | `sonyvolte update check --json` |
+| 프로그램 업데이트(앱을 닫은 뒤) | `sonyvolte update install --yes --events` |
 
+- `update install`의 `data.isReplacing`이 `true`이면 아직 끝난 것이 아니다. 명령이 끝난 뒤에 CLI를 포함한 파일을 바꾼다. 그동안 다른 CLI 명령을 실행하지 않고, 30초쯤 뒤 `version`으로 새 버전이 됐는지 확인한다. 이전 버전이면 업데이트하지 못한 것이므로 사용자에게 알린다.
 - 펌웨어 폴더 정리는 휴지통을 거치지 않고 파일을 지운다. 계획의 지울 파일과 `planHash`를 보이고, 승인받은 `planHash`를 `--expect-plan`으로 넘긴다.
 - `firmware prepare-update`에 `--newflasher`를 붙이면 사용자가 내려받은 newflasher zip 파일에서 `newflasher.exe`를 꺼내 펌웨어 폴더에 넣는다. 프로그램에는 newflasher가 들어 있지 않다. `version`의 `tools[]`에서 `newflasher`의 `state`가 `none`이면 zip 파일의 위치를 물어 먼저 정한다. 플래싱은 사용자가 newflasher로 직접 한다.
 

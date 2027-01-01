@@ -4,11 +4,14 @@ using System.Diagnostics;
 namespace SonyVoLTE.Core.Engine;
 
 /// <summary>
-/// <c>data\work\</c>에 남은 작업별 폴더와 <c>data\backup\</c>의 완성되지 않은 백업을 지운다(gui-planning '앱 데이터 위치',
-/// '모뎀 데이터 백업').
+/// <c>data\work\</c>에 남은 작업별 폴더와 <c>data\backup\</c>의 완성되지 않은 백업, 끝난 업데이트가 <c>data\update\</c>에 남긴 파일을
+/// 지운다(gui-planning '앱 데이터 위치', '모뎀 데이터 백업', '프로그램 업데이트').
 /// </summary>
 public static class WorkFolder
 {
+    /// <summary>앱이 닫힌 뒤에 할 교체를 적은 파일. 있으면 <c>data\update\</c>를 지우지 않는다.</summary>
+    internal const string UpdatePlan = "apply.json";
+
     /// <summary>엔진이 작업마다 만드는 폴더의 이름. 바로 아래의 파일은 변환한 이미지라 지우지 않는다.</summary>
     private const string JobFolders = "job-*";
 
@@ -33,6 +36,7 @@ public static class WorkFolder
         [
             .. Find(Path.Combine(data, "work"), JobFolders),
             .. Find(Path.Combine(data, "backup"), "*").Where(IsUnfinishedBackup),
+            .. Find(data, "update").Where(folder => !File.Exists(Path.Combine(folder, UpdatePlan))),
         ];
         return leftovers.Count == 0 || isInUse() ? Task.CompletedTask : Task.Run(() => leftovers.ForEach(Delete));
     }

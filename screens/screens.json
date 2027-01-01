@@ -269,6 +269,18 @@
       "doc": "design/상세 설계/V01-01 메인.md"
     },
     {
+      "id": "V01-01-014",
+      "page": "V01-01",
+      "title": "메인 새 버전 알림",
+      "group": "상황별 시안",
+      "view": "선택과 안내",
+      "status": "reviewed",
+      "width": 2048,
+      "height": 1152,
+      "image": "screens/images/V01-01-014.png",
+      "doc": "design/상세 설계/V01-01 메인.md"
+    },
+    {
       "id": "V02-01-005",
       "page": "V02-01",
       "title": "필수 프로그램 설치 후 재부팅 필요",
@@ -1702,6 +1714,54 @@
       "width": 2048,
       "height": 1152,
       "image": "screens/images/V07-01-004.png",
+      "doc": "design/상세 설계/V07-01 설정.md"
+    },
+    {
+      "id": "V07-01-005",
+      "page": "V07-01",
+      "title": "설정과 도구 및 정보 프로그램 정보",
+      "group": "상황별 시안",
+      "view": "선택과 안내",
+      "status": "reviewed",
+      "width": 2048,
+      "height": 1152,
+      "image": "screens/images/V07-01-005.png",
+      "doc": "design/상세 설계/V07-01 설정.md"
+    },
+    {
+      "id": "V07-01-006",
+      "page": "V07-01",
+      "title": "설정과 도구 및 정보 새 버전 있음",
+      "group": "상황별 시안",
+      "view": "선택과 안내",
+      "status": "reviewed",
+      "width": 2048,
+      "height": 1152,
+      "image": "screens/images/V07-01-006.png",
+      "doc": "design/상세 설계/V07-01 설정.md"
+    },
+    {
+      "id": "V07-01-007",
+      "page": "V07-01",
+      "title": "설정과 도구 및 정보 업데이트 중",
+      "group": "상황별 시안",
+      "view": "선택과 안내",
+      "status": "reviewed",
+      "width": 2048,
+      "height": 1152,
+      "image": "screens/images/V07-01-007.png",
+      "doc": "design/상세 설계/V07-01 설정.md"
+    },
+    {
+      "id": "V07-01-008",
+      "page": "V07-01",
+      "title": "설정과 도구 및 정보 업데이트 실패",
+      "group": "상황별 시안",
+      "view": "선택과 안내",
+      "status": "reviewed",
+      "width": 2048,
+      "height": 1152,
+      "image": "screens/images/V07-01-008.png",
       "doc": "design/상세 설계/V07-01 설정.md"
     },
     {

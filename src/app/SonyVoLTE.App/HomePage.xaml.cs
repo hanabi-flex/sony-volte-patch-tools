@@ -34,6 +34,7 @@ public sealed partial class HomePage : Page, ITaskPage
         {
             Profile = app.Profile,
             Startup = app.Startup,
+            Update = app.Update,
             Dialogs = app.Dialogs,
             Navigator = app.Navigator,
             Desktop = app.Desktop,

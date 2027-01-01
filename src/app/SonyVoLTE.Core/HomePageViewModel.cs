@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using SonyVoLTE.Core.Controls;
 using SonyVoLTE.Core.Engine;
 using SonyVoLTE.Core.Profile;
+using SonyVoLTE.Core.Settings;
 
 namespace SonyVoLTE.Core;
 
@@ -34,6 +35,8 @@ public sealed partial class HomePageViewModel : ObservableObject, IPageTask
     private readonly SettingsStore _settings;
     private readonly LanguageItem _systemItem;
     private bool _isLeaving;
+    private bool _isOpen;
+    private bool _isClosing;
 
     public HomePageViewModel(Strings strings, SettingsStore settings, string appVersion)
     {
@@ -48,6 +51,8 @@ public sealed partial class HomePageViewModel : ObservableObject, IPageTask
     public ProfileCardViewModel Profile { get; init; } = null!;
 
     public AppStart Startup { get; init; } = null!;
+
+    public AppUpdate Update { get; init; } = null!;
 
     public IDialogs Dialogs { get; init; } = null!;
 
@@ -98,9 +103,17 @@ public sealed partial class HomePageViewModel : ObservableObject, IPageTask
     public StopKind? StopKind => null;
 
     /// <summary>페이지에 들어왔다. 떠날 때 <see cref="Close"/>를 부른다.</summary>
-    public void Open() => Profile.PropertyChanged += OnProfileChanged;
+    public void Open()
+    {
+        _isOpen = true;
+        Profile.PropertyChanged += OnProfileChanged;
+    }
 
-    public void Close() => Profile.PropertyChanged -= OnProfileChanged;
+    public void Close()
+    {
+        _isOpen = false;
+        Profile.PropertyChanged -= OnProfileChanged;
+    }
 
     /// <summary>
     /// 사용 동의나 메인이 화면에 나온 뒤 할 일. 대화상자가 포커스를 되돌릴 수 있게 페이지가 처음 포커스를 준 뒤 부른다.
@@ -108,8 +121,11 @@ public sealed partial class HomePageViewModel : ObservableObject, IPageTask
     public async Task OnShownAsync()
     {
         var profile = IsAgreed ? Profile.EnterAsync() : Task.CompletedTask;
+        var update = IsAgreed && !Update.IsChecked ? Update.CheckAsync() : Task.CompletedTask;
         await ShowFolderNoticeAsync();
         await profile;
+        await update;
+        await ShowUpdateNoticeAsync();
     }
 
     public Task CancelRunningAsync() => Profile.CancelAsync();
@@ -191,6 +207,87 @@ public sealed partial class HomePageViewModel : ObservableObject, IPageTask
             {
                 _settings.Set(("pathWarning.dismissedPath", Startup.Folder));
             }
+        }
+    }
+
+    public void SetClosing(bool isClosing) => _isClosing = isClosing;
+
+    /// <returns>기다리는 동안 메인을 떠났으면 false.</returns>
+    private async Task<bool> WaitUntilFreeAsync()
+    {
+        while (_isOpen)
+        {
+            if (Dialogs.IsOpen)
+            {
+                await Dialogs.Closed;
+
+                // 닫은 쪽이 답에 따른 일을 먼저 시작하게 한다.
+                await Task.Delay(1);
+            }
+            else if (_isLeaving || _isClosing)
+            {
+                // 떠나거나 닫는 중이다. 그만두고 머물면 알린다.
+                await Task.Delay(50);
+            }
+            else if (Profile.IsUpdating)
+            {
+                await WaitForUpdateAsync();
+            }
+            else
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private async Task WaitForUpdateAsync()
+    {
+        var changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Profile.PropertyChanged += OnChanged;
+        try
+        {
+            if (Profile.IsUpdating)
+            {
+                await changed.Task;
+            }
+        }
+        finally
+        {
+            Profile.PropertyChanged -= OnChanged;
+        }
+
+        void OnChanged(object? sender, EventArgs e)
+        {
+            if (!Profile.IsUpdating)
+            {
+                changed.TrySetResult();
+            }
+        }
+    }
+
+    /// <summary>새 버전을 한 번 알린다. 다른 대화상자나 EFS 프로필 업데이트는 끝나기를 기다리고, 메인을 떠났으면 다시 들어왔을 때 알린다.</summary>
+    private async Task ShowUpdateNoticeAsync()
+    {
+        if (!IsAgreed || Update.Latest is not { } latest || Update.IsNoticeShown || _settings.Get("updates.dismissedVersion") == latest
+            || !await WaitUntilFreeAsync() || Update.IsNoticeShown)
+        {
+            return;
+        }
+
+        Update.IsNoticeShown = true;
+        var answer = await Dialogs.ShowUpdateAsync(Update);
+        if (answer.IsDismissed)
+        {
+            _settings.Set(("updates.dismissedVersion", latest));
+        }
+
+        if (answer.IsAccepted && _isOpen && !_isLeaving)
+        {
+            _isLeaving = true;
+            await Profile.CancelAsync();
+            Navigator.Open(AppPage.Settings, new SettingsTarget(SettingsCategory.About, StartsUpdate: true));
         }
     }
 

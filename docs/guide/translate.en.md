@@ -27,9 +27,9 @@ If you do not have the program, download a file below. Selecting a link saves th
 
 | Template | File |
 | --- | --- |
-| Korean | [ko-KR.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/ko-KR.json) |
-| English | [en-US.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/en-US.json) |
-| Japanese | [ja-JP.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/ja-JP.json) |
+| Korean | [ko-KR.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev5/ko-KR.json) |
+| English | [en-US.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev5/en-US.json) |
+| Japanese | [ja-JP.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev5/ja-JP.json) |
 
 The three files have the same structure. Choose the language that is easiest for you to read.
 
@@ -179,7 +179,9 @@ Finally, open the screens of the program and check that no text is cut off or re
 
 ## When you move to a new version
 
-A new version does not contain the translation file you added. When you follow [Moving to a new version](usage.en.md#moving-to-a-new-version), copy **only the files you added yourself** from the `lang` folder of the previous program folder to the `lang` folder of the new one. Do not copy `ko-KR.json`, `en-US.json` or `ja-JP.json`, because they would replace the text of the new version with the old text.
+When you update in the program, the translation files you added are kept. If you edited the included `ko-KR.json`, `en-US.json` or `ja-JP.json`, they are replaced with the files of the new version, and your edited files are kept in `data\replaced` in the program folder. The same applies if the new version includes a file with the same name as a translation file you added.
+
+When you [move to a new version manually](usage.en.md#moving-manually), copy **only the files you added yourself** from the `lang` folder of the previous program folder to the `lang` folder of the new one. Do not copy `ko-KR.json`, `en-US.json` or `ja-JP.json`, because they would replace the text of the new version with the old text.
 
 New text is shown in English until you translate it. Find it [as described above](#find-incorrect-or-missing-text) and translate it. If the meaning of the English text changed, your previous translation is still shown, so check the [changelog](../../CHANGELOG.en.md) and update your translation.
 

@@ -59,6 +59,8 @@ _ERROR_KEYS = {
     "boot-unverified": "cli.error.bootunverified",
     "app-archived": "tools.optimize.error.archived",
     "app-unreadable": "tools.optimize.error.package",
+    "update-unsupported": "settings.about.manual",
+    "app-running": "cli.error.apprunning",
 }
 
 _BOOTLOADER_COMMANDS = ("run unlock", "run lock", "bootloader unlock", "bootloader lock")
@@ -70,6 +72,8 @@ _CONNECTING_COMMANDS = ("run unlock", "run lock", "run flash", "device reboot")
 _COMMAND_KEYS = {
     ("save-failed", "config set"): "settings.error.save",
     ("integrity", "patches update"): "common.profile.error.integrity.download",
+    ("integrity", "update install"): "settings.about.error.integrity",
+    ("locked", "update install"): "settings.about.error.locked",
     # 자세한 까닭은 로그에 있다.
     ("command-failed", "firmware convert-sin"): "adv.sin.error.convert",
     ("tool-missing", "firmware prepare-update"): "tools.update.error.newflasher.missing",

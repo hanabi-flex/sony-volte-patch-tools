@@ -8,11 +8,12 @@ import msvcrt
 import os
 import secrets
 import shutil
+import stat
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import TypeVar
+from typing import IO, TypeVar
 
 from .control import Control
 
@@ -40,9 +41,14 @@ class AlreadyExists(Exception):
 def read_json(path: Path) -> dict | None:
     """formatVersion이 있는 JSON 파일. 파일이 없으면 None이고, 있는데 열지 못하면 OSError다."""
     try:
-        text = _retry(path.read_bytes, _READ_RETRY)
+        text = retry(path.read_bytes, _READ_RETRY)
     except (FileNotFoundError, NotADirectoryError):
         return None
+    return parse_json(text)
+
+
+def parse_json(text: bytes) -> dict:
+    """formatVersion이 있는 JSON의 내용."""
     try:
         value = json.loads(text.decode("utf-8-sig"))
     except (ValueError, RecursionError):
@@ -63,19 +69,53 @@ def write_json(path: Path, value: dict, timeout: float = 3.0) -> None:
         with open(temporary, "w", encoding="utf-8", newline="\n") as stream:
             json.dump(value, stream, ensure_ascii=False, indent=2)
             stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        _retry(lambda: os.replace(temporary, path), timeout)
+            flush(stream)
+        retry(lambda: os.replace(temporary, path), timeout)
     finally:
         temporary.unlink(missing_ok=True)
 
 
+def flush(stream: IO) -> None:
+    """파일을 옮긴 뒤 PC가 꺼져도 내용이 남게 한다."""
+    stream.flush()
+    os.fsync(stream.fileno())
+
+
 def remove(path: Path, timeout: float = 1.0) -> None:
     """다른 엔진이 읽는 중이면 지울 수 없으므로 잠깐 다시 시도한다."""
-    _retry(lambda: path.unlink(missing_ok=True), timeout)
+    retry(lambda: path.unlink(missing_ok=True), timeout)
 
 
-def _retry(action: Callable[[], T], timeout: float) -> T:
+def remove_tree(folder: Path) -> None:
+    """읽기 전용 파일도 지운다. 다른 프로그램이 잡고 있는 파일은 남긴다."""
+
+    def allow(action: Callable, path: str, _: BaseException) -> None:
+        try:
+            os.chmod(path, stat.S_IWRITE)
+            action(path)
+        except OSError:
+            pass
+
+    shutil.rmtree(folder, onexc=allow)
+
+
+def checksum(path: Path, control: Control | None = None) -> str | None:
+    """파일의 SHA-256. 없거나 폴더이면 None이다."""
+    if path.is_dir():
+        return None
+    digest = hashlib.sha256()
+    try:
+        with open(path, "rb") as stream:
+            while chunk := stream.read(_CHUNK):
+                if control:
+                    control.check()
+                digest.update(chunk)
+    except FileNotFoundError:
+        return None
+    return digest.hexdigest()
+
+
+def retry(action: Callable[[], T], timeout: float) -> T:
     """다른 프로세스가 파일을 읽거나 바꿔 넣는 순간에는 PermissionError가 난다."""
     until = time.monotonic() + timeout
     while True:

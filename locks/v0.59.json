@@ -1,0 +1,663 @@
+{
+ "version": "v0.59",
+ "screens": {
+  "V01-01-005": {
+   "image": "7f4a4b4eb07dafc52b0b99dc392bd0149822a7996cc13dd3e3d5c7eef51aaf0c",
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-005\",\"page\":\"V01-01\",\"title\":\"프로그램 사용 동의\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V01-01-005.png\",\"doc\":\"design/상세 설계/V01-01 메인.md\",\"slide\":1}"
+  },
+  "V01-01-006": {
+   "image": "24a5c1b422315c75072d8c4ab109c77d58095d9e45c8f0194f31301f3f72c974",
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-006\",\"page\":\"V01-01\",\"title\":\"메인 화면\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V01-01-006.png\",\"doc\":\"design/상세 설계/V01-01 메인.md\",\"slide\":2}"
+  },
+  "V01-01-007": {
+   "image": "bb8511d40f7af87e53ce9321f142ad9bacae81048c53cc9cf8617daf810f087a",
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-007\",\"page\":\"V01-01\",\"title\":\"메인 EFS 프로필 업데이트 중\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V01-01-007.png\",\"doc\":\"design/상세 설계/V01-01 메인.md\",\"slide\":3}"
+  },
+  "V01-01-008": {
+   "image": "ff5df7faa2d0b3c49402234198563c6b743187bd03110f182ce0d14c1d58804a",
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-008\",\"page\":\"V01-01\",\"title\":\"메인 실험 채널 태그 선택\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V01-01-008.png\",\"doc\":\"design/상세 설계/V01-01 메인.md\",\"slide\":4}"
+  },
+  "V01-01-009": {
+   "image": "70f99cab7bbe854cf07aabd933df97d70568d3146b58a386004d50026755be88",
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-009\",\"page\":\"V01-01\",\"title\":\"메인 EFS 프로필 조회 또는 다운로드 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V01-01-009.png\",\"doc\":\"design/상세 설계/V01-01 메인.md\"}"
+  },
+  "V01-01-010": {
+   "image": "db828827f60239841f70d112f881fe4c231ed19cc3b08c3704ef7896636591d5",
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-010\",\"page\":\"V01-01\",\"title\":\"메인 EFS 프로필 무결성 검사 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V01-01-010.png\",\"doc\":\"design/상세 설계/V01-01 메인.md\"}"
+  },
+  "V01-01-011": {
+   "image": "67824992c92ab252c9ea828ab4ce9847a0f69c1f65c41855aae5e3a2bc88a1a9",
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-011\",\"page\":\"V01-01\",\"title\":\"메인 오프라인 캐시 사용\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V01-01-011.png\",\"doc\":\"design/상세 설계/V01-01 메인.md\"}"
+  },
+  "V01-01-012": {
+   "image": "80f73e45ddd134398a57bc7770423bf18cff1def267a460b11b1a1cafd1d6c2e",
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-012\",\"page\":\"V01-01\",\"title\":\"메인 프로그램 폴더 경로 경고\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V01-01-012.png\",\"doc\":\"design/상세 설계/V01-01 메인.md\"}"
+  },
+  "V01-01-013": {
+   "image": "1cdf19c52d61aed41466acda7040fb3a3f81da1fb2acb2adb762bd5c0bf448e5",
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-013\",\"page\":\"V01-01\",\"title\":\"메인 프로그램 폴더 저장 불가 경고\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V01-01-013.png\",\"doc\":\"design/상세 설계/V01-01 메인.md\"}"
+  },
+  "V01-01-014": {
+   "image": "bf578edeefa9a5e4a0b8e2fc31917683dc920064150ea37255d1522e84377787",
+   "svg": null,
+   "meta": "{\"id\":\"V01-01-014\",\"page\":\"V01-01\",\"title\":\"메인 새 버전 알림\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V01-01-014.png\",\"doc\":\"design/상세 설계/V01-01 메인.md\"}"
+  },
+  "V02-01-005": {
+   "image": "5e6abd779de7c1df7b37ba509e71993b417256ebf8b2642a2dc9125ff552b87f",
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-005\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 설치 후 재부팅 필요\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V02-01-005.png\",\"doc\":\"design/상세 설계/V02-01 필수 프로그램 설치.md\"}"
+  },
+  "V02-01-008": {
+   "image": "d11a46daa430e27c4d52b7131febee2c3852672017a6d50d4a0fb03d193e3f37",
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-008\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 설치 항목 선택\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V02-01-008.png\",\"doc\":\"design/상세 설계/V02-01 필수 프로그램 설치.md\",\"slide\":5}"
+  },
+  "V02-01-009": {
+   "image": "2540f127f2ef44cc88b7ab1b16bee1e41738e1604272c74438e44bbbf0024b43",
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-009\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 항목별 상태 표시\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V02-01-009.png\",\"doc\":\"design/상세 설계/V02-01 필수 프로그램 설치.md\",\"slide\":6}"
+  },
+  "V02-01-010": {
+   "image": "9200feafa4e2c427c1a893f1d790d11e025b1633de8b23bc4ef1ab14d18dcff4",
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-010\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 설치 중\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V02-01-010.png\",\"doc\":\"design/상세 설계/V02-01 필수 프로그램 설치.md\",\"slide\":7}"
+  },
+  "V02-01-011": {
+   "image": "bacd0379388e7eb26fab48049cf75de85f906cbf9a28d5ce37080cc7d6083d12",
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-011\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 제거 중\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V02-01-011.png\",\"doc\":\"design/상세 설계/V02-01 필수 프로그램 설치.md\",\"slide\":8}"
+  },
+  "V02-01-012": {
+   "image": "7b0979434b89dde80c150d8e9f0b89add847d1ccde169a02513165a145a81b15",
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-012\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 설치 완료\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V02-01-012.png\",\"doc\":\"design/상세 설계/V02-01 필수 프로그램 설치.md\",\"slide\":9}"
+  },
+  "V02-01-013": {
+   "image": "a09774318e0c4f7d646da1df6a2d2b454a71c660fbe8e62f596698546b4aecda",
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-013\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 설치 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V02-01-013.png\",\"doc\":\"design/상세 설계/V02-01 필수 프로그램 설치.md\",\"slide\":10}"
+  },
+  "V02-01-014": {
+   "image": "bd2f90fd7701df044a23a2f1c05b3095758420f982d5335dec9a29ed5b736fed",
+   "svg": null,
+   "meta": "{\"id\":\"V02-01-014\",\"page\":\"V02-01\",\"title\":\"필수 프로그램 제거 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V02-01-014.png\",\"doc\":\"design/상세 설계/V02-01 필수 프로그램 설치.md\"}"
+  },
+  "V03-01-002": {
+   "image": "e3a74266d1bf8ddb935933a8668a01be98d55629d951b10e7a2ede2a0a271fd6",
+   "svg": null,
+   "meta": "{\"id\":\"V03-01-002\",\"page\":\"V03-01\",\"title\":\"VoLTE 패치 완료와 단계별 결과\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-01-002.png\",\"doc\":\"design/상세 설계/V03-01 패치 완료.md\",\"slide\":70}"
+  },
+  "V03-01-003": {
+   "image": "9758154e7a2b1bce1309ff9757c1d267a57cf9c70d9c161b096f3a29f9b6c3e2",
+   "svg": null,
+   "meta": "{\"id\":\"V03-01-003\",\"page\":\"V03-01\",\"title\":\"VoLTE 패치 필수 프로그램 누락 안내\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-01-003.png\",\"doc\":\"design/상세 설계/V03-01 패치 완료.md\"}"
+  },
+  "V03-01-004": {
+   "image": "b05809f03969fe26181f5b8a965a9715ad41790b8b0d0bb0e6a64eea4ba9f616",
+   "svg": null,
+   "meta": "{\"id\":\"V03-01-004\",\"page\":\"V03-01\",\"title\":\"VoLTE 패치 완료 Pixel IMS 재설정 안내\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-01-004.png\",\"doc\":\"design/상세 설계/V03-01 패치 완료.md\"}"
+  },
+  "V03-02-004": {
+   "image": "273af83a07366f2b82ff350c1408b7e229911c6d822eca542d088ecd5573edaf",
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-004\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 01 안내\",\"group\":\"주요 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-02-004.png\",\"doc\":\"design/상세 설계/V03-02 부트로더 언락.md\",\"slide\":11}"
+  },
+  "V03-02-005": {
+   "image": "da6d98235e42d51d91246cb51c8226f95022a81ad2bd6d8e375e8ac8aabc6584",
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-005\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 02 언락 코드 발급\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-02-005.png\",\"doc\":\"design/상세 설계/V03-02 부트로더 언락.md\",\"slide\":12}"
+  },
+  "V03-02-006": {
+   "image": "41f626f7623e7c476f1b8a2dd4eeed8314e06c7c4fbcbccea05e3afd5eb2dc19",
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-006\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 03 언락 코드 입력\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-02-006.png\",\"doc\":\"design/상세 설계/V03-02 부트로더 언락.md\",\"slide\":13}"
+  },
+  "V03-02-007": {
+   "image": "c3bcc9ec0c9fb1c16b3855eed00db51445dffffae495963a7619c37367e2f8bb",
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-007\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 04-01 기기 연결 확인\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-02-007.png\",\"doc\":\"design/상세 설계/V03-02 부트로더 언락.md\",\"slide\":14}"
+  },
+  "V03-02-008": {
+   "image": "b0ecc04a9702519a201c7e39e727a5982033621a23085c0abb97dc96128d3f40",
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-008\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 04-02 기기 연결 확인 중\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-02-008.png\",\"doc\":\"design/상세 설계/V03-02 부트로더 언락.md\",\"slide\":15}"
+  },
+  "V03-02-009": {
+   "image": "50f7586ec918616e71aafc6ab84e48cf52bcca2e718bd869efc91945f4fd0bb5",
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-009\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 04-03 기기 연결 확인됨\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-02-009.png\",\"doc\":\"design/상세 설계/V03-02 부트로더 언락.md\",\"slide\":16}"
+  },
+  "V03-02-010": {
+   "image": "c6193772b8c90c6da44a6382d027fd651c0a922a151e1fc59c968c61dfc22f6f",
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-010\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 04-04 기기 연결 확인 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-02-010.png\",\"doc\":\"design/상세 설계/V03-02 부트로더 언락.md\",\"slide\":17}"
+  },
+  "V03-02-011": {
+   "image": "ba5d18bcc5e16e241e1063867316e3e4b62f72fe2a17f8bdc0704cd74cc344c9",
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-011\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 04-05 Bootloader 재부팅\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-02-011.png\",\"doc\":\"design/상세 설계/V03-02 부트로더 언락.md\",\"slide\":18}"
+  },
+  "V03-02-012": {
+   "image": "7fa7c5a90f1f41daf7d9a01b481a3114381f64f719351fc68571cbac0970cf44",
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-012\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 04-06 언락 실행\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-02-012.png\",\"doc\":\"design/상세 설계/V03-02 부트로더 언락.md\",\"slide\":19}"
+  },
+  "V03-02-013": {
+   "image": "4630cc3e44a6cd958a22cde3bdfa92777b839d39022ce3e934dde25082f99b17",
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-013\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 04-06 언락 완료\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-02-013.png\",\"doc\":\"design/상세 설계/V03-02 부트로더 언락.md\",\"slide\":20}"
+  },
+  "V03-02-014": {
+   "image": "293fae149dffa157f25b69bbfe75e6d880c28f519a1f6a720bbad63a231b3ef6",
+   "svg": null,
+   "meta": "{\"id\":\"V03-02-014\",\"page\":\"V03-02\",\"title\":\"부트로더 언락 04-07 언락 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-02-014.png\",\"doc\":\"design/상세 설계/V03-02 부트로더 언락.md\",\"slide\":21}"
+  },
+  "V03-03-004": {
+   "image": "fe27d450711168bd88605708bedab9a427481aff29453370b2c2bcc8820f60e7",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-004\",\"page\":\"V03-03\",\"title\":\"루팅 01 안내\",\"group\":\"주요 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-004.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":22}"
+  },
+  "V03-03-005": {
+   "image": "de3066bdd8533f3acee1f2b9bd998bb56657a52d17c355952346c1bb2f43dcf9",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-005\",\"page\":\"V03-03\",\"title\":\"루팅 02 파티션 선택\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-005.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":23}"
+  },
+  "V03-03-006": {
+   "image": "8303c5f0ea4116d82b6e74f980eac804fc24b7e707be4166a9653ef94a7b311a",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-006\",\"page\":\"V03-03\",\"title\":\"루팅 03-01 sin 파일 선택\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-006.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":24}"
+  },
+  "V03-03-007": {
+   "image": "43ce92b56f9ba8ec81c7157414bf3f93d9a5e1f8b79fa8b1a97ca194701b91c4",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-007\",\"page\":\"V03-03\",\"title\":\"루팅 03-02 img 변환 중\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-007.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":25}"
+  },
+  "V03-03-008": {
+   "image": "f818677c63bcb353170507dfe50de50113cff8541f1f2d00a8efae69f89d1a0e",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-008\",\"page\":\"V03-03\",\"title\":\"루팅 03-03 img 변환 완료\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-008.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":26}"
+  },
+  "V03-03-009": {
+   "image": "f4872fc3cf679450e4360e7eaf91c36031dcc37447cc1fb406aa35d6b5b4934e",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-009\",\"page\":\"V03-03\",\"title\":\"루팅 04-01 기기 연결 확인\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-009.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":27}"
+  },
+  "V03-03-010": {
+   "image": "5846cda7ee6fe643876173753acc3a9ec44b9b9a6365a61947ac08af277e83c0",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-010\",\"page\":\"V03-03\",\"title\":\"루팅 04-02 기기 연결 확인 중\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-010.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":28}"
+  },
+  "V03-03-011": {
+   "image": "52d41a80091ed72e59d0f30fd27343da3776939f255e7313d105d011143e4333",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-011\",\"page\":\"V03-03\",\"title\":\"루팅 04-03 기기 연결 확인됨\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-011.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":29}"
+  },
+  "V03-03-012": {
+   "image": "e46167a4eeda5a156f8cdea19b7452205744ba17309495d287d5d051c936786e",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-012\",\"page\":\"V03-03\",\"title\":\"루팅 04-04 기기 연결 확인 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-012.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":30}"
+  },
+  "V03-03-013": {
+   "image": "0021d4a95c1bb6c80bfce16f3c71e8bcb69c19aff0f1b82dce20ee18fbcfb66a",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-013\",\"page\":\"V03-03\",\"title\":\"루팅 05-01 이미지 파일 복사\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-013.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":31}"
+  },
+  "V03-03-014": {
+   "image": "a91bed011f8b558b8f6d85ffb9750192879c975b95c24f289238c14c71fcbed9",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-014\",\"page\":\"V03-03\",\"title\":\"루팅 05-02 Magisk 설치 여부 선택\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-014.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":32}"
+  },
+  "V03-03-015": {
+   "image": "bd37a28b860813af78788c45d4fefefe9e327f95d4f763846abf79804ad4288e",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-015\",\"page\":\"V03-03\",\"title\":\"루팅 05-03 파일 복사와 Magisk 설치 완료\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-015.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":33}"
+  },
+  "V03-03-016": {
+   "image": "84671f3d8c81643ded17fb48b2ab101b1b3105064c5f191724335ab6e909e24b",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-016\",\"page\":\"V03-03\",\"title\":\"루팅 06-01 패치한 파일 선택\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-016.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":34}"
+  },
+  "V03-03-017": {
+   "image": "dc849cc5d5d1ef97532c8400ad0867eb30b1bd29c1e6e856d3e6bcedd41ea688",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-017\",\"page\":\"V03-03\",\"title\":\"루팅 06-02 패치한 파일 선택 후 연결 확인 중\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-017.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":35}"
+  },
+  "V03-03-018": {
+   "image": "a1d60aa95f5741ac4dc115ad518ff4f697b3285ed793d7551f91ee76e2587038",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-018\",\"page\":\"V03-03\",\"title\":\"루팅 06-03 패치한 파일 선택 후 연결 확인됨\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-018.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":36}"
+  },
+  "V03-03-019": {
+   "image": "4d4a14265bf19ff62b56229472575e778db72e1cf08302aaadf6ae444e43222c",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-019\",\"page\":\"V03-03\",\"title\":\"루팅 06-04 패치한 파일 선택 후 연결 확인 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-019.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":37}"
+  },
+  "V03-03-020": {
+   "image": "a3d5b3fba78a8e6092dd1b9929f38950ecd56797b7bf1b5d1141c760fb72f773",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-020\",\"page\":\"V03-03\",\"title\":\"루팅 07-01 Fastboot 재부팅\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-020.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":38}"
+  },
+  "V03-03-021": {
+   "image": "13abb900194f60db2b2e3d4be3917efb992bb8a84f17f7a6e4ffb713e7f2d84b",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-021\",\"page\":\"V03-03\",\"title\":\"루팅 07-02 플래싱\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-021.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":39}"
+  },
+  "V03-03-022": {
+   "image": "4b1a197121a619b0e4e4386274de68d81fc2f166dc25c3b7ae117daacf40c959",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-022\",\"page\":\"V03-03\",\"title\":\"루팅 07-03 루팅 완료\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-022.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":40}"
+  },
+  "V03-03-023": {
+   "image": "94373443b7637130d951fe9e19222f1e45989e6042ea468bd7b38cbc69dfcfce",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-023\",\"page\":\"V03-03\",\"title\":\"루팅 07-04 루팅 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-023.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\",\"slide\":41}"
+  },
+  "V03-03-024": {
+   "image": "fec4fd91e05d57a0d2f4fae80f55488abd41073ccf37ce81248313714862d234",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-024\",\"page\":\"V03-03\",\"title\":\"루팅 03-04 img 변환 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-024.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\"}"
+  },
+  "V03-03-025": {
+   "image": "44a152ed8f93e3d139964f335687bb801c7d27eaa0b4857d8ecd9ed21a16e29f",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-025\",\"page\":\"V03-03\",\"title\":\"루팅 05-04 파일 복사 또는 Magisk 설치 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-025.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\"}"
+  },
+  "V03-03-026": {
+   "image": "f6db1bd4d044a5656c3acfa14dd305ea3f6209b0ef427d9759e60af49267de96",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-026\",\"page\":\"V03-03\",\"title\":\"루팅 06-05 패치한 파일 가져오는 중\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-026.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\"}"
+  },
+  "V03-03-027": {
+   "image": "14af8e8593697543a396c0db5979b98f9f83bc3cdcfedada6e7bf26feca337cf",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-027\",\"page\":\"V03-03\",\"title\":\"루팅 06-06 가져올 파일 선택\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-027.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\"}"
+  },
+  "V03-03-028": {
+   "image": "6685db7df8ae6d94d0b59aeef7bdf978d6f59205adf18ab974d4991bb3dffc39",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-028\",\"page\":\"V03-03\",\"title\":\"루팅 06-07 패치한 파일 가져옴\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-028.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\"}"
+  },
+  "V03-03-029": {
+   "image": "a307e795c1d325e751ecf2b322dd394cd161c48e77ff78b01747bb61078d1e00",
+   "svg": null,
+   "meta": "{\"id\":\"V03-03-029\",\"page\":\"V03-03\",\"title\":\"루팅 06-08 패치한 파일을 가져오지 못함\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-03-029.png\",\"doc\":\"design/상세 설계/V03-03 루팅.md\"}"
+  },
+  "V03-04-012": {
+   "image": "a797f109a4c035f13497c1d3647d740dc4a4e304cc7391bcd549720d265ebfed",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-012\",\"page\":\"V03-04\",\"title\":\"EFS 패치 01 안내와 EFS 프로필 정보\",\"group\":\"주요 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-012.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":42}"
+  },
+  "V03-04-013": {
+   "image": "3c61996935316e15d41183647a7206ac68ed6e3e5e8bac1fab574d40675ac7ba",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-013\",\"page\":\"V03-04\",\"title\":\"EFS 패치 02 SIM별 통신사 선택\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-013.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":43}"
+  },
+  "V03-04-014": {
+   "image": "bac99e42f7cfd1546a35aa708734ef26448bfaed6fd4a704bed88d3cfcbcb341",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-014\",\"page\":\"V03-04\",\"title\":\"EFS 패치 03-01 적용 내용 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-014.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":44}"
+  },
+  "V03-04-015": {
+   "image": "93c492bcc6e56c49a0f1435d2a53230b966b018ad102c32a0eeebee2f82b0f01",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-015\",\"page\":\"V03-04\",\"title\":\"EFS 패치 03-03 루트 권한 확인 중\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-015.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":46}"
+  },
+  "V03-04-016": {
+   "image": "53cb6401e6394742bf5a143fd121bf8cf91c773ca911a2b16fe2b32d3303a1f3",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-016\",\"page\":\"V03-04\",\"title\":\"EFS 패치 03-04 루트 권한 확인됨\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-016.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":47}"
+  },
+  "V03-04-017": {
+   "image": "c1cf671980d11d1b07c5caec3c7833cc1c6382c7c4fde86ae2d8c2724ea99b1f",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-017\",\"page\":\"V03-04\",\"title\":\"EFS 패치 03-05 루트 권한 확인 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-017.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":48}"
+  },
+  "V03-04-018": {
+   "image": "53e4b1cdb3d265f7807ad3212fb895f09c6eeb972f8e774073113524f622e42f",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-018\",\"page\":\"V03-04\",\"title\":\"EFS 패치 04-01 진단 포트 개방\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-018.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":49}"
+  },
+  "V03-04-019": {
+   "image": "d98da5d8ad5541aab96dc835c51475c0afb253e8b5ba6ffeaf59db1722600bf5",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-019\",\"page\":\"V03-04\",\"title\":\"EFS 패치 04-02 SIM별 EFS 업로드 중\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-019.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":50}"
+  },
+  "V03-04-020": {
+   "image": "4ea8ac7301c0fe72705f659aa3fb254b39273a8a64ef9c91af6698d2b3896a30",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-020\",\"page\":\"V03-04\",\"title\":\"EFS 패치 04-03 EFS 업로드 완료\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-020.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":51}"
+  },
+  "V03-04-021": {
+   "image": "255678fc7359d2e381d336a0360a214a3bb1678fba8dba4b52ac3349e51c8b20",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-021\",\"page\":\"V03-04\",\"title\":\"EFS 패치 04-04 EFS 업로드 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-021.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":52}"
+  },
+  "V03-04-022": {
+   "image": "0eb5b50971a5a6fb39b9d77089a618c0ac621c4f03786b4579b9ac0dfeac0ea7",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-022\",\"page\":\"V03-04\",\"title\":\"EFS 패치 05-01 VoLTE 활성화 USB 재연결\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-022.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":53}"
+  },
+  "V03-04-023": {
+   "image": "691147ceca6b8058c2dcffeb3ed6e99c083a6241c5c1c79400532ee81c1da879",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-023\",\"page\":\"V03-04\",\"title\":\"EFS 패치 05-02 VoLTE 활성화 설정 적용\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-023.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":54}"
+  },
+  "V03-04-024": {
+   "image": "4841a58d336bdf25fef65110e42c3230151bc76ba9be90ed5477fa4718adfd93",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-024\",\"page\":\"V03-04\",\"title\":\"EFS 패치 05-03 VoLTE 활성화 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-024.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":55}"
+  },
+  "V03-04-025": {
+   "image": "a91a741ab50fa612e29866b6de584b27c1c85119aaa30de6ddb98ebb97fb0d25",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-025\",\"page\":\"V03-04\",\"title\":\"EFS 패치 06 결과 확인\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-025.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":56}"
+  },
+  "V03-04-026": {
+   "image": "bc04d6e5f39af53d6d167f605c7d42cd52facea01fc21a654720880b6898bd70",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-026\",\"page\":\"V03-04\",\"title\":\"EFS 패치 03-02 기기 연결 확인 중\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-026.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\",\"slide\":45}"
+  },
+  "V03-04-027": {
+   "image": "98d312e51fc05442a3efccd3f84466fbd49855ee5e3a6a4f656a2b763dd640b4",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-027\",\"page\":\"V03-04\",\"title\":\"EFS 패치 07 정상 패치 확인\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-027.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\"}"
+  },
+  "V03-04-028": {
+   "image": "068b54d83874c3f4c50f7f3178a506e633586d669046384c9dc45193d6f09eca",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-028\",\"page\":\"V03-04\",\"title\":\"EFS 패치 04-00 모뎀 데이터 백업 중\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-028.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\"}"
+  },
+  "V03-04-029": {
+   "image": "edf399a7af0a5e6285a8dcb470d5c986e6513eb5952699d8aa6440b71ddf98e4",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-029\",\"page\":\"V03-04\",\"title\":\"EFS 패치 06-02 Pixel IMS 설정\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-029.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\"}"
+  },
+  "V03-04-030": {
+   "image": "82d49f473b24560fd360a8fea5d40b3e8c888fa3d8c4c854083e80e8749dc450",
+   "svg": null,
+   "meta": "{\"id\":\"V03-04-030\",\"page\":\"V03-04\",\"title\":\"EFS 패치 소프트뱅크 모뎀 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-04-030.png\",\"doc\":\"design/상세 설계/V03-04 EFS 패치.md\"}"
+  },
+  "V03-05-001": {
+   "image": "163e678f6aec18ab947d50908c01537ae95f3d1a4522fd993f294b682adebce1",
+   "svg": null,
+   "meta": "{\"id\":\"V03-05-001\",\"page\":\"V03-05\",\"title\":\"언루팅 01 안내\",\"group\":\"주요 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-05-001.png\",\"doc\":\"design/상세 설계/V03-05 언루팅.md\",\"slide\":57}"
+  },
+  "V03-05-002": {
+   "image": "fcc084fe7a7975f698bd9644dd1d82ccc83108af7587924a9d326cb497c772f4",
+   "svg": null,
+   "meta": "{\"id\":\"V03-05-002\",\"page\":\"V03-05\",\"title\":\"언루팅 03 순정 이미지 선택\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-05-002.png\",\"doc\":\"design/상세 설계/V03-05 언루팅.md\",\"slide\":59}"
+  },
+  "V03-05-003": {
+   "image": "5c6738eefd3f38d5068bcb39e1e0772365e41872f9cdb13a4d725b672480ba62",
+   "svg": null,
+   "meta": "{\"id\":\"V03-05-003\",\"page\":\"V03-05\",\"title\":\"언루팅 04 기기 연결 확인됨\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-05-003.png\",\"doc\":\"design/상세 설계/V03-05 언루팅.md\",\"slide\":60}"
+  },
+  "V03-05-004": {
+   "image": "e0b10af332dfe20ba7dc5dbba9de8f994582ebfa2d7d5b364fd18781f9929769",
+   "svg": null,
+   "meta": "{\"id\":\"V03-05-004\",\"page\":\"V03-05\",\"title\":\"언루팅 05-01 순정 이미지 플래싱\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-05-004.png\",\"doc\":\"design/상세 설계/V03-05 언루팅.md\",\"slide\":61}"
+  },
+  "V03-05-005": {
+   "image": "cec3a2e927ecb1f5dbf78a18fc34c92fc2fbfbc0861f43e6e6244fef54020cdf",
+   "svg": null,
+   "meta": "{\"id\":\"V03-05-005\",\"page\":\"V03-05\",\"title\":\"언루팅 05-02 순정 이미지 플래싱 완료\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-05-005.png\",\"doc\":\"design/상세 설계/V03-05 언루팅.md\",\"slide\":62}"
+  },
+  "V03-05-006": {
+   "image": "7b40e09356821b26ac643293997d1e29940afafe19771e0292486e9c2230d8c5",
+   "svg": null,
+   "meta": "{\"id\":\"V03-05-006\",\"page\":\"V03-05\",\"title\":\"언루팅 05-03 순정 이미지 플래싱 일부 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-05-006.png\",\"doc\":\"design/상세 설계/V03-05 언루팅.md\",\"slide\":63}"
+  },
+  "V03-05-007": {
+   "image": "239dae35c398ae6d0950be6658bd33b5030b87572f63c683187d5e4742777eb7",
+   "svg": null,
+   "meta": "{\"id\":\"V03-05-007\",\"page\":\"V03-05\",\"title\":\"언루팅 02 파티션 선택\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-05-007.png\",\"doc\":\"design/상세 설계/V03-05 언루팅.md\",\"slide\":58}"
+  },
+  "V03-05-008": {
+   "image": "c5e3da8f23dc05a584c4ba65d0221a477df388247bc49412e423a7deea2fdd4f",
+   "svg": null,
+   "meta": "{\"id\":\"V03-05-008\",\"page\":\"V03-05\",\"title\":\"언루팅 전 EFS 업로드 연결 끊김 경고 대화상자\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-05-008.png\",\"doc\":\"design/상세 설계/V03-05 언루팅.md\"}"
+  },
+  "V03-05-009": {
+   "image": "75bb35e3851a200d5164e4b1f4b6810053a2eabda1702ce4f3fdb55408e8dbe5",
+   "svg": null,
+   "meta": "{\"id\":\"V03-05-009\",\"page\":\"V03-05\",\"title\":\"순정이 아닌 다른 파티션 대화상자\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-05-009.png\",\"doc\":\"design/상세 설계/V03-05 언루팅.md\"}"
+  },
+  "V03-06-001": {
+   "image": "a3f86c7077239a247c194b1b03982686e46d9293c201832a633c1926d9294785",
+   "svg": null,
+   "meta": "{\"id\":\"V03-06-001\",\"page\":\"V03-06\",\"title\":\"부트로더 락 01 안내와 초기화 동의\",\"group\":\"주요 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-06-001.png\",\"doc\":\"design/상세 설계/V03-06 부트로더 락.md\",\"slide\":64}"
+  },
+  "V03-06-002": {
+   "image": "c7eee9cdcece950c9cc0c964928f06d4c24e4c79ba65d3e54dc023a1e5647478",
+   "svg": null,
+   "meta": "{\"id\":\"V03-06-002\",\"page\":\"V03-06\",\"title\":\"부트로더 락 02 기기 연결 확인됨\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-06-002.png\",\"doc\":\"design/상세 설계/V03-06 부트로더 락.md\",\"slide\":65}"
+  },
+  "V03-06-003": {
+   "image": "a20f5146e8292dbc115088b1ca206bfc3817ff1935d22bc9335229822ed83818",
+   "svg": null,
+   "meta": "{\"id\":\"V03-06-003\",\"page\":\"V03-06\",\"title\":\"부트로더 락 03-01 Bootloader 재부팅\",\"group\":\"상황별 시안\",\"view\":\"사용자 조작 대기\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-06-003.png\",\"doc\":\"design/상세 설계/V03-06 부트로더 락.md\",\"slide\":66}"
+  },
+  "V03-06-004": {
+   "image": "069baef8eee535ac52b3d850708fa82510dfe8b051fc5bdde35d0941bde2dd88",
+   "svg": null,
+   "meta": "{\"id\":\"V03-06-004\",\"page\":\"V03-06\",\"title\":\"부트로더 락 03-02 락 실행\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-06-004.png\",\"doc\":\"design/상세 설계/V03-06 부트로더 락.md\",\"slide\":67}"
+  },
+  "V03-06-005": {
+   "image": "a3cf68a3930e700a8baef97abd2813d81ca09657103944c59200d66ea0a1e90a",
+   "svg": null,
+   "meta": "{\"id\":\"V03-06-005\",\"page\":\"V03-06\",\"title\":\"부트로더 락 03-03 락 완료\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-06-005.png\",\"doc\":\"design/상세 설계/V03-06 부트로더 락.md\",\"slide\":68}"
+  },
+  "V03-06-006": {
+   "image": "e6f832c0e5298268d30ad88c7c9acf98ac76d36fb6621088c6c218d813ddb0ae",
+   "svg": null,
+   "meta": "{\"id\":\"V03-06-006\",\"page\":\"V03-06\",\"title\":\"부트로더 락 03-04 락 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-06-006.png\",\"doc\":\"design/상세 설계/V03-06 부트로더 락.md\",\"slide\":69}"
+  },
+  "V03-06-007": {
+   "image": "2e53d7240ab1e304e1b5236bdb864d85e9861cba5a2b0fb3862f046538461b2b",
+   "svg": null,
+   "meta": "{\"id\":\"V03-06-007\",\"page\":\"V03-06\",\"title\":\"부트로더 락 차단 대화상자\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-06-007.png\",\"doc\":\"design/상세 설계/V03-06 부트로더 락.md\"}"
+  },
+  "V03-06-008": {
+   "image": "7d284ac2402b1cd0e2201d1314da6cad997fa1cd45542cf8bdaed5aad4eaf53c",
+   "svg": null,
+   "meta": "{\"id\":\"V03-06-008\",\"page\":\"V03-06\",\"title\":\"순정 상태 미확인 대화상자\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V03-06-008.png\",\"doc\":\"design/상세 설계/V03-06 부트로더 락.md\"}"
+  },
+  "V04-01-004": {
+   "image": "5a3d78126caa48ce43a86ab3a217b49c087b44f4aa689f52c3fdd989abf34c7a",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-004\",\"page\":\"V04-01\",\"title\":\"고급 모드 기기 목록 확인\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-004.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\",\"slide\":71}"
+  },
+  "V04-01-005": {
+   "image": "ddc4435790ea4b90faba7ce09dcec4c717fea2b1bb226d6921e2037011bb46ff",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-005\",\"page\":\"V04-01\",\"title\":\"고급 모드 재부팅\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-005.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\",\"slide\":72}"
+  },
+  "V04-01-006": {
+   "image": "1f212d2f6ba8ee73f28f68c24b83b6256a46f931164ac9eca8b1f0bd98feca52",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-006\",\"page\":\"V04-01\",\"title\":\"고급 모드 부트로더 언락과 락\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-006.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\",\"slide\":73}"
+  },
+  "V04-01-007": {
+   "image": "30a9e255e5fef5f24c16667f6618bf83333f218cf6b84206969a6661a09ae9ad",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-007\",\"page\":\"V04-01\",\"title\":\"고급 모드 img 파일 플래싱\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-007.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\",\"slide\":74}"
+  },
+  "V04-01-008": {
+   "image": "8bcc21a78b23f09d4d32a7c5224ab4325e7f169ad66145e3b2305415c6e864c5",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-008\",\"page\":\"V04-01\",\"title\":\"고급 모드 img 파일 플래싱 실행 전 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-008.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\",\"slide\":75}"
+  },
+  "V04-01-009": {
+   "image": "61d34028e1d25a37f6b0afd6f37f031d645d81493f2975265b9ec3feae646bbe",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-009\",\"page\":\"V04-01\",\"title\":\"고급 모드 img 파일 플래싱 실행 결과\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-009.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\",\"slide\":76}"
+  },
+  "V04-01-010": {
+   "image": "5ad935b1630830cc6f96fed947e40992988cf8369d446df5abf6b439325c9aec",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-010\",\"page\":\"V04-01\",\"title\":\"고급 모드 EFS 업로드\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-010.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\",\"slide\":77}"
+  },
+  "V04-01-011": {
+   "image": "74deb4b9458441c6f3f5aa1e67651eb52cee401caa8bd121dcf8bd72a606afb1",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-011\",\"page\":\"V04-01\",\"title\":\"고급 모드 sin에서 img 변환\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-011.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\",\"slide\":78}"
+  },
+  "V04-01-012": {
+   "image": "7255b92f68ee32aaa588e648316db9d6da5c77f77bcdad8e64a77b524bb8e675",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-012\",\"page\":\"V04-01\",\"title\":\"고급 모드 진단 포트 개방\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-012.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\"}"
+  },
+  "V04-01-013": {
+   "image": "17b9ae1548a410ab28d8468ee36647e2cda8257075900881a79402accda85069",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-013\",\"page\":\"V04-01\",\"title\":\"고급 모드 VoLTE 활성화 설정\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-013.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\"}"
+  },
+  "V04-01-014": {
+   "image": "02680a94bf4381b5c8e701a06d9bade6d8f86b52d9956cf5e65a5550f41110a6",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-014\",\"page\":\"V04-01\",\"title\":\"고급 모드 작업 실행 중\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-014.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\"}"
+  },
+  "V04-01-015": {
+   "image": "e6989e2f190ac33e6559c62cd4d769269b6e90990d47399bccaddeba08c1f6ef",
+   "svg": null,
+   "meta": "{\"id\":\"V04-01-015\",\"page\":\"V04-01\",\"title\":\"고급 모드 작업 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V04-01-015.png\",\"doc\":\"design/상세 설계/V04-01 고급 모드.md\"}"
+  },
+  "V05-01-004": {
+   "image": "caac2e76b6eb77976dcc17120c9bba0946299c276489cc456c74502a0dcf4a9f",
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-004\",\"page\":\"V05-01\",\"title\":\"기타 도구 업데이트 후 최적화\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V05-01-004.png\",\"doc\":\"design/상세 설계/V05-01 기타 도구.md\",\"slide\":79}"
+  },
+  "V05-01-005": {
+   "image": "4306b459e1d7cd62d267e0702d135af7687281584bc2f43c1c0e16f64f66322e",
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-005\",\"page\":\"V05-01\",\"title\":\"기타 도구 업데이트 후 최적화 실행 중\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V05-01-005.png\",\"doc\":\"design/상세 설계/V05-01 기타 도구.md\",\"slide\":80}"
+  },
+  "V05-01-006": {
+   "image": "9ee6e6473cc57635743b76941c1b7ac1148edfe381c923b35d7fcde1e9df6d0f",
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-006\",\"page\":\"V05-01\",\"title\":\"기타 도구 APK 설치\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V05-01-006.png\",\"doc\":\"design/상세 설계/V05-01 기타 도구.md\",\"slide\":81}"
+  },
+  "V05-01-007": {
+   "image": "c580bbd3ce77f64e671bcef3d9226320c0f4d2dcb5e142af73973af219fac914",
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-007\",\"page\":\"V05-01\",\"title\":\"기타 도구 Shizuku 활성화\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V05-01-007.png\",\"doc\":\"design/상세 설계/V05-01 기타 도구.md\",\"slide\":82}"
+  },
+  "V05-01-008": {
+   "image": "8a9cd58d3fea5663d4e3589be7a4dcd14bd5a4fd10c954640000d71806ca83bf",
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-008\",\"page\":\"V05-01\",\"title\":\"기타 도구 수동 업데이트 준비\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V05-01-008.png\",\"doc\":\"design/상세 설계/V05-01 기타 도구.md\",\"slide\":83}"
+  },
+  "V05-01-009": {
+   "image": "006e23bbb517586960dd25120e95e054750f441a6ec4d3d6a31716c6922b3508",
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-009\",\"page\":\"V05-01\",\"title\":\"기타 도구 순정 복구 안내\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V05-01-009.png\",\"doc\":\"design/상세 설계/V05-01 기타 도구.md\",\"slide\":84}"
+  },
+  "V05-01-010": {
+   "image": "5706d4106cfdfaabe077d088c61387be70ea39cea59a74f0840dd8e5575ee475",
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-010\",\"page\":\"V05-01\",\"title\":\"기타 도구 작업 완료\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V05-01-010.png\",\"doc\":\"design/상세 설계/V05-01 기타 도구.md\"}"
+  },
+  "V05-01-011": {
+   "image": "d946e8ffe361cf9b2a7c5ee0d05f2cd69d05ddeeba69102a43393ac318e351ca",
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-011\",\"page\":\"V05-01\",\"title\":\"기타 도구 작업 실패\",\"group\":\"상황별 시안\",\"view\":\"오류와 일부 적용\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V05-01-011.png\",\"doc\":\"design/상세 설계/V05-01 기타 도구.md\"}"
+  },
+  "V05-01-012": {
+   "image": "86aea94a182efeaa275f76e7bcb6152d7924eeae071d9080db506614750f541e",
+   "svg": null,
+   "meta": "{\"id\":\"V05-01-012\",\"page\":\"V05-01\",\"title\":\"기타 도구 Pixel IMS 설정\",\"group\":\"주요 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V05-01-012.png\",\"doc\":\"design/상세 설계/V05-01 기타 도구.md\"}"
+  },
+  "V06-01-001": {
+   "image": "fbb090e18ad0082743d49e970428f17551947daa59d7aaeb45c30f545d1eeeab",
+   "svg": null,
+   "meta": "{\"id\":\"V06-01-001\",\"page\":\"V06-01\",\"title\":\"작업 기록 기록 목록\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V06-01-001.png\",\"doc\":\"design/상세 설계/V06-01 작업 기록.md\"}"
+  },
+  "V06-01-002": {
+   "image": "284a7e2e139e5e0d2893fd71ee55093494543bfca5d0766574285c97f816d0cf",
+   "svg": null,
+   "meta": "{\"id\":\"V06-01-002\",\"page\":\"V06-01\",\"title\":\"작업 기록 기록 없음\",\"group\":\"상황별 시안\",\"view\":\"빈 결과\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V06-01-002.png\",\"doc\":\"design/상세 설계/V06-01 작업 기록.md\"}"
+  },
+  "V06-01-003": {
+   "image": "7c0320f0a65b3b9763e06aa51b00ea0eb2d5ab9a033a6dc88055a89fc5156955",
+   "svg": null,
+   "meta": "{\"id\":\"V06-01-003\",\"page\":\"V06-01\",\"title\":\"작업 기록 단계별 결과와 오류 상세\",\"group\":\"상황별 시안\",\"view\":\"결과 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V06-01-003.png\",\"doc\":\"design/상세 설계/V06-01 작업 기록.md\"}"
+  },
+  "V06-01-004": {
+   "image": "1766ca0ddaf7a7bdf88e4141f99dd98d56900c6fce8d79c7083234f064a1ee15",
+   "svg": null,
+   "meta": "{\"id\":\"V06-01-004\",\"page\":\"V06-01\",\"title\":\"작업 기록 지원용 로그 미리보기와 내보내기\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V06-01-004.png\",\"doc\":\"design/상세 설계/V06-01 작업 기록.md\"}"
+  },
+  "V07-01-001": {
+   "image": "d3f6338ec34731d0fec448a616d12d16a3b5be40bcd7abe3988a0001d35f1d5a",
+   "svg": null,
+   "meta": "{\"id\":\"V07-01-001\",\"page\":\"V07-01\",\"title\":\"설정과 도구 및 정보 도구 경로와 캐시 및 버전\",\"group\":\"주요 시안\",\"view\":\"본 화면\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V07-01-001.png\",\"doc\":\"design/상세 설계/V07-01 설정.md\"}"
+  },
+  "V07-01-002": {
+   "image": "5ca30e5a1bb72af99cf705e4946ba94888218f574cd2049bd141eeb11141f2f7",
+   "svg": null,
+   "meta": "{\"id\":\"V07-01-002\",\"page\":\"V07-01\",\"title\":\"설정과 도구 및 정보 CLI 사용 안내\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V07-01-002.png\",\"doc\":\"design/상세 설계/V07-01 설정.md\"}"
+  },
+  "V07-01-003": {
+   "image": "10c4da6ab9cf258143b86543e463235ad2a5203cc0b66c990f703c921dc5a73f",
+   "svg": null,
+   "meta": "{\"id\":\"V07-01-003\",\"page\":\"V07-01\",\"title\":\"설정 캐시 비우기 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V07-01-003.png\",\"doc\":\"design/상세 설계/V07-01 설정.md\"}"
+  },
+  "V07-01-004": {
+   "image": "43329977becaa97973763aec921f14ff6d477213877baea1f1b9dbac5d47fbef",
+   "svg": null,
+   "meta": "{\"id\":\"V07-01-004\",\"page\":\"V07-01\",\"title\":\"설정과 도구 및 정보 스킬 설치 안내\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V07-01-004.png\",\"doc\":\"design/상세 설계/V07-01 설정.md\"}"
+  },
+  "V07-01-005": {
+   "image": "659a1ff9dc9169aaf1e79b1c720ed0049fb5de7f6c0fd5cec586b84c40e5384c",
+   "svg": null,
+   "meta": "{\"id\":\"V07-01-005\",\"page\":\"V07-01\",\"title\":\"설정과 도구 및 정보 프로그램 정보\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V07-01-005.png\",\"doc\":\"design/상세 설계/V07-01 설정.md\"}"
+  },
+  "V07-01-006": {
+   "image": "274f85272f41a0acaac15cfadf2a84b5b455b53bcf2a0a8c81f5b315d84156e0",
+   "svg": null,
+   "meta": "{\"id\":\"V07-01-006\",\"page\":\"V07-01\",\"title\":\"설정과 도구 및 정보 새 버전 있음\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V07-01-006.png\",\"doc\":\"design/상세 설계/V07-01 설정.md\"}"
+  },
+  "V07-01-007": {
+   "image": "eb4e4486375b9f9d96460c30a59ff6b62cb18f902f1fb0a0535ddeb0e74c6dce",
+   "svg": null,
+   "meta": "{\"id\":\"V07-01-007\",\"page\":\"V07-01\",\"title\":\"설정과 도구 및 정보 업데이트 중\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V07-01-007.png\",\"doc\":\"design/상세 설계/V07-01 설정.md\"}"
+  },
+  "V07-01-008": {
+   "image": "7db95e41fac9db5f284bbe3988fd05cb20d8bf25c58942c36543d259c91fd15f",
+   "svg": null,
+   "meta": "{\"id\":\"V07-01-008\",\"page\":\"V07-01\",\"title\":\"설정과 도구 및 정보 업데이트 실패\",\"group\":\"상황별 시안\",\"view\":\"선택과 안내\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V07-01-008.png\",\"doc\":\"design/상세 설계/V07-01 설정.md\"}"
+  },
+  "V08-01-008": {
+   "image": "1778b042db0befab02e1ed8621df1b33dab91d551977a7efd9d5690890cc9285",
+   "svg": null,
+   "meta": "{\"id\":\"V08-01-008\",\"page\":\"V08-01\",\"title\":\"작업 중 메인 화면으로 이동 확인\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V08-01-008.png\",\"doc\":\"design/상세 설계/V08-01 공통 대화상자.md\",\"slide\":85}"
+  },
+  "V08-01-009": {
+   "image": "7a1020df98e53d29158d5e73c691b02f438fbdb241e9c5f14b5d0b995cc72de3",
+   "svg": null,
+   "meta": "{\"id\":\"V08-01-009\",\"page\":\"V08-01\",\"title\":\"대상 기기 선택 대화상자\",\"group\":\"상황별 시안\",\"view\":\"기기 연결\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V08-01-009.png\",\"doc\":\"design/상세 설계/V08-01 공통 대화상자.md\"}"
+  },
+  "V08-01-010": {
+   "image": "f24ffae35fc9783d9526aeabba7e50c87d3bb5a31e5f82a56ee20b0ababc5776",
+   "svg": null,
+   "meta": "{\"id\":\"V08-01-010\",\"page\":\"V08-01\",\"title\":\"기록 중 창 닫기 안내 대화상자\",\"group\":\"상황별 시안\",\"view\":\"실행 중\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V08-01-010.png\",\"doc\":\"design/상세 설계/V08-01 공통 대화상자.md\"}"
+  },
+  "V08-01-011": {
+   "image": "a97aae2fc31f62563a9df4c664cb8809c3e5c5ac56c6378e409c9cf470313134",
+   "svg": null,
+   "meta": "{\"id\":\"V08-01-011\",\"page\":\"V08-01\",\"title\":\"작업 중지 확인 대화상자\",\"group\":\"상황별 시안\",\"view\":\"실행 전 확인\",\"status\":\"reviewed\",\"width\":2048,\"height\":1152,\"image\":\"screens/images/V08-01-011.png\",\"doc\":\"design/상세 설계/V08-01 공통 대화상자.md\"}"
+  }
+ },
+ "protectedFiles": {
+  "design/STYLE_GUIDE.md": "1db876bb91b6ca45f7bc45900ddc4c45042a816ac8dc90953c77da6643f274c4"
+ }
+}

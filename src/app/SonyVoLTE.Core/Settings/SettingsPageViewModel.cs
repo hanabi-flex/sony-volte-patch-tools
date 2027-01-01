@@ -8,7 +8,7 @@ using SonyVoLTE.Core.Wizard;
 
 namespace SonyVoLTE.Core.Settings;
 
-/// <summary>도구 경로, 캐시와 저장 위치, 버전 정보, CLI와 스킬 안내(V07-01). 바꾼 값은 엔진이 검사한 뒤 바로 저장한다.</summary>
+/// <summary>도구 경로, 캐시와 저장 위치, 버전 정보, CLI와 스킬 안내, 정보(V07-01). 바꾼 값은 엔진이 검사한 뒤 바로 저장한다.</summary>
 public sealed partial class SettingsPageViewModel : EngineTaskViewModel
 {
     private static readonly TimeSpan QueryLimit = TimeSpan.FromSeconds(30);
@@ -63,6 +63,7 @@ public sealed partial class SettingsPageViewModel : EngineTaskViewModel
     {
         SettingsCategory.Cli => SettingsScreen.S002,
         SettingsCategory.Skill => SettingsScreen.S004,
+        SettingsCategory.About => AboutScreen,
         _ => SettingsScreen.S001,
     };
 
@@ -180,19 +181,19 @@ public sealed partial class SettingsPageViewModel : EngineTaskViewModel
     public bool AreExamplesCopied => Copied == CopyTarget.Examples;
 
     /// <summary>실행 중인 작업이 쓰는 도구와 캐시는 바꾸지 않는다.</summary>
-    internal bool CanChangeTools => !IsEngineLocked && !IsLeaving;
+    internal bool CanChangeTools => !IsEngineLocked && !IsLeaving && _phase == UpdatePhase.None;
 
-    public bool CanOpenCategory => !IsClearing;
+    public bool CanOpenCategory => !IsChanging;
 
     /// <summary>복사했다는 문구를 보이는 곳.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsInfoCopied), nameof(IsPathCopied), nameof(AreExamplesCopied))]
     private partial CopyTarget Copied { get; set; }
 
-    private bool CanLeave => !IsClearing && !IsLeaving;
+    private bool CanLeave => !IsClearing && !IsLeaving && _phase != UpdatePhase.Restart;
 
     private bool CanClearCache =>
-        _profileQuery == QueryState.Done && _cache != CacheState.None && !IsEngineLocked && !IsClearing && !IsLeaving;
+        _profileQuery == QueryState.Done && _cache != CacheState.None && !IsEngineLocked && !IsChanging && !IsLeaving;
 
     private bool CanOpenCache => !IsClearing && _exists(CachePath);
 
@@ -203,16 +204,37 @@ public sealed partial class SettingsPageViewModel : EngineTaskViewModel
     private bool CanOpenSkillFolder => SkillPath is not null;
 
     /// <summary>페이지에 들어왔다. 조회를 스스로 시작한다.</summary>
-    public Task EnterAsync()
+    /// <param name="target">먼저 열 분류.</param>
+    public async Task EnterAsync(SettingsTarget? target = null)
     {
         Context.Desktop.Returned += OnReturned;
-        return RunInBackgroundAsync(cancellation => Task.WhenAll(ReadToolsAsync(cancellation), ReadProfileAsync(cancellation)));
+        Update.Changed += OnUpdateChanged;
+        ShowRestart();
+        if (target is not null)
+        {
+            SelectedCategory = target.Category;
+            Refresh();
+            CheckUpdateIfNeeded();
+        }
+
+        var reading = RunInBackgroundAsync(cancellation => Task.WhenAll(ReadToolsAsync(cancellation), ReadProfileAsync(cancellation)));
+        if (target is { StartsUpdate: true })
+        {
+            await (Update.IsChecked ? Task.CompletedTask : Update.CheckAsync());
+            if (InstallUpdateCommand.CanExecute(null))
+            {
+                await InstallUpdateCommand.ExecuteAsync(null);
+            }
+        }
+
+        await reading;
     }
 
     /// <summary>페이지를 떠났다.</summary>
     public void Close()
     {
         Context.Desktop.Returned -= OnReturned;
+        Update.Changed -= OnUpdateChanged;
         Detach();
     }
 
@@ -281,6 +303,7 @@ public sealed partial class SettingsPageViewModel : EngineTaskViewModel
         CacheResult = null;
         HasLicenseError = false;
         Refresh();
+        CheckUpdateIfNeeded();
     }
 
     [RelayCommand(CanExecute = nameof(CanLeave), AllowConcurrentExecutions = true)]
@@ -414,7 +437,7 @@ public sealed partial class SettingsPageViewModel : EngineTaskViewModel
 
         // 탐색기에서 폴더를 지웠을 수 있다.
         Refresh();
-        if (!IsClearing)
+        if (!IsChanging)
         {
             await RunInBackgroundAsync(ReadLocksAsync);
         }
@@ -454,8 +477,8 @@ public sealed partial class SettingsPageViewModel : EngineTaskViewModel
         var query = ++_lockQuery;
         var config = await QueryAsync("config show", QueryLimit, cancellation);
 
-        // 캐시를 비우는 동안 읽은 것은 이 앱의 잠금이다.
-        if (config.IsDone && query == _lockQuery && !IsClearing && !cancellation.IsCancellationRequested
+        // 캐시를 비우거나 업데이트하는 동안 읽은 것은 이 앱의 잠금이다.
+        if (config.IsDone && query == _lockQuery && !IsChanging && !cancellation.IsCancellationRequested
             && config.DataValue("locks") is { ValueKind: JsonValueKind.Array } locks)
         {
             IsEngineLocked = locks.GetArrayLength() > 0;
@@ -636,6 +659,9 @@ public sealed partial class SettingsPageViewModel : EngineTaskViewModel
         OpenSkillFolderCommand.NotifyCanExecuteChanged();
         CopyInfoCommand.NotifyCanExecuteChanged();
         CopyCliPathCommand.NotifyCanExecuteChanged();
+        CheckUpdateCommand.NotifyCanExecuteChanged();
+        InstallUpdateCommand.NotifyCanExecuteChanged();
+        CancelUpdateCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>같은 내용이면 목록을 그대로 두어 포커스를 지킨다.</summary>
@@ -649,6 +675,7 @@ public sealed partial class SettingsPageViewModel : EngineTaskViewModel
                 new(SettingsCategory.Version, "\uE946", Strings.Get("settings.nav.version")),
                 new(SettingsCategory.Cli, "\uE943", Strings.Get("settings.nav.cli")),
                 new(SettingsCategory.Skill, "\uE99A", Strings.Get("settings.nav.skill")),
+                new(SettingsCategory.About, "\uE897", Strings.Get("settings.nav.about")),
             ]);
         Folders = Keep(
             Folders,

@@ -47,6 +47,8 @@ internal static partial class DevEngine
         "config show" => ConfigAsync(session),
         "config set" when session.Arguments.Any(argument => argument.StartsWith("tools.", StringComparison.Ordinal)) => SetToolAsync(session),
         "patches cache clear" => ClearCacheAsync(session),
+        "update check" => CheckAppAsync(session),
+        "update install" => InstallAppAsync(session),
         _ => null,
     };
 
@@ -120,6 +122,60 @@ internal static partial class DevEngine
         }
 
         session.Result(0, data: new { values = new[] { new { key, value, isDefault = value.Length == 0, version } } });
+    }
+
+    /// <summary><c>newversion=available|manual|slow|이유 코드</c>. 생략하면 최신 버전이다.</summary>
+    private static async Task CheckAppAsync(ScriptedSession session)
+    {
+        var state = DevOptions.Read("newversion") ?? "latest";
+        await DelayOrCancelAsync(session, state == "slow" ? 60 : 0.5);
+        if (state is not ("latest" or "available" or "manual"))
+        {
+            session.Result(1, state);
+            return;
+        }
+
+        session.Result(0, data: new
+        {
+            current = App.Version,
+            latest = state == "latest" ? App.Version : "1.0",
+            isAvailable = state != "latest",
+            url = "https://github.com/hanabi-flex/sony-volte-patch-tools/releases/tag/1.0",
+            bytes = 131072000,
+            canInstall = state == "available",
+            isReplacing = false,
+        });
+    }
+
+    /// <summary><c>install=slow|이유 코드</c>. 생략하면 앱을 닫는 데까지 간다. 파일은 바꾸지 않는다.</summary>
+    private static async Task InstallAppAsync(ScriptedSession session)
+    {
+        var ending = DevOptions.Read("install") ?? "ok";
+        var cancelled = WatchCancelAsync(session);
+        session.StepStart("download", "read", "common.step.update.download", new { version = "1.0" });
+        for (var value = 0.0; value <= 1; value += 0.05)
+        {
+            session.Progress("download", value);
+            await Task.WhenAny(cancelled, session.Delay(ending == "slow" && value >= 0.4 ? 60 : 0.1));
+            if (cancelled.IsCompleted)
+            {
+                session.Result(4, cancelRequested: true);
+                return;
+            }
+        }
+
+        session.StepEnd("download", "read");
+        session.StepStart("prepare", "read", "common.step.update.prepare");
+        await session.Delay(1.5);
+        session.StepEnd("prepare", "read");
+        if (ending is "ok" or "slow")
+        {
+            session.Result(0, data: new { isReplacing = true });
+        }
+        else
+        {
+            session.Result(1, ending);
+        }
     }
 
     private static object NewflasherTool(string state, string? version = null) =>

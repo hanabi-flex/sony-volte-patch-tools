@@ -13,6 +13,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from http.client import HTTPException
+from pathlib import Path
 from urllib.parse import quote, urljoin
 from zipfile import BadZipFile
 
@@ -82,29 +83,65 @@ class Downloader:
             raise EngineError("integrity")
         return content
 
-    def _get(self, url: str, on_chunk: Callable[[int, bytes], None] | None = None, limit: int = MAX_BODY) -> bytes:
+    def save(self, url: str, size: int, sha256: str, path: Path, on_received: Callable[[int], None]) -> None:
+        """download와 같지만 메모리에 두지 않고 path에 쓴다. 쓰지 못하면 save-failed다."""
+        if not url.startswith(_SECURE):
+            raise EngineError("http", {"cause": "format"})
+        digest, received = hashlib.sha256(), 0
+
+        def write(offset: int, chunk: bytes) -> None:
+            nonlocal digest, received
+            try:
+                if offset == 0:
+                    stream.seek(0)
+                    stream.truncate()
+                    digest = hashlib.sha256()
+                stream.write(chunk)
+            except OSError as error:
+                raise EngineError("save-failed") from error
+            digest.update(chunk)
+            received = offset + len(chunk)
+            on_received(received)
+
+        try:
+            with open(path, "wb", buffering=0) as stream:
+                self._get(url, write, size, keeps=False)
+        except _TooLarge:
+            raise EngineError("integrity") from None
+        if received != size or digest.hexdigest() != sha256:
+            raise EngineError("integrity")
+
+    def _get(
+        self,
+        url: str,
+        on_chunk: Callable[[int, bytes], None] | None = None,
+        limit: int = MAX_BODY,
+        keeps: bool = True,
+    ) -> bytes:
         """
         시간 초과와 5xx는 잠시 뒤 한 번만 다시 시도한다. on_chunk는 받은 위치와 내용이며, 다시 시도하면 0부터
-        다시 부른다. limit보다 크면 그만 받는다.
+        다시 부른다. limit보다 크면 그만 받는다. keeps가 False이면 내용을 모으지 않고 빈 값을 돌려준다.
         """
         try:
-            return self._fetch(url, on_chunk, limit)
+            return self._fetch(url, on_chunk, limit, keeps)
         except EngineError as error:
             if error.details.get("cause") != "timeout" and error.details.get("status", 0) < 500:
                 raise
         self._control.wait(RETRY_DELAY)
-        return self._fetch(url, on_chunk, limit)
+        return self._fetch(url, on_chunk, limit, keeps)
 
-    def _fetch(self, url: str, on_chunk: Callable[[int, bytes], None] | None, limit: int) -> bytes:
-        body = bytearray()
+    def _fetch(self, url: str, on_chunk: Callable[[int, bytes], None] | None, limit: int, keeps: bool) -> bytes:
+        body, size = bytearray(), 0
         try:
             # 취소하면 읽던 스레드가 연결을 쥐고 있어 닫기를 기다리게 되므로 다 받았을 때만 닫는다.
             response = self._control.run_blocking(lambda: self._open(url))
             while chunk := self._control.run_blocking(lambda: response.read(_CHUNK)):
                 if on_chunk:
-                    on_chunk(len(body), chunk)
-                body += chunk
-                if len(body) > limit:
+                    on_chunk(size, chunk)
+                if keeps:
+                    body += chunk
+                size += len(chunk)
+                if size > limit:
                     break
             # 연결이 끊겨도 나눠 읽으면 오류 없이 끝나므로 남은 크기를 본다.
             missing = getattr(response, "length", None)
@@ -114,7 +151,7 @@ class Downloader:
             raise _http_error(error) from error
         except (OSError, HTTPException) as error:
             raise EngineError("network", {"cause": _cause(error)}) from error
-        if len(body) > limit:
+        if size > limit:
             raise _TooLarge
         if missing:
             raise EngineError("network", {"cause": "connect"})

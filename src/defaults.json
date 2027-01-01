@@ -1,6 +1,7 @@
 {
   "formatVersion": 1,
   "settings": {
+    "app.repository": "hanabi-flex/sony-volte-patch-tools",
     "agreement.acceptedAt": "",
     "agreement.version": "",
     "language": "system",
@@ -22,6 +23,7 @@
     "apps.pixelIms.size": "32605353",
     "apps.pixelIms.sha256": "4b7d9546cabf476a9e4db4cc7e5e0c7acbe9f1d32337ed66ae92cab24934dc5a",
     "pathWarning.dismissedPath": "",
+    "updates.dismissedVersion": "",
     "urls.guide": "https://github.com/hanabi-flex/sony-volte-patch-tools/blob/main/docs/guide/usage.md",
     "urls.sonyCafeVoLTE": "https://cafe.naver.com/ArticleList.nhn?search.clubid=18234948&search.menuid=582&search.boardtype=L",
     "urls.sonyCafe": "https://cafe.naver.com/x1smart",

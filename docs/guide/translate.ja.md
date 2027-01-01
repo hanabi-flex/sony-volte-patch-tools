@@ -27,9 +27,9 @@ SONY VoLTE Patch Toolsをほかの言語で表示する翻訳ファイルの作�
 
 | テンプレート | ファイル |
 | --- | --- |
-| 韓国語 | [ko-KR.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/ko-KR.json) |
-| 英語 | [en-US.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/en-US.json) |
-| 日本語 | [ja-JP.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/ja-JP.json) |
+| 韓国語 | [ko-KR.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev5/ko-KR.json) |
+| 英語 | [en-US.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev5/en-US.json) |
+| 日本語 | [ja-JP.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev5/ja-JP.json) |
 
 3つのファイルの構成は同じです。読みやすい言語のファイルを選んでください。
 
@@ -179,7 +179,9 @@ $locale = 'fr-FR'
 
 ## 新しいバージョンに切り替えるとき
 
-追加した翻訳ファイルは、新しいバージョンには含まれていません。[新しいバージョンへの切り替え](usage.ja.md#新しいバージョンへの切り替え)を行うときに、以前のプログラムフォルダーの`lang`から、**自分で追加したファイルだけ**を新しいフォルダーの`lang`にコピーしてください。`ko-KR.json`、`en-US.json`、`ja-JP.json`はコピーしないでください。新しいバージョンの文言が以前のものに置き換わってしまいます。
+プログラムから更新した場合、追加した翻訳ファイルはそのまま残ります。最初から入っている`ko-KR.json`、`en-US.json`、`ja-JP.json`を自分で編集した場合は、新しいバージョンのファイルに置き換わり、編集したファイルはプログラムフォルダーの`data\replaced`に保管されます。追加した翻訳ファイルと同じ名前のファイルが新しいバージョンに含まれている場合も同様です。
+
+[手動で切り替える](usage.ja.md#手動で切り替える)ときは、以前のプログラムフォルダーの`lang`から、**自分で追加したファイルだけ**を新しいフォルダーの`lang`にコピーしてください。`ko-KR.json`、`en-US.json`、`ja-JP.json`はコピーしないでください。新しいバージョンの文言が以前のものに置き換わってしまいます。
 
 新しく追加された文言は、翻訳するまで英語で表示されます。[上の方法](#誤っている文言や抜けている文言を探す)で探して翻訳してください。英語の文言の内容が変わった場合は、以前の翻訳がそのまま表示されるため、[変更履歴](../../CHANGELOG.ja.md)を確認して翻訳も修正してください。
 

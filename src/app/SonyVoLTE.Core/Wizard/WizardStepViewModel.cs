@@ -17,6 +17,8 @@ public sealed record WizardContext(
 {
     /// <summary>메인과 EFS 패치가 함께 쓰는 EFS 프로필 카드.</summary>
     public ProfileCardViewModel Profile { get; init; } = null!;
+
+    public AppUpdate Update { get; init; } = null!;
 }
 
 /// <summary>단계를 연 마법사. 단계가 끝나거나 건너뛰면 다음으로 갈 곳을 부른다.</summary>

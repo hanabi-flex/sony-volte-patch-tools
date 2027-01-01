@@ -42,9 +42,10 @@ URL_KEYS = (
 )
 
 # 배포할 때 정하고 사용자가 바꾸지 않는 키.
-READ_ONLY_KEYS = ("bundled.magiskVersion", *APP_KEYS, *URL_KEYS)
+READ_ONLY_KEYS = ("app.repository", "bundled.magiskVersion", *APP_KEYS, *URL_KEYS)
 
 KEYS = (
+    "app.repository",
     "agreement.acceptedAt",
     "agreement.version",
     "language",
@@ -56,11 +57,13 @@ KEYS = (
     "bundled.magiskVersion",
     *APP_KEYS,
     "pathWarning.dismissedPath",
+    "updates.dismissedVersion",
     *URL_KEYS,
 )
 
 # defaults.json을 읽을 수 없을 때도 조회 명령이 동작하도록 둔 값. 기준은 defaults.json이다.
 _ESSENTIAL_DEFAULTS = {
+    "app.repository": "hanabi-flex/sony-volte-patch-tools",
     "language": "system",
     "patches.repository": "hellojo011/Xperia_KR_EFS_REPO",
     "patches.channel": "stable",

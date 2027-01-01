@@ -47,6 +47,8 @@ internal sealed class DevDesktop : IDesktop
 
     public bool CopyText(string text) => Report("복사", text).Result;
 
+    public Task<bool> CloseAppAsync() => Report("앱 닫기", DevOptions.Read("install") ?? string.Empty);
+
     private static IReadOnlyList<string> Files(string fallback) => Pick switch
     {
         null => [fallback],

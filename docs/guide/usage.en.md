@@ -260,6 +260,15 @@ You can run the same tasks with commands or have an AI agent do them. The CLI an
 
 ## Moving to a new version
 
+If a new version is available when you start the program, a message appears. Select **Update** to download the new version. The program then closes and restarts as the new version. Your settings, task history, modem data backups and any translation files you added are kept. You can also check for updates and install them in **Settings > About**.
+
+- Before you update, close the CLI and any other programs that are using files in the program folder.
+- If you use the skill, copy the `skills\sony-volte` folder to the skills folder of your AI agent again after the update.
+
+### Moving manually
+
+Version 1.0-dev4 and earlier cannot update themselves. If you use one of these versions, or if the update fails, move to the new version manually.
+
 1. Extract the new version to a new folder.
 2. Copy the `data` folder from the previous program folder to the new folder. This carries over your settings, task history and modem data backups.
 3. If you have [translation files you added yourself](translate.en.md#when-you-move-to-a-new-version), copy only those files from the `lang` folder of the previous program folder to the `lang` folder of the new one. Do not copy the included `ko-KR.json`, `en-US.json` and `ja-JP.json` files.

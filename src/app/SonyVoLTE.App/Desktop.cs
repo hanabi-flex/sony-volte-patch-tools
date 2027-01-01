@@ -16,12 +16,14 @@ internal sealed class Desktop : IDesktop
     // 앱을 닫을 때까지만 기억한다. 확장자마다 마지막으로 고른 폴더에서 연다.
     private readonly Dictionary<string, string> _folders = [];
     private WindowId _window;
+    private Func<Task<bool>> _close = () => Task.FromResult(false);
     private bool _wasLeft;
 
     public event EventHandler? Returned;
 
-    public void Attach(Window window)
+    public void Attach(MainWindow window)
     {
+        _close = window.CloseAsync;
         _window = window.AppWindow.Id;
         window.Activated += (_, e) =>
         {
@@ -172,6 +174,8 @@ internal sealed class Desktop : IDesktop
             return false;
         }
     }
+
+    public Task<bool> CloseAppAsync() => _close();
 
     /// <summary>고르는 창을 열지 못하면 취소한 것으로 본다.</summary>
     private static async Task<T?> PickAsync<T>(Func<Task<T?>> pick)

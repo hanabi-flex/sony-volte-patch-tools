@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using SonyVoLTE.Core;
 using SonyVoLTE.Core.Controls;
+using SonyVoLTE.Core.Settings;
 using SonyVoLTE.Core.Wizard;
 
 namespace SonyVoLTE.App.Dev;
@@ -19,9 +20,11 @@ internal static class DevOptions
 
     public static string? Dialog { get; } = Read("dialog");
 
-    /// <summary>페이지를 열 때 넘길 값. 마법사는 <c>step=2</c>(0은 결과), 고급 모드와 기타 도구는 <c>open=V04-01-007</c>이고 <c>keeponly=1</c>을 더하면 모뎀 정리를 켠다.</summary>
+    /// <summary>페이지를 열 때 넘길 값. 마법사는 <c>step=2</c>(0은 결과), 고급 모드와 기타 도구는 <c>open=V04-01-007</c>이고 <c>keeponly=1</c>을 더하면 모뎀 정리를 켠다. 설정은 <c>open=about</c>처럼 분류 이름이고 <c>start=1</c>을 더하면 업데이트를 바로 시작한다.</summary>
     public static object? Parameter { get; } = Read("step") is { } step
         ? new WizardReturnTarget(int.Parse(step, CultureInfo.InvariantCulture), string.Empty)
+        : Page == AppPage.Settings && Enum.TryParse<SettingsCategory>(Read("open"), ignoreCase: true, out var category)
+            ? new SettingsTarget(category, Read("start") is not null)
         : Read("keeponly") is not null ? new ToolsTarget(Read("open")!, StartsKeepOnly: true) : Read("open");
 
     /// <summary>배율이 높아 줄어든 창을 흉내 낼 내용 폭.</summary>

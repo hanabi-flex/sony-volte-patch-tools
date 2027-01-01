@@ -1,3 +1,5 @@
+using SonyVoLTE.Core;
+
 namespace SonyVoLTE.App;
 
 public static class Program
@@ -17,6 +19,12 @@ public static class Program
         if (instance is null)
         {
             // 이미 실행 중인 창을 앞으로 가져오게 하고 창을 열지 않고 끝낸다.
+            return 0;
+        }
+
+        // 업데이트하다 멈췄으면 앱 폴더에 두 버전의 파일이 섞여 있을 수 있으므로 창을 열기 전에 이어서 한다.
+        if (AppUpdate.Resume(Path.GetDirectoryName(Environment.ProcessPath)!, Environment.GetCommandLineArgs()))
+        {
             return 0;
         }
 

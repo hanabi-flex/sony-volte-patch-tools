@@ -153,7 +153,7 @@ def stored_files(tree: list[dict]) -> tuple[dict[str, Blob], list[str]]:
         path = entry["path"]
         if entry["type"] == "tree" or not (path == INFO_FILE or path.startswith((*folders, "GLOBAL/"))):
             continue
-        if entry["type"] != "blob" or entry["mode"] == _SYMLINK or not _is_safe(path, names):
+        if entry["type"] != "blob" or entry["mode"] == _SYMLINK or not is_safe(path, names):
             unusable.append(path)
             continue
         size, sha = entry["size"], entry["sha"]
@@ -172,7 +172,7 @@ def stored_files(tree: list[dict]) -> tuple[dict[str, Blob], list[str]]:
     return found, unusable
 
 
-def _is_safe(path: str, names: dict[str, str]) -> bool:
+def is_safe(path: str, names: dict[str, str]) -> bool:
     """names는 앞서 본 파일과 폴더다. 대소문자만 다르면 Windows에서 서로 덮어쓴다."""
     parts = path.split("/")
     if any(not part or _UNSAFE_NAME.fullmatch(part) for part in parts):

@@ -2,6 +2,7 @@ using SonyVoLTE.Core.Controls;
 using SonyVoLTE.Core.Devices;
 using SonyVoLTE.Core.Engine;
 using SonyVoLTE.Core.Profile;
+using SonyVoLTE.Core.Settings;
 
 namespace SonyVoLTE.Core.Tests;
 
@@ -19,6 +20,7 @@ public class HomeTests
     private ScriptedEngine _engine = null!;
     private SettingsStore _settings = null!;
     private AppStart _start = null!;
+    private AppUpdate? _update;
 
     [TestInitialize]
     public void Prepare()
@@ -27,6 +29,7 @@ public class HomeTests
         _start = new AppStart(_folder);
         _start.Pretend(SafeFolder, canWrite: true);
         Answer("config set", session => session.Result(0));
+        Answer("update check", session => session.Result(0, data: new { latest = "1.0-dev5", isAvailable = false }));
         Answer("patches status", session => session.Result(0, data: Fields("261020-0410", "1111111aaaa")));
         Answer("patches list", session => session.Result(0, data: new
         {
@@ -311,6 +314,122 @@ public class HomeTests
         Assert.AreEqual(HomeScreen.S009, unreadable.CurrentScreen);
     }
 
+    [ScreenTestMethod]
+    public async Task New_version_is_told_once_per_start()
+    {
+        SetAgreed(true);
+        HasNewVersion("1.0-dev6");
+
+        await Create().OnShownAsync();
+        await Create().OnShownAsync();
+
+        Assert.AreEqual("update 1.0-dev6", _dialogs.Shown.Single());
+        Assert.HasCount(1, _engine.Calls.Where(call => call[0] == "update"));
+        Assert.IsEmpty(_navigator.Opened);
+        Assert.IsNull(_settings.Get("updates.dismissedVersion"));
+    }
+
+    [ScreenTestMethod]
+    public async Task New_version_is_not_looked_for_before_agreeing()
+    {
+        HasNewVersion("1.0-dev6");
+
+        await Create().OnShownAsync();
+
+        Assert.IsFalse(Called("update"));
+        Assert.IsEmpty(_dialogs.Shown);
+    }
+
+    [ScreenTestMethod]
+    public async Task Dismissed_version_is_told_again_only_when_it_changes()
+    {
+        SetAgreed(true);
+        HasNewVersion("1.0-dev6");
+        _dialogs.UpdateAnswer = new UpdateAnswer(IsAccepted: false, IsDismissed: true);
+        await Create().OnShownAsync();
+        Assert.AreEqual("1.0-dev6", _settings.Get("updates.dismissedVersion"));
+
+        // 앱을 다시 실행했다.
+        _update = null;
+        await Create().OnShownAsync();
+        Assert.HasCount(1, _dialogs.Shown);
+
+        HasNewVersion("1.0");
+        _update = null;
+        await Create().OnShownAsync();
+        Assert.AreEqual("update 1.0", _dialogs.Shown[^1]);
+    }
+
+    [ScreenTestMethod]
+    public async Task Accepting_opens_about_and_starts_the_update()
+    {
+        SetAgreed(true);
+        HasNewVersion("1.0-dev6");
+        _dialogs.UpdateAnswer = new UpdateAnswer(IsAccepted: true, IsDismissed: false);
+
+        await Create().OnShownAsync();
+
+        Assert.AreEqual(AppPage.Settings, _navigator.Opened.Single());
+        Assert.AreEqual(new SettingsTarget(SettingsCategory.About, StartsUpdate: true), _navigator.Parameter);
+    }
+
+    [ScreenTestMethod]
+    public async Task New_version_waits_for_an_open_dialog_or_page()
+    {
+        SetAgreed(true);
+        HasNewVersion("1.0-dev6");
+        var left = Create();
+        left.Close();
+        await left.OnShownAsync();
+        Assert.IsEmpty(_dialogs.Shown);
+
+        _dialogs.Other = new TaskCompletionSource();
+        var shown = Create().OnShownAsync();
+        await Task.Delay(100);
+        Assert.IsEmpty(_dialogs.Shown);
+        _dialogs.Other.SetResult();
+        await shown;
+
+        Assert.HasCount(1, _dialogs.Shown);
+    }
+
+    [ScreenTestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public async Task New_version_waits_for_the_answer_to_leave(bool closes)
+    {
+        SetAgreed(true);
+        HasNewVersion("1.0-dev6");
+        var page = Create();
+        _dialogs.Other = new TaskCompletionSource();
+        var shown = page.OnShownAsync();
+        await Task.Delay(100);
+
+        // 닫기로 답한 뒤에는 알리지 않고, 닫지 못하면 알린다.
+        page.SetClosing(closes);
+        _dialogs.Other.SetResult();
+        await Task.Delay(200);
+        Assert.HasCount(closes ? 0 : 1, _dialogs.Shown);
+        page.SetClosing(false);
+        await shown;
+
+        Assert.HasCount(1, _dialogs.Shown);
+    }
+
+    [ScreenTestMethod]
+    public async Task Failed_check_is_not_told()
+    {
+        SetAgreed(true);
+        Answer("update check", session => session.Result(1, "network"));
+
+        await Create().OnShownAsync();
+
+        Assert.IsEmpty(_dialogs.Shown);
+    }
+
+    private void HasNewVersion(string version) =>
+        Answer("update check", session => session.Result(0, data: new { latest = version, isAvailable = true, canInstall = true }));
+
     private static object Fields(string tag, string commit) =>
         new { integrity = "ok", tag, displayVersion = tag, commit, updatedAt = "2026-11-10T21:55:00Z" };
 
@@ -353,6 +472,7 @@ public class HomeTests
         {
             Profile = new ProfileCardViewModel(client, _settings, strings, _ => Task.FromResult<PatchTag?>(null)),
             Startup = _start,
+            Update = _update ??= new AppUpdate(client, "1.0-dev5"),
             Dialogs = _dialogs,
             Navigator = _navigator,
             Desktop = _navigator,
@@ -370,7 +490,13 @@ public class HomeTests
 
         public string? OpenedText { get; private set; }
 
-        public override void Open(AppPage page, object? parameter = null) => Opened.Add(page);
+        public object? Parameter { get; private set; }
+
+        public override void Open(AppPage page, object? parameter = null)
+        {
+            Opened.Add(page);
+            Parameter = parameter;
+        }
 
         public override bool OpenText(string path)
         {
@@ -386,6 +512,21 @@ public class HomeTests
         public TaskCompletionSource<bool> Leaving { get; set; } = new();
 
         public bool DismissesPath { get; set; }
+
+        /// <summary>다른 대화상자가 열려 있다. 끝내면 닫힌다.</summary>
+        public TaskCompletionSource? Other { get; set; }
+
+        public override bool IsOpen => Other is { Task.IsCompleted: false };
+
+        public override Task Closed => Other?.Task ?? Task.CompletedTask;
+
+        public UpdateAnswer UpdateAnswer { get; set; } = new(IsAccepted: false, IsDismissed: false);
+
+        public override Task<UpdateAnswer> ShowUpdateAsync(AppUpdate update)
+        {
+            Shown.Add($"update {update.Latest}");
+            return Task.FromResult(UpdateAnswer);
+        }
 
         public override async Task<bool> ConfirmLeaveAsync(IPageTask page, LeaveTarget target, string? stepKey = null)
         {

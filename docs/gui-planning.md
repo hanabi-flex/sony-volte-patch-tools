@@ -537,6 +537,45 @@ Shizuku 서비스를 시작하자마자 Pixel IMS를 연 것이 원인으로 보
 
 작업을 취소할 때는 V08-01 설계서대로 ADB 서버를 끝내지 않는다. 다음 명령에서 곧 다시 쓰기 때문이다.
 
+### v0.59 흐름 결정
+
+사용자가 요청한 프로그램 정보와 업데이트다.
+
+| 항목 | 결정 |
+| --- | --- |
+| 정보 화면 | 설정의 목록 끝에 `정보` 분류를 둔다(`V07-01-005`~`008`). 프로그램 아이콘, 이름, 버전, GitHub 저장소와 오픈 소스 라이선스 링크, 업데이트를 보인다. 도구와 엔진의 버전을 모아 보이는 `버전 정보` 분류는 문의할 때 복사하는 용도라 그대로 둔다. |
+| 업데이트 확인 | 앱을 실행하고 메인이 보이면 한 번 확인하고, 정보 화면에서 직접 확인할 수도 있다. GitHub 저장소의 릴리스 목록을 읽을 뿐 사용자나 기기의 정보는 보내지 않는다. 실행할 때의 확인에 실패하면 알리지 않는다. |
+| 새 버전 알림 | 새 버전이 있으면 메인에서 대화상자로 한 번 알린다(`V01-01-014`). `이 버전은 다시 알리지 않음`을 고르면 그 버전은 다시 알리지 않고, 더 새로운 버전이 나오면 다시 알린다. 실행할 때의 확인을 끄는 설정은 두지 않는다. |
+| 설치 | 새 버전을 내려받아 확인한 뒤 앱을 닫고 파일을 교체해 다시 시작한다. `data\`와 사용자가 추가한 파일은 그대로 둔다. 실패하면 이전 버전으로 되돌린다. 자세한 규칙은 `프로그램 업데이트`에 있다. |
+| 개발 버전 | 개발 버전(`-dev`)을 쓰는 사용자에게만 새 개발 버전을 알린다. 정식 버전이 나오면 개발 버전에서도 정식 버전으로 업데이트한다. |
+| 적용되는 버전 | 1.0-dev4까지는 이 기능이 없으므로 다음 버전은 직접 내려받아야 한다. 그 뒤부터 앱에서 업데이트할 수 있다. |
+
+### 프로그램 업데이트
+
+버전은 `1.0-dev1` → `1.0-dev2` → `1.0` → `1.0-hotfix1` → `1.1-dev1` 순서로 비교한다(형식은 [구현 안내](구현%20안내.md)의 `버전과 배포`). 지금보다 높은 버전 가운데 가장 높은 것이 새 버전이다. 아래 릴리스는 보지 않는다.
+
+- 초안이거나, 태그가 앱의 버전 형식이 아니거나, `SonyVoLTE-<버전>.zip`이 아직 올라가지 않은 릴리스
+- 정식 버전을 쓸 때의 개발 버전과 프리 릴리스
+
+`update install`은 다음 순서로 한다. 앞의 셋은 앱이 실행 중일 때 엔진이 하고, 취소하면 받은 파일을 지운다. 준비를 마친 뒤에 그만두면 `apply.json`만 지우고 나머지는 앱을 다음에 시작하거나 업데이트를 다시 할 때 지운다. 앱 폴더의 파일은 아직 바꾸지 않는다.
+
+| 순서 | 하는 일 |
+| --- | --- |
+| 1. 내려받기 | ZIP을 `data\update\`에 받고 GitHub이 알려 준 크기와 SHA-256(릴리스 파일의 `digest`)이 같은지 확인한다 |
+| 2. 확인 | ZIP의 파일 목록 `bin\release.json`을 읽는다. 목록과 ZIP에 든 파일이 하나라도 다르거나, 버전이 다르거나, 앱 폴더 밖이나 `data`를 가리키면 쓰지 않는다 |
+| 3. 준비 | 지금 파일과 SHA-256이 다른 것만 `data\update\new\`에 풀어 다시 확인한다. 지금 버전의 `cli\`를 `data\update\runner\`에 복사하고 바꿀 목록 `data\update\apply.json`을 쓴다. 목록에는 파일마다 바꾸기 전과 바꾼 뒤의 SHA-256을 적는다 |
+| 4. 닫기 | 복사한 엔진을 창 없이 띄우고 앱과 엔진이 끝난다. 복사한 엔진은 이 앱 폴더의 앱과 CLI가 모두 끝나기를 60초까지 기다린다. 넘기면 아무것도 바꾸지 않는다(`inuse`). 그사이 앱이 `apply.json`을 지우면 그만둔다 |
+| 5. 교체 | 제자리의 파일이 목록에 적은 것과 같은지 먼저 확인한다. 준비한 뒤에 사용자가 고친 파일도 아래처럼 남긴다. 지금 파일을 `data\update\old\`로 옮기고 새 파일을 제자리로 옮긴다. 다른 프로그램이 잡은 파일은 10초까지 다시 시도하고, 그래도 옮기지 못하면 옮긴 것을 모두 되돌린다(`failed`). 이전 파일이 없어져 되돌릴 수 없으면 새 버전으로 마친다. 둘 다 하지 못하거나 배포 목록을 읽지 못하면 그대로 두고 다음 실행에서 이어서 한다(`incomplete`) |
+| 6. 다시 시작 | 앱이 시작한 업데이트이면 결과를 인수로 붙여 앱을 실행한다(`SonyVoLTE.exe --update=done\|failed\|inuse\|incomplete`). 앱은 정보 화면을 열고 결과를 보인다 |
+
+- 새 버전에 없는 배포 파일은 지운다. 배포 목록에 없는 파일(사용자가 `lang`에 추가한 번역 등)은 남긴다. 배포한 파일을 사용자가 고쳤거나 사용자가 추가한 파일과 이름이 같은 파일이 새 버전에 있으면 새 버전의 파일로 바꾸고, 바꾸기 전의 파일은 `data\replaced\<새 버전>\`에 같은 경로로 남긴다. 내용이 다른 파일이 이미 있으면 이름에 `(2)`처럼 번호를 붙인다. 파일을 옮기거나 덮어쓰기 직전마다 사용자의 파일인지 확인하고, 복사하지 못하면 옮기지 않는다. 옮길 자리를 사용자가 만든 폴더나 파일이 막고 있으면 그것을 `data\replaced`로 옮긴다. 사용자가 고친 파일이 새 버전에 없으면 제자리에 둔다.
+- 교체하는 도중에 PC가 꺼지면 `apply.json`이 남는다. 앱을 실행하면 복사한 엔진을 다시 띄워 이어서 하고, 되돌리던 중이었으면 끝까지 되돌린다. CLI의 `update install`도 새 버전을 찾지 않고 이어서 한다. 두 버전이 섞인 동안에는 다른 작업을 시작할 수 없다(`locked`). 앱이 시작되지 않으면 새 버전의 ZIP을 새로 풀고 `data` 폴더를 복사하게 안내한다. 멈춘 교체가 `data`와 함께 복사되어도, 제자리의 `bin\release.json`이 바꾸기 전의 것도 바꾼 뒤의 것도 아니거나 이미 새 버전의 것이면 아무것도 바꾸지 않고 `data\update\`의 파일을 지운다. 이전 버전의 폴더이면 이전 버전 그대로 둔다.
+- 이동하거나 창을 닫을지 묻는 동안 준비가 끝나면 답을 기다린다. 떠나기로 하면 `apply.json`을 지워 업데이트하지 않는다. 바꾸다 만 교체를 이어서 하던 중이면 지우지 않는다. 60초 안에 앱을 닫으면 바로 마치고 앱을 다시 열며, 아니면 다음 실행에서 이어서 한다. 준비가 끝난 뒤 30초가 지나 머물기로 하면 복사한 엔진이 먼저 끝났을 수 있으므로 업데이트하지 않고 다시 시도하게 한다. 앱이 계속 열려 있으면 복사한 엔진은 앱을 다시 실행하지 않는다.
+- `data`가 다른 드라이브를 가리키는 링크이면 파일을 옮길 수 없으므로 자동으로 업데이트하지 않는다.
+- 업데이트하는 동안에는 다른 작업을 시작할 수 없고, 다른 작업이 실행 중이면 업데이트를 시작하지 않는다(`잠금`의 `update`).
+- `bin\release.json`은 배포 도구가 ZIP에 넣는다. 이 파일이 없는 앱 폴더(직접 빌드한 앱)와 `digest`가 없는 릴리스는 자동으로 업데이트하지 않고 릴리스 페이지를 안내한다(`update-unsupported`).
+- 믿는 근거는 GitHub과의 HTTPS 연결이다. 배포 파일에 따로 서명하지 않으므로 저장소 계정을 빼앗긴 경우는 막지 못한다.
+
 ### 앱 데이터 위치
 
 앱과 CLI는 앱 폴더를 기준으로 데이터를 찾는다. 앱은 사용자가 실행한 `SonyVoLTE.exe`가 있는 폴더를, CLI(`cli\sonyvolte.exe`)는 자기 폴더의 상위 폴더를 앱 폴더로 본다. 앱의 DLL이 있는 `bin\`은 앱 폴더가 아니다. 레지스트리와 `%LOCALAPPDATA%`(Windows 임시 폴더 `%TEMP%` 포함)에는 쓰지 않는다. 다만 ADB가 스스로 만드는 파일(사용자 폴더의 `.android` 안 ADB 키, `%TEMP%\adb.log`)은 막지 않는다. 앱 폴더를 지우면 아래 데이터가 모두 함께 지워지므로, 모뎀 데이터 백업은 그 전에 따로 보관하게 안내한다.
@@ -553,6 +592,9 @@ Shizuku 서비스를 시작하자마자 Pixel IMS를 연 것이 원인으로 보
 | `data\locks\` | 잠금 파일(아래 `잠금`) |
 | `data\cache\patches\` | 검증한 EFS 프로필 캐시. `current.json`은 지금 쓰는 태그(`tag`), 커밋(`commit`)과 갱신 시각(`updatedAt`)이다. 커밋마다 `<커밋 SHA>\files\`에 저장소와 같은 경로로 파일을 두고, `<커밋 SHA>\manifest.json`에 `repository`, `commit`, `commitTime`, `infoVersion`(`info.json`의 버전. 없으면 `null`)과 `files[]`(`path`, `size`, `sha256`)를 적는다. 목록과 실제 파일이 하나라도 다르거나 기록을 읽을 수 없으면 `damaged`다. `current.json`이 없는데 커밋 폴더가 남아 있어도 `damaged`다 |
 | `data\tools\` | 앱이 복사한 도구(ADB·Fastboot 등) |
+| `data\update\` | 프로그램 업데이트에 쓰는 파일(위 `프로그램 업데이트`). 끝나면 지우고, 실행 중이라 남은 `runner\`는 다음에 앱을 시작할 때 지운다 |
+| `data\replaced\` | 업데이트로 바뀌기 전의 사용자 파일(위 `프로그램 업데이트`). 앱이 지우지 않는다 |
+| `bin\release.json` | 배포한 파일의 목록. `{"formatVersion": 1, "version": ..., "files": {경로: SHA-256}}`이며 자기 자신은 넣지 않는다. 앱은 읽기만 한다 |
 | `data\output\` | 고급 모드 `sin → img 변환`의 기본 저장 위치. 사용자가 받은 결과 파일이라 앱이 지우지 않는다. |
 | `data\work\` | 작업 중 임시 파일: 패치 다운로드 대기 위치, 내려받은 Shizuku와 Pixel IMS의 APK, 업로드할 EFS 폴더, SIN 변환 작업 폴더와 변환 결과, 기기에서 가져온 패치한 파일, 로그 내보내기 미리보기 파일. 작업마다 새 폴더를 만들어 쓰고, 끝나면 성공, 실패, 취소와 관계없이 지운다. SIN 변환은 복사한 `.sin`과 만드는 중인 이미지를 그 폴더에 두고 성공했을 때만 결과를 저장 위치로 옮긴다. 저장 위치는 루팅과 언루팅이 `data\work\`, 고급 모드가 사용자가 고른 폴더라서 고급 모드의 변환이 루팅에서 변환한 이미지를 바꾸지 않는다. 변환한 이미지는 언루팅에서 다시 쓰므로 앱이 지우지 않고 같은 이름으로 다시 변환할 때만 바꾼다. 기기에서 가져온 패치한 파일도 저장 위치가 `data\work\`이고 앱이 지우지 않는다. 비교하려고 받은 파일은 작업별 폴더에만 둔다. 자동 선택 조건은 `v0.16 흐름 결정`을 따른다. 앱을 시작할 때 실행 중인 엔진이 없으면 앞선 실행이 남긴 작업별 폴더(`job-*`)를 지운다. 엔진이나 EfsTools와 이름이 같은 프로세스가 있거나 확인하지 못하면 지우지 않는다. |
 | `lang\` | 언어 파일(STYLE_GUIDE `다중 언어`) |
@@ -574,6 +616,7 @@ Shizuku 서비스를 시작하자마자 Pixel IMS를 연 것이 원인으로 보
 
 | 키 | 내용 | 기본값 |
 | --- | --- | --- |
+| `app.repository` | 앱의 저장소(`소유자/이름`). 새 버전을 확인하는 곳과 정보 화면의 저장소 링크에 쓴다. 바꿀 수 없다 | `hanabi-flex/sony-volte-patch-tools` |
 | `agreement.acceptedAt`, `agreement.version` | 사용 동의 시각과 동의한 문구의 버전 | 없음 |
 | `language` | `system` 또는 언어 코드 | `system` |
 | `patches.repository` | 패치 저장소(`소유자/이름`). 엔진이 패치를 조회하고 내려받는 곳과 화면의 저장소 링크가 함께 바뀐다(v0.21 사용자 결정). 화면에서는 바꿀 수 없고 `config set`으로만 바꾼다 | `hellojo011/Xperia_KR_EFS_REPO` |
@@ -583,6 +626,7 @@ Shizuku 서비스를 시작하자마자 Pixel IMS를 연 것이 원인으로 보
 | `bundled.magiskVersion` | 배포 패키지에 넣은 Magisk APK 버전. 사용자가 바꾸지 않으며 이미지 패치 안내의 기준 버전에만 쓴다. 설치할 APK의 버전은 `dependencies check` 결과를 쓴다. 31.1부터 루트 권한 요청 창이 없으므로, 최신 Android에서 문제가 생기지 않으면 30.7을 계속 쓴다(2026-12-28 사용자 결정) | `30.7` |
 | `apps.shizuku.*`, `apps.pixelIms.*` | `tools pixelims-setup`이 내려받을 APK. 앱마다 `version`(Shizuku 13.6.0, Pixel IMS 1.3.2), `url`(GitHub 릴리스의 파일 주소), `size`(바이트), `sha256`. 사용자가 바꾸지 않는다. 새 버전은 실기기에서 확인한 뒤 앱 업데이트로 바꾼다 | 아래 `v0.39 흐름 결정`의 값 |
 | `pathWarning.dismissedPath` | 다시 보지 않기로 한 앱 폴더 경로 | 없음 |
+| `updates.dismissedVersion` | 다시 알리지 않기로 한 프로그램의 새 버전 | 없음 |
 | `urls.*` | 외부 링크 주소(아래 표). 사용자가 바꾸지 않는다 | 배포할 때 정한다 |
 
 외부 링크 키는 아래가 전부다. 주소가 미정인 키는 `defaults.json`에 빈 값으로 두고, 배포 ZIP을 만드는 `tools/release.py`는 빈 값이 있으면 ZIP을 만들지 않는다.
@@ -610,7 +654,7 @@ Shizuku 서비스를 시작하자마자 Pixel IMS를 연 것이 원인으로 보
 | `urls.cliGuide` | `V07-01-002` CLI 사용 안내 | <https://github.com/hanabi-flex/sony-volte-patch-tools/blob/main/docs/guide/cli.md>. 한국어 문서를 열고, 영어와 일본어는 문서 맨 위의 링크로 옮긴다 |
 | `urls.skillGuide` | `V07-01-004` 스킬 사용 안내 | <https://github.com/hanabi-flex/sony-volte-patch-tools/blob/main/docs/guide/skill.md>. 언어는 CLI 사용 안내와 같다 |
 
-배포 ZIP에는 `data\` 폴더를 넣지 않는다. 새 버전은 새 폴더에 풀고 이전 앱 폴더의 `data` 폴더를 복사해 쓴다. 모뎀 데이터 백업과 필수 프로그램 설치 기록도 이 폴더에 있어 함께 옮겨진다. 직접 추가한 언어 파일이 있으면 `lang` 폴더의 그 파일도 복사한다. 앱 안에 가져오기 기능은 두지 않고 README와 배포 안내에 적는다.
+배포 ZIP에는 `data\` 폴더를 넣지 않는다. 새 버전은 앱에서 업데이트하거나(`프로그램 업데이트`), 새 폴더에 풀고 이전 앱 폴더의 `data` 폴더를 복사해 쓴다. 모뎀 데이터 백업과 필수 프로그램 설치 기록도 이 폴더에 있어 함께 옮겨진다. 직접 추가한 언어 파일이 있으면 `lang` 폴더의 그 파일도 복사한다. 앱 안에 가져오기 기능은 두지 않고 README와 배포 안내에 적는다.
 
 ### 공통 작업 상태
 
@@ -667,8 +711,8 @@ WinUI 앱은 Python 엔진을 하위 프로세스로 실행한다. 진행을 보
 | `boot check`, `boot inspect` | `대기 제한 시간` 표. `boot check`는 확인 전체, `boot inspect`는 루트 승인을 기다리는 시간이다 |
 | 로컬과 필수 프로그램 조회 | 30초 |
 | `config set` | 제한 없음. 도구 검사만 합쳐 10초다 |
-| `patches list` | 전체 30초 |
-| `patches update`, `firmware convert-sin`, `tools pixelims-setup`의 내려받기 | 제한 없음. 취소로 멈춘다 |
+| `patches list`, `update check` | 전체 30초 |
+| `patches update`, `update install`, `firmware convert-sin`, `tools pixelims-setup`의 내려받기 | 제한 없음. 취소로 멈춘다 |
 | 기록 명령 | `기록 명령의 제한 시간` 표 |
 
 | 명령 | 용도 | 변경 대상 |
@@ -686,6 +730,8 @@ WinUI 앱은 Python 엔진을 하위 프로세스로 실행한다. 진행을 보
 | `patches status` | 현재 캐시의 태그, 커밋, 갱신 시각, 무결성, 오프라인 여부, 캐시한 커밋 수와 크기, SIM별 밴드셋이 글로벌 밴드셋과 같은지 | 없음 |
 | `patches verify --carrier C --sim N [--commit SHA]` | 선택한 SIM 경로와 `GLOBAL/band_set_01.xml`의 캐시 SHA-256 재확인. `--commit`을 생략하면 지금 쓰는 캐시의 커밋을 확인한다. 모두 일치하면 0, 파일이 빠지거나 다르면 1(`integrity`), 커밋이나 SIM 경로가 캐시에 없으면 1(`cache-missing`)이다 | 없음 |
 | `patches cache clear` | EFS 프로필 캐시 삭제 | PC 캐시 |
+| `update check` | 프로그램의 새 버전 확인 | 없음 |
+| `update install [--restart]` | 프로그램을 새 버전으로 업데이트(`프로그램 업데이트`). 새 버전이 없으면 아무것도 하지 않고 0이다. 0으로 끝난 뒤에 파일을 바꾸므로 결과는 `version`이나 엔진 로그로 확인한다. 이 폴더의 앱이 실행 중이면 실패(1, `app-running`)다. `--restart`는 앱이 쓰는 인수로, 앱이 닫히기를 기다렸다가 바꾼 뒤 앱을 다시 시작한다 | 앱 폴더 |
 | `bootloader unlock [--code-stdin] [--method oem\|flashing]` | 부트로더 언락. `--method`의 기본값은 `oem`이고, `flashing`은 언락 코드를 받지 않는다(`--code-stdin`과 함께 쓰면 입력 오류(5, `invalid-args`)). 이미 언락된 기기이면 명령을 보내지 않고 완료로 끝낸다(`v0.30 흐름 결정`). 언락됐는지 기기의 답을 받지 못하면 명령을 보내지 않고 실패(1, `device-not-found`)로 끝낸다(`v0.32 흐름 결정`) | 기기 초기화 |
 | `bootloader lock [--method oem\|flashing] [--allow-unverified]` | 부트로더 락. Bootloader 모드에서는 순정인지 확인할 방법이 없으므로 `--allow-unverified`가 없으면 기기를 찾기 전에 실패(1, `boot-unverified`)로 끝낸다(`부팅 이미지 확인`) | 기기 초기화 |
 | `firmware convert-sin --input F --output D [--overwrite]` | SIN을 IMG로 변환. 엔진이 직접 하며 외부 도구를 쓰지 않는다(`v0.37 흐름 결정`). 결과 이름은 입력 파일의 `.sin`을 `.img`로 바꾼 것이다. 같은 이름이 있는데 `--overwrite`가 없으면 변환하지 않고 입력 오류(5, `output-exists`)로 끝낸다. 실행 전에는 `plan`의 `outputs[]`로 확인한다. 원본 `.sin` 경로의 빌드 번호도 돌려준다. 작업 폴더는 `앱 데이터 위치`를 따른다 | PC 파일 |
@@ -911,6 +957,7 @@ PC 재부팅(`V02-01-005`), Xperia Companion과 newflasher 실행은 WinUI가 �
 | 기기 시리얼 | 그 기기를 바꾸는 명령. 시작할 때 잡고 끝날 때 놓는다 |
 | EFS 프로필 캐시 | `patches update`, `patches cache clear`, `run efs`, `efs upload` |
 | 필수 프로그램 | `dependencies install`, `dependencies remove` |
+| 프로그램 업데이트 | `update install`과 앱이 닫힌 뒤의 교체. 다른 잠금이 하나라도 있으면 잡지 못하고, 이 잠금이 있으면 다른 잠금도 잡지 못한다 |
 
 - 이미 잠겨 있으면 아무것도 실행하지 않고 실패(1, `locked`)로 끝낸다. 설정 파일은 쓰는 순간만 잠근다(`설정 키와 새 버전으로 옮기기`). 다만 위 잠금이 하나라도 잡혀 있으면 `config set`으로 도구 경로(`tools.*`)를 바꾸지 않고 `locked`로 끝낸다. 실행 중인 작업이 쓰는 도구를 바꾸지 않기 위해서다.
 - 잠금은 `data\locks\`의 JSON 파일이다. 대상(`target`), 작업 이름(`task`), 시작 시각(`startedAt`), 엔진의 프로세스 ID(`pid`)와 그 프로세스를 시작한 시각(`processStart`)을 남긴다. 기기 잠금의 파일 이름에는 시리얼 대신 해시를 쓴다. 그 프로세스가 끝났으면 파일이 남아 있어도 잠금이 없는 것으로 본다. 프로세스 ID는 다시 쓰이므로 시작한 시각도 같아야 한다. 다른 프로그램이 파일을 붙잡고 있어 읽지 못하면 잠긴 것으로 본다.
@@ -1017,7 +1064,7 @@ EfsTools는 기기 시리얼이 아니라 진단 포트로 기기와 통신한�
 | --- | --- |
 | `command`, `exitCode` | 실행한 명령과 종료 코드 |
 | `status` | `done`(0), `failed`(1), `partial`(2), `action-needed`(3), `cancelled`(4), `input-error`(5) |
-| `reason`, `args` | 0이 아닐 때의 이유 코드와 인자. 취소(4)이면 `reason`은 `null`이다. 공통 코드는 `invalid-args`(받을 수 없는 인수나 값. 종료 코드 5. `args`에 인수 이름), `recheck`, `timeout`(명령이 제한 시간을 넘김. 기기 연결을 기다린 시간에는 쓰지 않는다. `기기를 세는 기준`), `device-lost`, `device-other-mode`, `device-other-serial`, `device-not-found`, `device-multiple`(대상을 정하지 않았는데 여러 대, 종료 코드 5. `기기를 세는 기준`), `unauthorized`, `root-denied`, `diag-not-found`(진단 포트가 제한 시간 안에 인식되지 않고 그 뒤에 한 번 더 봐도 없음. ADB가 다시 연결되지 않았어도 이 이유를 쓴다. 또는 포트를 열지 않는 실행에서 포트가 없음), `diag-multiple`(진단 포트나 연결된 기기가 여럿이라 대상을 확인할 수 없음), `diag-open-failed`(EfsTools가 진단 포트를 열지 못함. EFS에 아무것도 보내지 않았다), `backup-failed`(모뎀 데이터를 백업하지 못함. 종료 코드 1), `partition-check`(플래싱 전 점검을 통과하지 못함. `args`에 파티션), `boot-modified`(순정이 아니어서 락하지 않음. 종료 코드 1. `args`에 `boot check`의 `cause`와 `partitions`. 문구는 `common.run.bootmodified.body`), `boot-unverified`(순정인지 확인하지 못했고 `--allow-unverified`가 없어 락하지 않음. 종료 코드 1. 확인했으면 `args`에 `cause`. 앱은 항상 이 옵션을 붙이므로 CLI에서만 나온다. 문구는 `cli.error.bootunverified`), `not-applied`(명령은 끝났지만 기기에 적용되지 않음), `tool-missing`, `command-failed`, `output-error`(외부 도구의 출력에 오류가 있음), `app-archived`(보관 처리된 앱이 있어 최적화하지 못함)와 `app-unreadable`(정보를 읽을 수 없는 앱이 있어 최적화하지 못함), `save-failed`(PC에 파일을 저장하지 못함. 종료 코드 1), `output-exists`(같은 이름의 결과 파일이 있음. 종료 코드 5), `file-multiple`, `stock-mismatch`, `patch-unfinished`와 `storage-locked`(`패치한 파일 가져오기`), `locked`(다른 작업이 같은 기기, EFS 프로필 캐시나 필수 프로그램을 쓰는 중. 종료 코드 1), `history-unwritable`, `engine-exit`, `confirm-needed`와 `user-action`(종료 코드 3. `실행 확인과 사용자 조작`). 패치는 `network`(`args.cause`: `dns`·`connect`·`tls`·`timeout`. `patches list`는 제한 시간을 넘겨도 이 값이다), `http`(`args.status`에 HTTP 상태 코드, 답이 GitHub의 형식이 아니면 `args.cause`에 `format`), `ratelimit`(알 수 있으면 `args.resetAt`에 풀리는 시각), `notfound`(`patches update`에서 받을 태그가 없음. 종료 코드 5), `integrity`, `cache-missing`(커밋이나 SIM 경로가 캐시에 없음), `tag-moved`를, 수동 업데이트 준비는 `plan-changed`(확인한 뒤 지울 목록이 바뀜)와 `folder-unusable`(폴더를 쓸 수 없거나 고른 정리의 조건에 맞지 않음)을 종료 코드 5로, 필수 프로그램은 `uac`, `verify`, `missing`, `inuse`를 더 쓴다. 뜻은 V01-01과 V02-01 설계서에 있다. `run unlock`, `run lock`, `run flash`와 `device reboot`은 드라이버를 연결하지 못했을 때 `uac`, `driver-failed`를, 연결을 시도하지 않은 때 `driver-missing`을 종료 코드 1로 더 쓴다(`드라이버 자동 연결`). `bootloader unlock`, `bootloader lock`과 `image flash`도 받는 모드의 기기에 드라이버가 없으면 `driver-missing`을 쓴다. 설정 변경은 `file-missing`(파일 없음), `tool-invalid`(그 도구의 파일이 아니거나 쓸 수 없는 이전 버전. newflasher는 받는 조건에 맞지 않는 zip)와 `fastboot-missing`(ADB와 같은 폴더에 `fastboot.exe`가 없음)을 종료 코드 5로 더 쓰고, 설정 파일을 쓰지 못한 때는 `save-failed`다. 모두 `args`에 키를 넣는다 |
+| `reason`, `args` | 0이 아닐 때의 이유 코드와 인자. 취소(4)이면 `reason`은 `null`이다. 공통 코드는 `invalid-args`(받을 수 없는 인수나 값. 종료 코드 5. `args`에 인수 이름), `recheck`, `timeout`(명령이 제한 시간을 넘김. 기기 연결을 기다린 시간에는 쓰지 않는다. `기기를 세는 기준`), `device-lost`, `device-other-mode`, `device-other-serial`, `device-not-found`, `device-multiple`(대상을 정하지 않았는데 여러 대, 종료 코드 5. `기기를 세는 기준`), `unauthorized`, `root-denied`, `diag-not-found`(진단 포트가 제한 시간 안에 인식되지 않고 그 뒤에 한 번 더 봐도 없음. ADB가 다시 연결되지 않았어도 이 이유를 쓴다. 또는 포트를 열지 않는 실행에서 포트가 없음), `diag-multiple`(진단 포트나 연결된 기기가 여럿이라 대상을 확인할 수 없음), `diag-open-failed`(EfsTools가 진단 포트를 열지 못함. EFS에 아무것도 보내지 않았다), `backup-failed`(모뎀 데이터를 백업하지 못함. 종료 코드 1), `partition-check`(플래싱 전 점검을 통과하지 못함. `args`에 파티션), `boot-modified`(순정이 아니어서 락하지 않음. 종료 코드 1. `args`에 `boot check`의 `cause`와 `partitions`. 문구는 `common.run.bootmodified.body`), `boot-unverified`(순정인지 확인하지 못했고 `--allow-unverified`가 없어 락하지 않음. 종료 코드 1. 확인했으면 `args`에 `cause`. 앱은 항상 이 옵션을 붙이므로 CLI에서만 나온다. 문구는 `cli.error.bootunverified`), `not-applied`(명령은 끝났지만 기기에 적용되지 않음), `tool-missing`, `command-failed`, `output-error`(외부 도구의 출력에 오류가 있음), `app-archived`(보관 처리된 앱이 있어 최적화하지 못함)와 `app-unreadable`(정보를 읽을 수 없는 앱이 있어 최적화하지 못함), `save-failed`(PC에 파일을 저장하지 못함. 종료 코드 1), `output-exists`(같은 이름의 결과 파일이 있음. 종료 코드 5), `file-multiple`, `stock-mismatch`, `patch-unfinished`와 `storage-locked`(`패치한 파일 가져오기`), `locked`(다른 작업이 같은 기기, EFS 프로필 캐시나 필수 프로그램을 쓰는 중. 종료 코드 1), `history-unwritable`, `engine-exit`, `confirm-needed`와 `user-action`(종료 코드 3. `실행 확인과 사용자 조작`). 패치는 `network`(`args.cause`: `dns`·`connect`·`tls`·`timeout`. `patches list`는 제한 시간을 넘겨도 이 값이다), `http`(`args.status`에 HTTP 상태 코드, 답이 GitHub의 형식이 아니면 `args.cause`에 `format`), `ratelimit`(알 수 있으면 `args.resetAt`에 풀리는 시각), `notfound`(`patches update`에서 받을 태그가 없음. 종료 코드 5), `integrity`, `cache-missing`(커밋이나 SIM 경로가 캐시에 없음), `tag-moved`를, 수동 업데이트 준비는 `plan-changed`(확인한 뒤 지울 목록이 바뀜)와 `folder-unusable`(폴더를 쓸 수 없거나 고른 정리의 조건에 맞지 않음)을 종료 코드 5로, 필수 프로그램은 `uac`, `verify`, `missing`, `inuse`를 더 쓴다. 뜻은 V01-01과 V02-01 설계서에 있다. `run unlock`, `run lock`, `run flash`와 `device reboot`은 드라이버를 연결하지 못했을 때 `uac`, `driver-failed`를, 연결을 시도하지 않은 때 `driver-missing`을 종료 코드 1로 더 쓴다(`드라이버 자동 연결`). `bootloader unlock`, `bootloader lock`과 `image flash`도 받는 모드의 기기에 드라이버가 없으면 `driver-missing`을 쓴다. 설정 변경은 `file-missing`(파일 없음), `tool-invalid`(그 도구의 파일이 아니거나 쓸 수 없는 이전 버전. newflasher는 받는 조건에 맞지 않는 zip)와 `fastboot-missing`(ADB와 같은 폴더에 `fastboot.exe`가 없음)을 종료 코드 5로 더 쓰고, 설정 파일을 쓰지 못한 때는 `save-failed`다. 모두 `args`에 키를 넣는다. `update install`은 `update-unsupported`(배포한 앱 폴더가 아니거나 받은 파일을 확인할 수 없음)와 `app-running`(이 폴더의 앱이 실행 중)을 종료 코드 1로 더 쓴다 |
 | `items` | 항목(파티션, 슬롯, SIM, 설치 항목, 재부팅)마다 `id`, `nameKey`, `args`, `status`(`done`·`failed`·`skipped`·`unknown`·`usercheck`), `reason`. `usercheck`는 엔진이 확인할 수 없어 사용자에게 맡기는 항목이며 종료 코드에 영향을 주지 않는다. `fastboot flashing` 뒤 적용 여부를 읽지 못한 언락·락 항목은 `unknown`, `reason`은 `unverified`이고 종료 코드는 0이다. 이미 언락된 기기의 언락 항목은 `skipped`이고 종료 코드는 0이다. EFS 업로드에서 `sims`의 `waiting`은 `skipped`로 넣고, `패치 안 함` SIM은 넣지 않는다 |
 | `cancelRequested` | 취소를 받았는지. 종료 코드와 별개다 |
 | `historyId` | 쓴 작업 기록의 id. 기록하지 않았으면 `null` |
@@ -1033,6 +1080,7 @@ EfsTools는 기기 시리얼이 아니라 진단 포트로 기기와 통신한�
 | `devices wait` | `device`(위 기기 필드), `otherMode`(다른 모드로 보일 때), `devices[]`(`device-multiple`일 때 고를 기기, 또는 이유에 해당하는 기기가 여러 대일 때 그 기기들). `args.state`는 `--reconnect`에서만 넣는다 |
 | `dependencies check` | `items[]`에 `kind`(`install`·`bundled`), `required`(`--for`의 단계에 필요한지. `--for`가 없으면 `null`), `state`(`installed`·`missing`·`error`), `version`, `path`, `source`(`bundle`은 앱이 넣거나 설치한 파일, `custom`은 설정에서 지정한 도구 경로), `needsAdmin`, `removable`, `unrecorded`(제거하면 이 앱 폴더에 설치 기록이 없는 드라이버도 지움), `rebootPending`을 더한다. 시작할 때 보내는 `step`의 `args`에도 `kind`를 넣는다 |
 | `dependencies install`, `dependencies remove` | `items[]`에 `rebootPending`을 더한다 |
+| `update check`, `update install` | `current`, `latest`(쓸 수 있는 릴리스가 없으면 `null`), `isAvailable`(`latest`가 `current`보다 높음), `publishedAt`, `url`(릴리스 페이지), `bytes`(ZIP 크기), `canInstall`(자동으로 업데이트할 수 있음), `isReplacing`(준비를 마쳐 이 명령이 끝나면 파일을 바꿈. `update check`는 항상 `false`) |
 | `patches list` | `tags[]`: `tag`, `displayVersion`, `commit`, `commitTime`. 태그가 없으면 빈 배열이다 |
 | `patches verify` | `state`(`ok`·`mismatch`(파일이 빠지거나 다름)·`missing`(커밋이나 SIM 경로가 캐시에 없음)), `commit`, `files[]`(빠지거나 다른 파일의 경로) |
 | `patches status`, `patches update` | `tag`, `displayVersion`, `commit`, `updatedAt`, `integrity`(`ok`·`damaged`·`none`), `offline`(`patches status`는 네트워크를 쓰지 않으므로 항상 `false`다. 앱은 `patches list`의 `network`로 오프라인을 판단한다), `cacheCommits`, `cacheBytes`, `bandsetSame[]`(`carrier`, `sim`, `same`) |
@@ -1083,6 +1131,7 @@ Xperia Ace III는 Pixel IMS를 쓰는지 알 수 없어 `null`로 둔다. 확인
 
 #### `plan`의 값
 
+- `update install`의 `plan`만 `version`(새 버전. 없으면 `null`)을 더 돌려준다. 새 버전이 있으면 `outputs[]`에 앱 폴더를 넣는다.
 - `plan`은 모든 명령에서 같은 필드를 돌려준다. 해당하지 않는 값은 빈 배열, `0`, `false`나 `null`이다. 기기 잠금을 잡거나 작업 기록을 만들지 않는다.
 - `commands[]`에는 재부팅과 되돌리기 명령까지 실행 순서대로 넣는다. 언락 코드 자리는 `0x••••`로 적고 `plan`은 stdin에서 코드를 읽지 않는다.
 - `targets[]`는 `kind`로 구분한다. `device`는 `devices list`의 기기 필드, `partition`은 `partition`(슬롯을 붙인 이름), `efs`는 `slot`(1·2), `carrier`, `path`(`SKT/sim1/`)를 넣는다.

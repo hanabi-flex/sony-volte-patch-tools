@@ -1,6 +1,6 @@
 {
   "name": "Sony VoLTE",
-  "version": "v0.58",
+  "version": "v0.59",
   "screens": "screens/screens.json",
   "sections": "screens/sections.json",
   "galleryRoot": "exports",

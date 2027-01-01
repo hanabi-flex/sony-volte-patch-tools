@@ -101,7 +101,7 @@ public class SettingsTests
         var entering = page.EnterAsync();
 
         CollectionAssert.AreEqual(
-            new[] { "도구 경로", "캐시와 저장 위치", "버전 정보", "CLI", "스킬" }, page.Categories.Select(item => item.Name).ToArray());
+            new[] { "도구 경로", "캐시와 저장 위치", "버전 정보", "CLI", "스킬", "정보" }, page.Categories.Select(item => item.Name).ToArray());
         foreach (var (category, screen) in new[]
         {
             (SettingsCategory.Storage, SettingsScreen.S001), (SettingsCategory.Version, SettingsScreen.S001),

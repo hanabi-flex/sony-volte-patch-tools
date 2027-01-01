@@ -17,6 +17,7 @@ internal static partial class DevEngine
         settings.Set(
             ("agreement.version", Home.Contains("agree") ? string.Empty : AppStart.AgreementVersion),
             ("pathWarning.dismissedPath", string.Empty),
+            ("updates.dismissedVersion", string.Empty),
             ("urls.guide", "https://example.com/guide"),
             ("urls.download", "https://example.com/download"),
             ("urls.magiskRootGuide", "https://example.com/magisk"),

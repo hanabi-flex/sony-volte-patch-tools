@@ -13,6 +13,18 @@ public enum SettingsScreen
 
     /// <summary>스킬.</summary>
     S004,
+
+    /// <summary>정보. 새 버전이 없거나 아직 모른다.</summary>
+    S005,
+
+    /// <summary>새 버전이 있다.</summary>
+    S006,
+
+    /// <summary>업데이트 중.</summary>
+    S007,
+
+    /// <summary>확인이나 업데이트 실패.</summary>
+    S008,
 }
 
 public enum SettingsCategory
@@ -22,6 +34,7 @@ public enum SettingsCategory
     Version,
     Cli,
     Skill,
+    About,
 }
 
 /// <summary>분류 목록의 항목.</summary>

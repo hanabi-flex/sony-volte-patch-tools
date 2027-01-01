@@ -14,6 +14,12 @@ internal abstract class FakeShell : IDialogs, INavigator, IDesktop
     public virtual Task<bool> ConfirmLeaveAsync(IPageTask page, LeaveTarget target, string? stepKey = null) =>
         throw new NotSupportedException();
 
+    public virtual bool IsOpen => false;
+
+    public virtual Task Closed => Task.CompletedTask;
+
+    public virtual Task<UpdateAnswer> ShowUpdateAsync(AppUpdate update) => throw new NotSupportedException();
+
     public virtual Task<bool> ConfirmStopAsync(IPageTask page) => throw new NotSupportedException();
 
     public virtual Task<string?> SelectDeviceAsync(DeviceModes allowed, IReadOnlyList<DeviceInfo> devices) =>
@@ -72,6 +78,8 @@ internal abstract class FakeShell : IDialogs, INavigator, IDesktop
     public virtual bool OpenText(string path) => throw new NotSupportedException();
 
     public virtual bool CopyText(string text) => throw new NotSupportedException();
+
+    public virtual Task<bool> CloseAppAsync() => throw new NotSupportedException();
 
     /// <summary>다른 프로그램을 쓰다가 앱 창으로 돌아왔다.</summary>
     public void Return() => Returned?.Invoke(this, EventArgs.Empty);

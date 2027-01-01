@@ -22,6 +22,7 @@ The version shown in the image is an example.
 | Advanced mode | Run only the tasks you need, such as rebooting, flashing images, uploading EFS and converting sin → img |
 | Other tools | Post-update optimization, APK installation, Shizuku activation, Pixel IMS setup, manual update preparation and guidance on restoring to stock |
 | Task history | Check the results of tasks you ran and export logs for support |
+| Settings | Check tool paths and storage locations, view program information and update the program |
 
 You can also run the same tasks with commands (CLI), or have an AI agent do them using the included skill.
 

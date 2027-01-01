@@ -107,6 +107,8 @@ PowerShell에서는 명령어를 실행한 직후 `$LASTEXITCODE`로 확인할 �
 | 업데이트 후 앱 최적화 | `sonyvolte tools optimize-apps` |
 | Pixel IMS 설치와 활성화 | `sonyvolte tools pixelims-setup` |
 | 작업 기록 목록 | `sonyvolte history list` |
+| 프로그램의 새 버전 확인 | `sonyvolte update check` |
+| 프로그램 업데이트 | `sonyvolte update install` |
 
 파일 경로는 예시이므로 실제 경로로 바꿔 입력하세요. 나머지 명령어는 `sonyvolte --help`에서 확인할 수 있습니다.
 

@@ -27,9 +27,9 @@ SONY VoLTE Patch Tools를 다른 언어로 표시하는 번역 파일을 만들�
 
 | 템플릿 | 파일 |
 | --- | --- |
-| 한국어 | [ko-KR.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/ko-KR.json) |
-| 영어 | [en-US.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/en-US.json) |
-| 일본어 | [ja-JP.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev4/ja-JP.json) |
+| 한국어 | [ko-KR.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev5/ko-KR.json) |
+| 영어 | [en-US.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev5/en-US.json) |
+| 일본어 | [ja-JP.json](https://github.com/hanabi-flex/sony-volte-patch-tools/releases/download/1.0-dev5/ja-JP.json) |
 
 세 파일의 구성은 같습니다. 읽기 편한 언어의 파일을 고르세요.
 
@@ -179,7 +179,9 @@ $locale = 'fr-FR'
 
 ## 새 버전으로 바꿀 때
 
-추가한 번역 파일은 새 버전에 들어 있지 않습니다. [새 버전으로 바꾸기](usage.md#새-버전으로-바꾸기)를 할 때 이전 프로그램 폴더의 `lang`에서 **직접 추가한 파일만** 새 폴더의 `lang`으로 복사하세요. `ko-KR.json`, `en-US.json`, `ja-JP.json`은 복사하지 마세요. 새 버전의 문구가 이전 것으로 바뀝니다.
+프로그램에서 업데이트하면 추가한 번역 파일은 그대로 남습니다. 기본으로 들어 있는 `ko-KR.json`, `en-US.json`, `ja-JP.json`을 직접 고쳤다면 새 버전의 파일로 바뀌며, 고친 파일은 프로그램 폴더의 `data\replaced`에 보관됩니다. 추가한 번역 파일과 이름이 같은 파일이 새 버전에 들어 있을 때도 마찬가지입니다.
+
+[새 버전으로 직접 바꿀](usage.md#직접-바꾸기) 때는 이전 프로그램 폴더의 `lang`에서 **직접 추가한 파일만** 새 폴더의 `lang`으로 복사하세요. `ko-KR.json`, `en-US.json`, `ja-JP.json`은 복사하지 마세요. 새 버전의 문구가 이전 것으로 바뀝니다.
 
 새로 생긴 문구는 번역할 때까지 영어로 표시됩니다. [위의 방법](#틀리거나-빠진-문구-찾기)으로 찾아 번역하세요. 영어 문구의 내용이 바뀐 경우에는 이전 번역이 그대로 표시되므로 [변경 사항](../../CHANGELOG.md)을 보고 번역도 고치세요.
 

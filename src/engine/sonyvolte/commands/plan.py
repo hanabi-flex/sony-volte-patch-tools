@@ -189,6 +189,8 @@ def show(context: Context, outcome: Outcome) -> None:
     unknown = text("common.device.model.unknown")
     rows = [_target_row(context, target, unknown) for target in data["targets"]]
     rows += [_output_row(context, item) for item in data["outputs"]]
+    if data.get("version"):
+        rows.append((text("home.update.latest"), data["version"]))
     if data["planHash"]:
         rows.append(
             (

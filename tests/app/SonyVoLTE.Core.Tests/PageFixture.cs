@@ -19,7 +19,10 @@ internal sealed class PageFixture : FakeShell, IDisposable
         var client = new EngineClient(Engine) { CancelLimit = TimeSpan.FromSeconds(1) };
         Strings = Shipped.Strings(locale);
         Context = new WizardContext(
-            client, Strings, new SettingsStore(AppSettings.Load(Folder), client), new WizardSession(client), this, this, this);
+            client, Strings, new SettingsStore(AppSettings.Load(Folder), client), new WizardSession(client), this, this, this)
+        {
+            Update = new AppUpdate(client, "1.0-dev5"),
+        };
     }
 
     /// <summary>앱 폴더. 시험이 끝나면 지운다.</summary>
@@ -53,6 +56,10 @@ internal sealed class PageFixture : FakeShell, IDisposable
 
     public bool CanOpenText { get; set; } = true;
 
+    public bool CanClose { get; set; } = true;
+
+    public int CloseCount { get; private set; }
+
     public static Task WaitForAsync(Func<bool> condition) => WizardFixture.WaitForAsync(condition);
 
     public void Answer(string command, Action<ScriptedSession> answer) => Script(command, session =>
@@ -70,7 +77,7 @@ internal sealed class PageFixture : FakeShell, IDisposable
         var answer = _script[command];
         _script[command] = async session =>
         {
-            var cancelled = session.ReceiveAsync().AsTask();
+            var cancelled = WaitForCancelAsync(session);
             if (await Task.WhenAny(release.Task, cancelled) == cancelled)
             {
                 session.Result(4, cancelRequested: true);
@@ -80,6 +87,14 @@ internal sealed class PageFixture : FakeShell, IDisposable
             await answer(session);
         };
         return release;
+
+        // 이동할지 묻는 동안에는 기록을 미루라는 메시지도 온다.
+        static async Task WaitForCancelAsync(ScriptedSession session)
+        {
+            while (await session.ReceiveAsync() != EngineMessage.Cancel)
+            {
+            }
+        }
     }
 
     /// <summary>명령을 부른 인수. 부른 순서다.</summary>
@@ -134,6 +149,12 @@ internal sealed class PageFixture : FakeShell, IDisposable
         }
 
         return CanCopy;
+    }
+
+    public override Task<bool> CloseAppAsync()
+    {
+        CloseCount++;
+        return Task.FromResult(CanClose);
     }
 
     private Task<bool> Show(string text)

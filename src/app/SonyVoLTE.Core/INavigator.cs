@@ -31,7 +31,7 @@ public interface INavigator
     /// <param name="parameter">
     /// 필수 프로그램 설치와 VoLTE 패치는 <see cref="Wizard.WizardReturnTarget"/>, 메인은 떠난 <see cref="AppPage"/>(이동이 채운다).
     /// 고급 모드와 기타 도구는 먼저 열 기능의 화면 ID(<c>V04-01-007</c>)이고, 기타 도구에 넘길 값이 더 있으면 <see cref="ToolsTarget"/>.
-    /// 작업 기록은 <see cref="HistoryExportRequest"/>.
+    /// 작업 기록은 <see cref="HistoryExportRequest"/>, 설정은 <see cref="SettingsTarget"/>.
     /// </param>
     void Open(AppPage page, object? parameter = null);
 }
@@ -39,6 +39,15 @@ public interface INavigator
 /// <summary>뷰 모델이 띄우는 대화상자(V08-01 '대화상자와 계기').</summary>
 public interface IDialogs
 {
+    /// <summary>대화상자가 열려 있다.</summary>
+    bool IsOpen { get; }
+
+    /// <summary>지금 열린 대화상자가 닫히면 끝난다.</summary>
+    Task Closed { get; }
+
+    /// <summary>새 버전을 알리고 업데이트할지 묻는다.</summary>
+    Task<UpdateAnswer> ShowUpdateAsync(AppUpdate update);
+
     /// <summary>진행 중인 조회를 멈추고 이동해도 되는지 묻는다. 실행 중인 작업이 없으면 묻지 않는다.</summary>
     /// <param name="stepKey"><see cref="LeaveTarget.Step"/>일 때 갈 단계의 문자열 키.</param>
     Task<bool> ConfirmLeaveAsync(IPageTask page, LeaveTarget target, string? stepKey = null);

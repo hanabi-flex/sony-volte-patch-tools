@@ -276,7 +276,8 @@ class ProcessTest(unittest.TestCase):
         return pid
 
     def test_open_input_does_not_delay_the_end(self):
-        engine = self.start("config", "show", "--json")
+        # 출력이 파이프의 버퍼(4096바이트)보다 길면 읽어 줄 때까지 끝나지 않으므로 짧은 명령을 쓴다.
+        engine = self.start("patches", "status", "--json")
         self.assertEqual(engine.wait(timeout=20), 0)
         engine.communicate()
 

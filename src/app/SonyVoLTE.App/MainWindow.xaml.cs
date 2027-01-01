@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using SonyVoLTE.Core;
 using SonyVoLTE.Core.Controls;
 using SonyVoLTE.Core.Engine;
+using SonyVoLTE.Core.Settings;
 using Windows.Graphics;
 using Windows.System;
 
@@ -83,6 +84,13 @@ public sealed partial class MainWindow : Window
             return;
         }
 #endif
+        if (_app.Update.Restart is not null && AppStart.IsAgreed(_app.Settings))
+        {
+            // 업데이트를 시작한 화면에서 결과를 보인다.
+            _app.Navigator.Open(AppPage.Settings, new SettingsTarget(SettingsCategory.About));
+            return;
+        }
+
         _app.Navigator.Open(AppPage.Home);
     }
 
@@ -157,11 +165,17 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        // 다른 확인을 기다리는 동안에도 기록 중이면 왜 닫히지 않는지 알린다.
         args.Cancel = true;
+        await CloseAsync();
+    }
+
+    /// <returns>닫지 못했으면 false.</returns>
+    public async Task<bool> CloseAsync()
+    {
+        // 다른 확인을 기다리는 동안에도 기록 중이면 왜 닫히지 않는지 알린다.
         if (await ShowBlockedIfWritingAsync() || _isAskingToClose)
         {
-            return;
+            return false;
         }
 
         _isAskingToClose = true;
@@ -172,14 +186,14 @@ public sealed partial class MainWindow : Window
             {
                 if (!await _dialogs.ConfirmLeaveAsync(task, LeaveTarget.CloseApp))
                 {
-                    return;
+                    return false;
                 }
 
                 task.SetClosing(true);
                 await task.CancelRunningAsync();
                 if (await ShowBlockedIfWritingAsync())
                 {
-                    return;
+                    return false;
                 }
 
                 await task.CloseHistoryAsync();
@@ -195,14 +209,14 @@ public sealed partial class MainWindow : Window
 
             if (await ShowBlockedIfWritingAsync())
             {
-                return;
+                return false;
             }
 
             // 남은 표시용 조회가 ADB 서버를 다시 띄우지 않게 엔진부터 멈춘다(gui-planning '앱을 닫을 때의 ADB 서버').
             if (!await _app.Engine.StopAsync())
             {
                 await ShowBlockedIfWritingAsync();
-                return;
+                return false;
             }
 
             if (_app.AdbServer is { } server)
@@ -214,6 +228,7 @@ public sealed partial class MainWindow : Window
             await Task.WhenAny(_app.Settings.Saving, Task.Delay(SaveLimit));
             _isClosing = true;
             Close();
+            return true;
         }
         finally
         {

@@ -11,7 +11,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import bootcheck, dependencies, elevation, enginelog, history as history_files, human, standard_input, winapi
+from . import bootcheck, dependencies, elevation, enginelog, history as history_files, human
+from . import standard_input, updater, winapi
 from .commandline import HELP, Option, Parsed, Syntax, list_of, matching, not_empty, one_of, output_mode, parse, seconds
 from .commands import (
     apps,
@@ -32,6 +33,7 @@ from .commands import (
     root,
     shizuku,
     transfer,
+    update,
     version,
     volte,
 )
@@ -146,6 +148,8 @@ _PREPARE = (
     Option("--expect-plan", _hex(64)),
     Option("--newflasher"),
 )
+# 앱이 닫히기를 기다렸다가 업데이트한 뒤 앱을 다시 시작한다.
+_RESTART = Option("--restart")
 _UPDATE = (Option("--tag", not_empty), Option("--expect-commit", _hex(40)))
 
 _REBOOT = (
@@ -270,6 +274,7 @@ _PLANS = {
     ),
     "patches update": (plan.update_patches, Syntax(_UPDATE), _UPDATE_USAGE),
     "patches cache clear": (plan.clear_patches, Syntax(), ""),
+    "update install": (update.plan_install, Syntax((_RESTART,)), "[--restart]"),
     "dependencies install": (plan.install_dependencies, Syntax(takes_values=True), _ITEMS_USAGE),
     "dependencies remove": (plan.remove_dependencies, Syntax(takes_values=True), _ITEMS_USAGE),
     "device reboot": (device.plan_reboot, Syntax(_REBOOT, required=("--to",)), _REBOOT_USAGE),
@@ -385,6 +390,10 @@ COMMANDS = {
         Syntax((_CARRIER, _SIM, _COMMIT), required=("--carrier", "--sim")),
         f"--carrier {'|'.join(CARRIERS)} --sim 1|2 [--commit SHA]",
         shows_failure=True,
+    ),
+    "update check": Command(update.check, update.show),
+    "update install": Command(
+        update.install, update.show, Syntax((_RESTART, Option("--yes"))), "[--restart] [--yes]", None
     ),
     "firmware inspect-folder": Command(
         firmware.inspect_folder, firmware.show_folder, Syntax((_FOLDER,), required=("--folder",)), "--folder D"
@@ -593,6 +602,8 @@ def run() -> None:
     """프로그램 진입점."""
     if sys.argv[1:2] == [elevation.ARGUMENT]:
         os._exit(elevation.serve(sys.argv[2:]))
+    if sys.argv[1:2] == [updater.ARGUMENT]:
+        os._exit(updater.serve())
     code = main(sys.argv[1:])
     for stream in (sys.stdout, sys.stderr):
         try:

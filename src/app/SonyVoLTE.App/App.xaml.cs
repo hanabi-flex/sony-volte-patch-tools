@@ -29,6 +29,8 @@ public partial class App : Application
         AdbServer = (launcher as EngineLauncher)?.CreateAdbServer();
         Settings = new SettingsStore(settings, Engine);
         Dialogs = new DialogService(Engine, Strings);
+        var restart = AppUpdate.ReadRestart(Environment.GetCommandLineArgs());
+        Update = new AppUpdate(Engine, Version) { Restart = restart, IsNoticeShown = restart is not null };
         Profile = new ProfileCardViewModel(Engine, Settings, Strings, Dialogs.SelectLabTagAsync);
 #if DEBUG
         if (IsDevelopment && Dev.DevOptions.Page is not null)
@@ -39,6 +41,7 @@ public partial class App : Application
         WizardContext = new WizardContext(Engine, Strings, Settings, new WizardSession(Engine), Dialogs, Navigator, Desktop)
         {
             Profile = Profile,
+            Update = Update,
         };
         Startup = new AppStart(appFolder);
 #if DEBUG
@@ -75,6 +78,9 @@ public partial class App : Application
 
     /// <summary>메인과 EFS 패치가 함께 쓰는 EFS 프로필 카드.</summary>
     public ProfileCardViewModel Profile { get; }
+
+    /// <summary>메인의 알림과 설정의 정보가 함께 쓰는 프로그램의 새 버전.</summary>
+    public AppUpdate Update { get; }
 
     public Navigator Navigator { get; } = new();
 

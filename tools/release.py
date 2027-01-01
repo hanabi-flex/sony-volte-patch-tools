@@ -5,9 +5,9 @@
 
 배포할 커밋에서 새로 만든 build/app이 있어야 한다. 순서는 docs/구현 안내.md의 '버전과 배포'에 있다. 받은 폴더에
 SonyVoLTE-<버전>.zip, 이전 도구 정리를 담은 SonyVoLTE-<버전>-cleanup.zip과 각각의 SHA-256을 적은 파일을 만든다. 앱의 ZIP에는
-SonyVoLTE 폴더 하나만 있고 그 안에 앱만 든다. 번역 템플릿으로 따로 올릴 언어 파일 3개도 함께 둔다.
-build/app은 고치지 않으며, 앱 폴더의 data(설정, 작업 기록, 모뎀 백업)와 PDB는 넣지 않는다. 문제가 하나라도 있으면 모두
-적고 ZIP을 만들지 않는다. C# 소스와 앱의 DLL이 맞는지는 알 수 없으므로 앱은 반드시 새로 게시한다.
+SonyVoLTE 폴더 하나만 있고 그 안에 앱과, 앱이 스스로 업데이트할 때 쓰는 파일 목록(bin/release.json)만 든다. 번역 템플릿으로 따로
+올릴 언어 파일 3개도 함께 둔다. build/app은 고치지 않으며, 앱 폴더의 data(설정, 작업 기록, 모뎀 백업)와 PDB는 넣지 않는다.
+문제가 하나라도 있으면 모두 적고 ZIP을 만들지 않는다. C# 소스와 앱의 DLL이 맞는지는 알 수 없으므로 앱은 반드시 새로 게시한다.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests" / "remote"))
 import prepare  # noqa: E402
 
-from sonyvolte import apk, drivers, tools, winapi  # noqa: E402
+from sonyvolte import apk, drivers, tools, updater, winapi  # noqa: E402
 
 TOP = "SonyVoLTE"
 # 이전 도구 정리는 앱과 따로 받게 한다. src/cleanup에는 이 PC에서 정리한 백업이 남아 있을 수 있어 파일을 하나씩 정한다.
@@ -124,6 +124,7 @@ def make(app: Path, output: Path) -> None:
         prepare.copy_app(app, staged)
         stop_if(uncommitted + find_problems(staged))
         version = source_versions()[0]
+        write_list(staged, version)
         # 앱에 든 파일을 그대로 쓴다. 소스와 같은지는 위에서 확인했다.
         templates = [f"{locale}.json" for locale in LANGUAGES]
         for name in templates:
@@ -141,6 +142,15 @@ def make(app: Path, output: Path) -> None:
         print(f"크기: {size:,}바이트({size / 1024 / 1024:.1f} MB)")
         print(f"SHA-256: {prepare.digest(archive)}")
     print(f"번역 템플릿: {', '.join(templates)}")
+
+
+def write_list(staged: Path, version: str) -> None:
+    """앱이 스스로 업데이트할 때 쓰는 파일 목록. 이 목록이 있는 폴더만 업데이트하므로 build/app에는 두지 않는다."""
+    found = {path.relative_to(staged).as_posix(): prepare.digest(path) for path in prepare.files(staged)}
+    content = {"formatVersion": 1, "version": version, "files": dict(sorted(found.items()))}
+    with open(staged / updater.LIST, "w", encoding="utf-8", newline="\n") as stream:
+        json.dump(content, stream, ensure_ascii=False, indent=1)
+        stream.write("\n")
 
 
 def make_cleanup(output: Path, version: str) -> Path:

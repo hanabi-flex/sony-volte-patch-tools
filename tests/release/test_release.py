@@ -206,8 +206,13 @@ class ReleaseTest(unittest.TestCase):
             for path in prepare.files(self.app)
             if path.name != "SonyVoLTE.pdb" and "data" not in path.parts
         }
+        listed = {name.removeprefix("SonyVoLTE/"): hashlib.sha256(data).hexdigest() for name, data in expected.items()}
         with zipfile.ZipFile(archive) as package:
-            self.assertEqual({name: package.read(name) for name in package.namelist()}, expected)
+            found = {name: package.read(name) for name in package.namelist()}
+            self.assertEqual(
+                json.loads(found.pop("SonyVoLTE/bin/release.json")), {"formatVersion": 1, "version": VERSION, "files": listed}
+            )
+            self.assertEqual(found, expected)
             for name in templates:
                 self.assertEqual((self.output / name).read_bytes(), package.read(f"SonyVoLTE/lang/{name}"))
                 self.assertEqual((self.output / name).read_bytes(), (self.repository / "src/lang" / name).read_bytes())
