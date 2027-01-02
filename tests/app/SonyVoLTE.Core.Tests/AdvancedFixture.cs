@@ -122,7 +122,8 @@ internal sealed class AdvancedFixture : FakeShell, IDisposable
     public void Dispose()
     {
         Page.Close();
-        Directory.Delete(Folder, recursive: true);
+        // 저장할 폴더에 쓸 수 있는지 확인하던 파일이 아직 열려 있을 수 있다.
+        TestFolder.Delete(Folder);
         Assert.IsNull(Engine.Error);
     }
 

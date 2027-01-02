@@ -70,19 +70,7 @@ public class AdbServerTests
     public void DeleteFolder()
     {
         _servers.ForEach(server => server.Dispose());
-        for (var i = 0; ; i++)
-        {
-            try
-            {
-                Directory.Delete(_root, recursive: true);
-                return;
-            }
-            catch (Exception e) when (i < 20 && (e is IOException or UnauthorizedAccessException))
-            {
-                // 방금 끝낸 프로세스가 파일을 놓을 때까지 기다린다.
-                Thread.Sleep(100);
-            }
-        }
+        TestFolder.Delete(_root);
     }
 
     [TestMethod]

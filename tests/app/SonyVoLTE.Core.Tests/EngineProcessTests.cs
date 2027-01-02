@@ -26,22 +26,7 @@ public class EngineProcessTests
     }
 
     [TestCleanup]
-    public void DeleteFolder()
-    {
-        for (var i = 0; ; i++)
-        {
-            try
-            {
-                Directory.Delete(_folder, recursive: true);
-                return;
-            }
-            catch (Exception e) when (i < 20 && (e is IOException or UnauthorizedAccessException))
-            {
-                // 방금 끝낸 프로세스가 파일을 놓을 때까지 기다린다.
-                Thread.Sleep(100);
-            }
-        }
-    }
+    public void DeleteFolder() => TestFolder.Delete(_folder);
 
     [TestMethod]
     public async Task Source_engine_answers_in_utf8()
