@@ -21,7 +21,7 @@ import unittest
 from pathlib import Path, PureWindowsPath
 from unittest import mock
 
-from support import ENGINE, REPOSITORY, SERIAL, EngineTest, exclusive, failed, own_access, write_executable
+from support import ENGINE, REPOSITORY, SERIAL, EngineTest, access, exclusive, failed, ordinary_access, write_executable
 
 from sonyvolte import dependencies, drivers, elevation, files, installers, locks, winapi
 from sonyvolte.contract import EngineError
@@ -823,7 +823,7 @@ class AdbTest(InstallTest):
         )
         names = {path.name for path in self.target.iterdir()}
         self.assertEqual(names, {"adb.exe", "fastboot.exe", "source.properties"})
-        self.assertEqual(own_access(self.target), [])
+        self.assertEqual(access(self.target), ordinary_access(self.target.parent))
         self.assertEqual(self.work_files(), [])
         # 바꿀 수 있으면 다른 프로그램도 쓰는 ADB 서버를 끝내지 않는다.
         kill_server.assert_not_called()

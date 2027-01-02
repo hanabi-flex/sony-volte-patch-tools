@@ -193,11 +193,21 @@ def exclusive(path: Path):
         kernel32.CloseHandle(ctypes.c_void_p(handle))
 
 
-def own_access(path: Path) -> list[str]:
-    """상위 폴더에서 물려받지 않은 권한. 있으면 같은 앱 폴더를 쓰는 다른 계정이 읽지 못할 수 있다."""
+def access(path: Path) -> list[str]:
+    """폴더에 준 권한. 물려받은 표시 (I)는 Windows와 계정에 따라 없을 수 있어 뺀다."""
     shown = subprocess.run(["icacls", str(path)], capture_output=True, check=True).stdout.decode("oem", "replace")
-    entries = re.findall(r"[^\\\r\n]+:\(\S+", shown)
-    return [entry.strip() for entry in entries if ":(I)" not in entry] if entries else [shown]
+    found = re.findall(r"[^\r\n]+:\(\S+", shown.replace(str(path), "", 1))
+    return sorted(entry.strip().replace("(I)", "") for entry in found)
+
+
+def ordinary_access(parent: Path) -> list[str]:
+    """parent에 그냥 만든 폴더의 권한. 이와 다르면 같은 앱 폴더를 쓰는 다른 계정이 읽지 못할 수 있다."""
+    folder = parent / f"ordinary-{secrets.token_hex(4)}"
+    folder.mkdir()
+    try:
+        return access(folder)
+    finally:
+        folder.rmdir()
 
 
 def local_address(host, *rest, find=socket.getaddrinfo, **options):
@@ -211,7 +221,7 @@ class EngineTest(unittest.TestCase):
     """임시 앱 폴더에서 명령을 실행한다."""
 
     def setUp(self):
-        # mkdtemp의 폴더는 권한을 따로 정한 것이라, 새 Windows에서는 그 안의 폴더도 권한을 물려받은 것으로 보이지 않는다.
+        # mkdtemp의 폴더는 만든 사용자만 쓸 수 있어 실제 앱 폴더와 권한이 다르다.
         self.app = Path(tempfile.gettempdir()) / f"sonyvolte-{secrets.token_hex(4)}"
         self.app.mkdir()
         self.addCleanup(shutil.rmtree, self.app, ignore_errors=True)

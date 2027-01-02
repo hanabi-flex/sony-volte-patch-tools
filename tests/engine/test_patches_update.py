@@ -13,7 +13,7 @@ from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
-from support import CACHE_COMMIT, CacheTest, exclusive, own_access
+from support import CACHE_COMMIT, CacheTest, access, exclusive, ordinary_access
 
 from sonyvolte import github, locks, patches
 from sonyvolte.paths import AppFolder
@@ -181,7 +181,7 @@ class DownloadTest(UpdateTest):
             [manifest[name] for name in ("formatVersion", "repository", "commit", "commitTime", "infoVersion")],
             [1, REPOSITORY, COMMIT, TIME, "261111-0655"],
         )
-        self.assertEqual(own_access(self.cache / COMMIT), [])
+        self.assertEqual(access(self.cache / COMMIT), ordinary_access(self.cache))
         self.assertEqual(self.work_folders(), [])
 
         record = self.read_record(result["historyId"])
