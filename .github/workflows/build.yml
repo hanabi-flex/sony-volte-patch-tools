@@ -1,0 +1,148 @@
+# 앱과 CLI를 새로 만들고 전체 시험을 한 뒤 배포할 때와 같은 ZIP을 만든다. 릴리스와 태그는 만들지 않는다.
+# 설명은 docs/구현 안내.md의 '자동 빌드'에 있다.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# main은 커밋마다 결과를 남기고, 풀 리퀘스트는 마지막 커밋만 본다.
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: pwsh
+
+env:
+  PYTHON: build/python/3.12.16/python.exe
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - name: 소스 받기
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: EfsTools 소스 받기
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hanabi-flex/EfsTools
+          ref: 909add3ad416f0d2b73e5ce87c14bb9a20651b8e # v0.15
+          path: build/EfsTools
+          persist-credentials: false
+
+      # global.json의 rollForward를 그대로 쓰면 새 패치가 나왔을 때 .NET의 버전이 바뀐다. 적힌 버전만 따로 둔 폴더에 설치한다.
+      - name: .NET SDK의 버전
+        id: sdk
+        run: '"version=$((Get-Content global.json -Raw | ConvertFrom-Json).sdk.version)" >> $env:GITHUB_OUTPUT'
+
+      - name: .NET SDK 설치
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: ${{ steps.sdk.outputs.version }}
+
+      # Python만 여기에서 SHA-256을 본다. 나머지는 collect-bundle.py가 앱에 넣을 파일마다 본다.
+      - name: Python과 함께 넣는 도구 받기
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory -Force build/downloads, build/python | Out-Null
+          $python = 'build/downloads/python.tar.gz'
+          $options = '--fail', '--location', '--silent', '--show-error', '--retry', '3', '--output'
+          curl.exe @options $python 'https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz'
+          if ((Get-FileHash $python).Hash -ne '51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da') { throw 'Python의 SHA-256이 다릅니다.' }
+          tar.exe -xf $python -C build/python
+          Rename-Item build/python/python 3.12.16
+          curl.exe @options build/downloads/magisk.apk 'https://github.com/topjohnwu/Magisk/releases/download/v30.7/Magisk-v30.7.apk'
+          curl.exe @options build/downloads/drivers.zip 'https://github.com/qualcomm/qcom-usb-kernel-drivers/releases/download/release-win-v1.00.95.10/qud-win-v1.00.95.10_64bit_signed.zip'
+          curl.exe @options build/downloads/platform-tools.zip 'https://dl.google.com/android/repository/platform-tools_r35.0.2-win.zip'
+
+      - name: 앱 게시
+        run: dotnet publish src/app/SonyVoLTE.App -c Release -o build/app
+
+      - name: CLI 묶기
+        run: '& $env:PYTHON -B src/cli/build.py build/app'
+
+      - name: 함께 넣는 도구 모으기
+        run: '& $env:PYTHON -B -X utf8 .github/scripts/collect-bundle.py build/downloads build/app'
+
+      - name: EfsTools 게시
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $out = "$PWD/build/app/util/EfsTools"
+          dotnet publish build/EfsTools/EfsTools/EfsTools.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -p:PublishTrimmed=false -p:IncludeSourceRevisionInInformationalVersion=false -p:DebugType=none -o $out
+          $config = "$out/EfsTools.dll.config"
+          (Get-Content $config -Raw).Replace('port="COM7"', 'port="auto"') | Set-Content $config -NoNewline
+          Copy-Item build/EfsTools/License.md $out
+
+      # 실행기의 TEMP는 C:\Users\RUNNER~1처럼 짧은 이름이다. 엔진은 긴 이름을 쓰므로 경로를 비교하는 시험이 실패한다.
+      - name: 임시 폴더를 긴 이름으로 바꾸기
+        run: |
+          $temp = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Temp'
+          "TEMP=$temp", "TMP=$temp" >> $env:GITHUB_ENV
+
+      # 한 시험이 실패해도 나머지 시험의 결과를 본다.
+      - name: 앱 시험
+        if: ${{ !cancelled() }}
+        run: dotnet run --project tests/app/SonyVoLTE.Core.Tests
+
+      - name: 엔진 시험
+        if: ${{ !cancelled() }}
+        run: '& $env:PYTHON -B -X utf8 -m unittest discover -s tests/engine'
+
+      - name: CLI 시험
+        if: ${{ !cancelled() }}
+        run: '& $env:PYTHON -B -X utf8 -m unittest discover -s tests/cli'
+
+      - name: 배포 도구 시험
+        if: ${{ !cancelled() }}
+        run: '& $env:PYTHON -B -X utf8 -m unittest discover -s tests/release'
+
+      - name: 시험 묶음의 스크립트 시험
+        if: ${{ !cancelled() }}
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/remote/test-remote.ps1
+
+      - name: 이전 도구 정리 시험
+        if: ${{ !cancelled() }}
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/cleanup/test-cleanup.ps1
+
+      - name: 설계 자료 검사
+        if: ${{ !cancelled() }}
+        run: node tools/check.cjs check
+
+      - name: ZIP 만들기
+        run: '& $env:PYTHON -B -X utf8 tools/release.py build/release/ci'
+
+      - name: ZIP을 풀어 앱 실행
+        run: .github/scripts/start-app.ps1 (Get-ChildItem build/release/ci/SonyVoLTE-*.zip -Exclude *-cleanup.zip).FullName
+
+      # 풀 리퀘스트에는 다른 사람의 코드가 들어 있을 수 있어 올리지 않는다. 이 파일을 고친 풀 리퀘스트는 막지 못한다.
+      - name: 결과의 이름
+        id: result
+        if: ${{ github.event_name != 'pull_request' }}
+        run: |
+          $version = ([xml](Get-Content src/app/Directory.Build.props -Raw)).Project.PropertyGroup[0].Version
+          "name=SonyVoLTE-$version-$($env:GITHUB_SHA.Substring(0, 7))" >> $env:GITHUB_OUTPUT
+
+      - name: 결과 올리기
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.result.outputs.name }}
+          path: build/release/ci
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
