@@ -13,6 +13,7 @@ import io
 import json
 import os
 import re
+import secrets
 import shutil
 import socket
 import struct
@@ -210,7 +211,9 @@ class EngineTest(unittest.TestCase):
     """임시 앱 폴더에서 명령을 실행한다."""
 
     def setUp(self):
-        self.app = Path(tempfile.mkdtemp(prefix="sonyvolte-"))
+        # mkdtemp의 폴더는 권한을 따로 정한 것이라, 새 Windows에서는 그 안의 폴더도 권한을 물려받은 것으로 보이지 않는다.
+        self.app = Path(tempfile.gettempdir()) / f"sonyvolte-{secrets.token_hex(4)}"
+        self.app.mkdir()
         self.addCleanup(shutil.rmtree, self.app, ignore_errors=True)
         shutil.copytree(REPOSITORY / "src" / "lang", self.app / "lang")
         shutil.copy(REPOSITORY / "src" / "defaults.json", self.app)
