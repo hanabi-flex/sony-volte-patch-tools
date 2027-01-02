@@ -66,7 +66,7 @@ class ApplyUpdateTest(unittest.TestCase):
         cls.old, cls.new = cls.base / "old", cls.base / "new"
         shutil.copytree(REPOSITORY / "src" / "lang", cls.old / "lang")
         shutil.copy(REPOSITORY / "src" / "defaults.json", cls.old)
-        subprocess.run([sys.executable, "-B", build.__file__, cls.old], check=True, capture_output=True)
+        subprocess.run([sys.executable, "-B", "-X", "utf8", build.__file__, cls.old], check=True, capture_output=True)
         source = cls.base / "app.cs"
         source.write_text(APP, encoding="utf-8")
         command = [build.COMPILER, "/nologo", "/target:winexe", f"/out:{cls.old / 'SonyVoLTE.exe'}", source]

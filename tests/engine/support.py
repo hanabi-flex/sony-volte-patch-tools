@@ -192,11 +192,11 @@ def exclusive(path: Path):
         kernel32.CloseHandle(ctypes.c_void_p(handle))
 
 
-def inherits_access(path: Path) -> bool:
-    """권한을 모두 상위 폴더에서 물려받았는지. 그렇지 않으면 같은 앱 폴더를 쓰는 다른 계정이 읽지 못한다."""
+def own_access(path: Path) -> list[str]:
+    """상위 폴더에서 물려받지 않은 권한. 있으면 같은 앱 폴더를 쓰는 다른 계정이 읽지 못할 수 있다."""
     shown = subprocess.run(["icacls", str(path)], capture_output=True, check=True).stdout.decode("oem", "replace")
-    entries = re.findall(r":(\(\S+)", shown)
-    return bool(entries) and all(entry.startswith("(I)") for entry in entries)
+    entries = re.findall(r"[^\\\r\n]+:\(\S+", shown)
+    return [entry.strip() for entry in entries if ":(I)" not in entry] if entries else [shown]
 
 
 def local_address(host, *rest, find=socket.getaddrinfo, **options):

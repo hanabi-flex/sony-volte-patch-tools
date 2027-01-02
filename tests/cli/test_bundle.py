@@ -76,7 +76,7 @@ class BundleTest(unittest.TestCase):
         shutil.copytree(REPOSITORY / "src" / "lang", cls.app / "lang")
         shutil.copy(REPOSITORY / "src" / "defaults.json", cls.app)
         compile_adb(cls.app / "data" / "tools" / "platform-tools")
-        subprocess.run([sys.executable, "-B", build.__file__, cls.app], check=True, capture_output=True)
+        subprocess.run([sys.executable, "-B", "-X", "utf8", build.__file__, cls.app], check=True, capture_output=True)
         cls.cli = cls.app / "cli" / "sonyvolte.exe"
 
     def run_cli(self, *arguments, **options):
